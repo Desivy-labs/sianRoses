@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GM_Sololo</fullName>
+    <columns>NAME</columns>
+    <columns>Farm__c</columns>
+    <columns>Greenhouse__c</columns>
+    <columns>Variety__c</columns>
+    <columns>Bucket_ID__c</columns>
+    <columns>Quantity__c</columns>
+    <columns>CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>SAL</value>
+    </filters>
+    <filters>
+        <field>Variety_Name__c</field>
+        <operation>equals</operation>
+        <value>alstroemeria pink</value>
+    </filters>
+    <filters>
+        <field>CREATED_DATE</field>
+        <operation>equals</operation>
+        <value>11/24/2025 12:00 AM</value>
+    </filters>
+    <label>GM-Sololo</label>
+</ListView>

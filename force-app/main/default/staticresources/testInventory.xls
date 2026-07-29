@@ -1,0 +1,11 @@
+Id,CURRENCYISOCODE,FARM__C,PRODUCT__C,TYPE__C,RESERVED_QUANTITY__C,ACTUAL_VARIANCE__C,FLOWER_VARIETY__C,WAREHOUSE__C,ALLOCATED_QTY__C
+401,EUR,Agriflora,101,Cold Store,0,,201,501,
+402,EUR,Equator,102,Cold Store,0,,202,501,
+403,EUR,Maasai,103,Cold Store,0,,203,501,
+404,EUR,Agriflora,104,Pack House,0,,204,507,
+405,EUR,Equator,105,Pack House,0,,205,507,
+406,EUR,Maasai,106,Pack House,0,,206,507,
+407,EUR,Agriflora,107,Forecasting,0,,207,502,
+408,EUR,Equator,108,Forecasting,0,,208,502,
+409,EUR,Maasai,109,Forecasting,3150,,209,502,
+410,EUR,Agriflora,110,Rejects,0,,210,504,

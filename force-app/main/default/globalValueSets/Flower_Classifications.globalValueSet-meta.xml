@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Regular 1</fullName>
+        <default>false</default>
+        <label>Regular 1</label>
+    </customValue>
+    <customValue>
+        <fullName>Regular 2</fullName>
+        <default>false</default>
+        <label>Regular 2</label>
+    </customValue>
+    <customValue>
+        <fullName>Regular Spray Roses</fullName>
+        <default>false</default>
+        <label>Regular Spray Roses</label>
+    </customValue>
+    <customValue>
+        <fullName>Premium</fullName>
+        <default>false</default>
+        <label>Premium</label>
+    </customValue>
+    <customValue>
+        <fullName>Premium Spray Roses</fullName>
+        <default>false</default>
+        <label>Premium Spray Roses</label>
+    </customValue>
+    <customValue>
+        <fullName>STD</fullName>
+        <default>false</default>
+        <label>STD</label>
+    </customValue>
+    <customValue>
+        <fullName>SPR</fullName>
+        <default>false</default>
+        <label>SPR</label>
+    </customValue>
+    <customValue>
+        <fullName>SUMMER</fullName>
+        <default>false</default>
+        <label>SUMMER</label>
+    </customValue>
+    <customValue>
+        <fullName>AVO</fullName>
+        <default>false</default>
+        <label>AVO</label>
+    </customValue>
+    <customValue>
+        <fullName>SUM</fullName>
+        <default>false</default>
+        <label>SUM</label>
+    </customValue>
+    <customValue>
+        <fullName>Spray Roses</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Spray Roses</label>
+    </customValue>
+    <customValue>
+        <fullName>Regula</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Regula</label>
+    </customValue>
+    <masterLabel>Flower Classifications</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

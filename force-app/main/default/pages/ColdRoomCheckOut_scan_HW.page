@@ -1,0 +1,36 @@
+<apex:page id="sianforce_coldroomscan_hw" standardController="Stock_Out__c"  extensions="ColdRoomCheckOutController" title="Stock out of ColdRoom"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+ 
+     <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            <div ui-content-for="title">
+                <span>Cold Room Stock Out</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    <apex:form html-ng-non-bindable="true" id="theForm">
+                    
+                        <fieldset>
+                            <legend><small>Scan Out Of ColdRoom</small></legend>
+                              
+                              <div class="form-group">
+                                <label>Select Activity</label>  
+                                    <apex:selectRadio value="{!selectedWarehouse}" id="warehouse"  layout="pageDirection"  styleClass="form-check">
+                                    <apex:selectOptions value="{!warehouses}" />
+                                </apex:selectRadio>
+   
+                            </div>
+                            
+         
+                        </fieldset>
+                        <hr/>
+                         
+                        
+                        <apex:commandButton styleClass="btn btn-primary btn-block"  action="{!selectActivity}"  value="Next"/>
+                       
+                      </apex:form>
+                </div>
+            </div>
+        </apex:define>
+    </apex:composition>
+    
+</apex:page>

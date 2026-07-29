@@ -1,0 +1,11 @@
+Id,NAME,CURRENCYISOCODE,FREIGHT_AGENT__C,CONTACT_NAME__C,EMAIL__C,CONTACT_EMAIL__C,PHONE__C,MOBILE__C,CONTACT_PHONE__C,CONTACT_MOBILE__C,STREET__C,CITY__C,STATE_PROVINCE__C,COUNTRY__C,WEBSITE__C
+31,FA-0004,EUR,Cargo,James,cargo@jkia.co.ke,,722343434,,722343434,,,,,,
+32,FA-0009,EUR,Kuehne Nagel,,,,,,,,,,,,
+33,FA-0003,EUR,Global Freight,Simon,global@gm.com,sm@sm.com,20245678,,203456789,,,Nairobi,Nairobi,Kenya,
+34,FA-0011,EUR,Air Connection,,,,,,,,,,,,
+35,FA-0010,EUR,Kuehne Nagel,,,,,424,,,,,,,
+36,FA-0016,EUR,Trilvane,,,,,,,,,,,,
+37,FA-0007,EUR,Global Freight Agents,Francis,info@globalfreight.com,francis@globalfreight.com,722838381,722847383,722838381,722838381,34 Ngong Road,Nairobi,Nairobi,Kenya,
+38,FA-0005,EUR,Kuehne + Nagel,Peter,admin@kn.com,,205252452,,,,,,,,
+39,FA-0006,EUR,Global Freight,Limo,,lsadalla@blueconsulting.co.ke,,,711999555,,,Nairobi,,Kenya,
+40,FA-0008,EUR,DHL Kenya,,,,,,,,,,,,

@@ -1,0 +1,100 @@
+<apex:page id="sianforce_coldroomscan_hw" standardController="Stock_Out__c"  extensions="ColdRoomCheckOutController" title="Stock out of WarmRoom"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            <div ui-content-for="title">
+                <span>Warm Room Stock Out</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    <apex:form html-ng-non-bindable="true" id="theForm">
+                        
+                        <fieldset>
+                            <legend><small>Scan to PackHouse </small></legend>
+                                 <apex:actionFunction name="selectAccount" action="{!selectAccount}"   status="status"  rerender="selection"/>
+                                <apex:actionFunction name="warmRoomselectOrder" action="{!warmRoomselectOrderProducts}"   status="status"  rerender="selection"/>
+                                 <apex:actionStatus id="status">
+                                    <apex:facet name="start">
+                                        <div style="opacity: 0.25; z-index: 1000; background-color: black;">
+                                            &nbsp;
+                                        </div>
+                                        <div style=" z-index: 1001; margin: 15% 30%">
+                                            <div style="display: inline-block; padding: 2px; background-color: #fff; width: 125px;">
+                                                <img src="/img/loading.gif" style="float: left; margin: 8px;" />
+                                                <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                            </div>
+                                        </div>
+                                    </apex:facet>
+                                </apex:actionStatus>
+                             <apex:outputPanel id="selection"> 
+                                   <apex:outputPanel id="messages">
+                                    <apex:outputPanel rendered="{!isError =1}">
+                                        <div class="alert alert-danger" role="alert">
+                                            <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                        </div>
+                                    </apex:outputPanel>
+                                    <apex:outputPanel rendered="{!isError = 2}">
+                                        <div class="alert alert-success" role="alert">
+                                            <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                        </div>
+                                    </apex:outputPanel>
+                                </apex:outputPanel>
+                             
+                            <apex:inputHidden value="{!bucketId}" id="bucketId"/>
+                            
+                        
+                            
+                            <div class="form-group" >
+                                <label>Select Order Date</label>  
+                                <apex:input value="{!selectedDate}" onchange="selectAccount();"  styleClass="form-control datetimepicker"   html-placeholder="Order Date"   type="date" />
+                            </div>
+                              <hr/>
+                                    <apex:outputPanel id="customer" rendered="{!NOT(ISBLANK (selectedDate))}"> 
+                        
+                            <div class="form-group">
+                                <label>Select Customer</label>  
+                                <apex:selectRadio value="{!selectedAccountId}" id="accounts"  onchange="warmRoomselectOrder();"   layout="pageDirection"  styleClass="form-check">
+                                    <apex:selectOptions value="{!selectedAccounts}" />
+                                </apex:selectRadio>
+                            </div>
+                                </apex:outputPanel>
+                                
+                                    <apex:outputPanel id="variety"  rendered="{!AND(NOT(ISBLANK (selectedDate)), NOT(ISBLANK (selectedAccountId)))}"> 
+                        
+                              <hr/>
+                            <div class="form-group form-check">
+               
+                                <apex:outputPanel rendered="{!selectedOrderProducts.Empty}">
+                                 <div class="alert alert-danger" role="alert">
+                                            <b>Error Alert:&nbsp;</b> No varieties allocated to this order!
+                                        </div>
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!!selectedOrderProducts.Empty}">
+                
+                                                <label>Select Flower Variety</label>  
+                                                <apex:selectRadio value="{!selectedOrderProduct}" id="products"  styleClass="form-check-input"  layout="pageDirection"  >
+                                                    <apex:selectOptions value="{!selectedOrderProducts}" /> 
+                                                </apex:selectRadio>
+                                                    </apex:outputPanel>
+                            </div>
+                                </apex:outputPanel>
+                            
+                            </apex:outputPanel>
+                            
+                        </fieldset>
+                        <hr/>
+                        
+                              
+                        <apex:commandButton styleClass="btn btn-primary btn-block"  action="{!warmroompackHouseScan}"  value="Next"/>
+                        <apex:commandButton styleClass="btn btn-error btn-block"  action="{!warmRoomnewScan_HW}"  value="Back"/>
+                            <apex:commandButton styleClass="btn btn-error btn-block"  action="{!gotoWarmroomToColdRoom}"  value="Scan Back To ColdRoom"/>
+                        <apex:commandButton styleClass="btn btn-error btn-block"  action="{!gotoWarmroomrejects}"  value="Scan to Rejects"/>
+                       
+                       
+                    </apex:form>
+                </div>
+            </div>
+        </apex:define>
+    </apex:composition>
+ 
+</apex:page>

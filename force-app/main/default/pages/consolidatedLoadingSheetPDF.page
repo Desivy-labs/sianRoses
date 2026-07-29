@@ -1,0 +1,168 @@
+<apex:page controller="consolidatedOrderProductForSheets" applyBodyTag="false"   showHeader="false" renderAs="Pdf" >
+    
+
+
+
+ <head>
+
+    <style>
+    
+        
+        @page 
+        {
+            margin-top: 2cm;
+            margin-bottom: 1.8cm;
+
+            @top-center 
+            {
+                content: element(header);
+            }
+            @bottom-left 
+            {
+                content: element(footer);
+            }
+        }
+          
+        
+
+        div.header 
+        {
+            padding: 10px;
+            position: running(header);
+        }
+        div.footer 
+        {
+            display: block;
+            padding: 5px;
+            position: running(footer);
+        }
+        .pagenumber:before 
+        {
+            content: counter(page);
+        }
+        .pagecount:before 
+        {
+            content: counter(pages);
+        }
+        div.content
+         {
+           font-family: "Times New Roman", Times, serif;
+           color: black;
+            
+            float: center;
+        
+            width: 100%;
+        
+        }
+        
+        div.row
+        {
+        margin-top: 0.1cm;
+        margin-bottom: 0.1cm;
+       
+         border-style: solid;
+        border-width: thin;
+        border-color: black;
+        display: inline-block;
+        
+        }
+        div.section
+        {
+        border-style: solid;
+        border-width: thick;
+        border-color: #FF7100;
+       
+        }
+    </style>
+</head>
+    
+    <!-- HEADER -->
+<div class="header">
+
+ <center><img src="{!$Resource.header}" width="25%"/></center> 
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+<center><img src="{!$Resource.footer}" width="100%" /></center>   
+         
+    
+</div>
+ 
+<div class="top"  align="center">
+    
+    <b> CONSOLIDATED LOADING SHEET</b> <br/><apex:outputText style="text-float:right;" value="{0, date,EEEE, M'/'d'/'yyyy}">
+                        <apex:param value="{!delDate}" /> 
+      </apex:outputText>
+       <br/>  <br/>    
+
+</div>
+<div class="content" style="font-size:80%">
+
+    <apex:pageBlock > 
+        <apex:outputLabel >
+            <apex:pageBlockTable value="{!orderProduct}" var="Oprd" border="1px solid black" align="center" width="100%" styleClass="styletable">
+                <apex:column styleClass="inBorder">
+                    <apex:facet name="header">Customer</apex:facet>
+                    <apex:outputText >{!Oprd.order__r.Account__r.Name}</apex:outputText>
+                </apex:column>
+
+                
+                <apex:column style="text-align: center;"  value="{!Oprd.order__r.Drop_Point__c}"/>
+                <apex:column style="text-align: center;"  value="{!Oprd.Boxes__c}"/>
+                
+                
+      
+            </apex:pageBlockTable>
+            
+            
+        </apex:outputLabel>
+    </apex:pageBlock>
+
+
+    
+
+    <br/> <br/>
+    
+ <div class="sign" align="right" style="font-size:95%">
+     <table>
+         <tr><th>LOADED BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>TURNBOY BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>SECURITY BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>DRIVER BY: </th><th>____________________</th>
+         </tr>s
+         <tr><th>TRUCK: </th><th>____________________<br/>   </th>
+           
+         </tr>
+         
+
+     
+     </table>
+     <table>
+                  <tr><th>REMARKS: </th><th>__________________________________________________________________</th>
+             
+         </tr>
+         
+    </table>
+ </div>
+    
+    <br/>
+      
+        <br/>
+        Prepared by: 
+         <apex:outputText label="Account Owner" value="{!$User.FirstName&' '&$User.LastName}" ></apex:outputText> 
+       <br/>
+    
+     Farm:{!$User.FarmText__c}
+     <br/>
+        Printed on:    <apex:outputText style="text-float:right;" value="{0, date,EEEE, M'/'d'/'yyyy,HH:mm }">
+                        <apex:param value="{!Now()+0.125}" /> 
+      </apex:outputText>
+      
+ </div>      
+    
+   
+</apex:page>

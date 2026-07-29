@@ -1,0 +1,25 @@
+.THIS .product-popup{
+    
+}
+
+.THIS .product-popup-container {
+    margin: 0 auto;
+    width: 55%;
+    max-width: 40rem;
+    min-width: 20rem;
+}
+.THIS .product-popup-container {
+    position: relative;
+    transform: translate(0, 0);
+    transition: transform 0.1s linear, opacity 0.1s linear;
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    -ms-flex-pack: center;
+    justify-content: center;
+    margin: 0 2rem;
+    height: 100%;
+    padding: 3rem 0;
+    border-radius: 0.25rem;
+}

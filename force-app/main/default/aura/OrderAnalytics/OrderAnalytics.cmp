@@ -1,0 +1,90 @@
+<aura:component controller="OrderAnalytics"
+	implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction"
+	access="global">
+	<ltng:require scripts="{!$Resource.ChartJs}"
+		afterScriptsLoaded="{!c.generateChart}" />
+	<aura:attribute name="ordersList" type="list" />
+
+	<div class="slds-page-header" style="height: 77px;">
+		<lightning:layout>
+
+			<lightning:layoutItem class="slds-media__figure">
+				<lightning:icon iconName="standard:sales_path" />
+			</lightning:layoutItem>
+			<lightning:layoutItem class="slds-media__body">
+				<h1 class="slds-page-header__title">Order Processing Status
+					Overview</h1>
+			</lightning:layoutItem>
+		</lightning:layout>
+	</div>
+	<div class="slds-grid slds-gutters slds-m-top_small">
+		<div class="slds-col slds-size_1-of-3 slds-text-align_center">
+			<span class="slds-page-header__title">Order</span>
+		</div>
+		<div class="slds-col slds-size_2-of-3 slds-text-align_center">
+			<span class="slds-page-header__title">Status</span>
+		</div>
+	</div>
+
+	<div class="slds-grid slds-gutters slds-m-top_xx-small">
+		<div class="slds-col slds-size_1-of-3"></div>
+		<div class="slds-col slds-size_2-of-3">
+			<div class="slds-grid slds-gutters">
+				<div class="slds-col">
+					<span>Farm Confirmation</span>
+				</div>
+				<div class="slds-col">
+					<span>Awaiting Grading</span>
+				</div>
+				<div class="slds-col">
+					<span>In Grading</span>
+				</div>
+				<div class="slds-col">
+					<span>Packed</span>
+				</div>
+				<div class="slds-col">
+					<span>Awaiting Delivery</span>
+				</div>
+				<div class="slds-col">
+					<span>Dispatched</span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="slds-m-top_medium"></div>
+	<aura:iteration items="{!v.ordersList}" var="order">
+		<div class="slds-grid slds-gutters slds-m-top_small">
+			<div class="slds-col slds-size_1-of-3 slds-text-align_center">
+				<article class="slds-card">
+					<div class="slds-card__header slds-grid">
+						<header
+							class="slds-media slds-media_center slds-has-flexi-truncate">
+							<div class="slds-media__body">
+								<h2 class="slds-card__header-title">
+									<span class="slds-text-heading_small"><b>Name: </b>
+										{!order.Name}</span>
+								</h2>
+								<h2 class="slds-card__header-title">
+									<span class="slds-text-heading_small"><b>Account: </b>
+										{!order.Order__r.Account__r.Name}</span>
+								</h2>
+							</div>
+						</header>
+					</div>
+				</article>
+			</div>
+			<div class="slds-col slds-size_2-of-3">
+				<lightning:progressIndicator
+					currentStep="{!order.processing_status}" type="path"
+					hasError="false" variant="base">
+					<lightning:progressStep label="Farm Confirmation" value="1" />
+					<lightning:progressStep label="Awaiting Grading" value="2" />
+					<lightning:progressStep label="In Grading" value="3" />
+					<lightning:progressStep label="Packed" value="4" />
+					<lightning:progressStep label="Awaiting Delivery" value="5" />
+					<lightning:progressStep label="Dispatched" value="6" />
+				</lightning:progressIndicator>
+			</div>
+		</div>
+	</aura:iteration>
+</aura:component>

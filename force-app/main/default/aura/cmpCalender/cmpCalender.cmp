@@ -1,0 +1,166 @@
+<aura:component controller="OrderClass" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+    <!-- <ltng:require styles="{!$Resource.fullcalender     + '/fullcalendar-3.9.0/fullcalendar.css'}" -->
+    <ltng:require scripts="{!join(',',
+                           
+                           $Resource.fullcalender  + '/fullcalendar-3.9.0/lib/jquery.min.js',
+                           $Resource.jqueryui  + '/jquery-ui-1.12.1/jquery-ui.min.js',
+                           $Resource.jqueryui  + '/jquery-ui-1.12.1/jquery-ui.js',
+                           $Resource.fullcalender  + '/fullcalendar-3.9.0/lib/moment.min.js',
+                           $Resource.fullcalender  + '/fullcalendar-3.9.0/fullcalendar.js'
+                           
+                           
+                           
+                           )}"
+                  
+                  styles="{!join(',',
+                          $Resource.jqueryui  + '/jquery-ui-1.12.1/jquery-ui.min.css',
+                          $Resource.jqueryui  + '/jquery-ui-1.12.1/jquery-ui.structure.min.css',
+                          $Resource.jqueryui  + '/jquery-ui-1.12.1/jquery-ui.theme.min.css',
+                          $Resource.jqueryui  + '/jquery-ui-1.12.1/jquery-ui.css'
+                          )}"
+                  
+                  
+                  
+                  afterScriptsLoaded="{!c.afterScriptsLoaded}" />
+    
+    <ltng:require styles="/resource/fullcalender/fullcalendar-3.9.0/fullcalendar.css"/>
+    <!--<aura:handler name="init" value="{!this}" action="{!c.afterScriptsLoaded}"/>-->
+    
+    
+    
+    <aura:attribute name="OrderList" type="object[]"></aura:attribute>
+    <aura:attribute name="SelectedOrderList" type="object[]"></aura:attribute> 
+    <aura:attribute name="rawData" type="object[]"></aura:attribute> 
+    <aura:attribute name="selectedTab" type="String" default="All" />
+    <aura:attribute name="selectedOptionTab" type="String" default="All" />
+    <aura:attribute name="selectedFarm" type="String" />
+    <aura:attribute name="currentTab" type="String" />
+    <aura:attribute name="loadingSpinner" type="boolean" default="false" />
+    <aura:attribute name="isChangedFarm" type="boolean"  />
+    <aura:handler name="selectedValue" event="c:calendarEvent"  action="{!c.handleUpdatedTab}"/>
+    <div class="slds-page-header">
+        <div class="slds-media">
+            <div class="slds-media__figure">
+                <span class="slds-icon_container slds-icon-standard-opportunity" title="Description of icon when needed">
+                    
+                </span>
+            </div>
+            <div class="slds-media__body" align='center'>
+                <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="CALENDAR VIEW FOR ORDERS">CALENDAR VIEW FOR ORDERS </h1>
+                <p class="slds-text-body_small slds-line-height_reset"></p>
+                
+            </div>
+            
+        </div>
+    </div>
+    <br />
+    <b>
+        
+        <div class="slds-grid slds-gutters">
+            <div class="slds-col slds-size_2-of-12">
+                <lightning:select name="{!v.selectedTab}" variant="label-hidden" class="label-hidden" value="{!v.selectedFarm}" onchange="{!c.changeFarm}">
+                    <option value="">--Select Farm--</option>
+                    <option value="Maasai">Maasai</option>
+                    <option value="Agriflora">Agriflora</option>
+                    <option value="Equator">Equator</option>
+                    <option value="Sololo">Sololo</option>
+                </lightning:select>
+                
+            </div>
+            <div class="slds-col slds-size_8-of-12">
+                <div class="slds-text-body_regular" align='center'>
+                   
+                    <span style="background-color: #F92305; Padding:10px; color:#ffffff;">Awaiting Farm Confirmation</span> &nbsp;
+                    <span style="background-color: #8f8f8f; Padding:10px; color:#ffffff;">Partially Confirmed </span> &nbsp;
+                    <span style="background-color: #F57A0D; Padding:10px; color:#ffffff;">Fully Confirmed </span> &nbsp;
+                    <!--<span style="background-color: #F5C00D; Padding:10px; color:#ffffff;">Awaiting Grading </span>&nbsp;-->
+                    <!--<span style="background-color: #D2F50D;Padding:10px; color:#ffffff;">In grading </span>&nbsp;-->
+                    <span style="background-color: #1BF373;Padding:10px; color:#ffffff;">Packed </span>&nbsp;
+                    <!--<span style="background-color: #1BF373;Padding:10px; color:#ffffff;">Awaiting Delivery </span>&nbsp;-->
+                    <span style="background-color: #21AF6B;Padding:10px; color:#ffffff;">Dispatched </span>&nbsp;
+                </div>
+            </div>
+        </div>
+        
+        
+        
+    </b>
+    <br />
+    <aura:if isTrue="{!not(empty(v.OrderList))}">
+        <!--Tabs start here-->
+        <lightning:tabset variant="scoped" selectedTabId="{!v.selectedTab}">
+            <lightning:tab label="All" aura:id="All" id="All"  onactive="{!c.afterScriptsLoaded}" >
+                <article class="slds-card">
+                    <div class="slds-card__header slds-grid">
+                        <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                            <div class="slds-media__figure">
+                                <span class="slds-icon_container slds-icon-standard-account" title="account">
+                                    <span class="slds-assistive-text">account</span>
+                                </span>
+                            </div>
+                            <div class="slds-media__body">
+                                <h2 class="slds-card__header-title">
+                                    <a href="javascript:void(0);" class="slds-card__header-link slds-truncate" title="title">
+                                        <span class="slds-text-heading_small"> </span>
+                                    </a>
+                                </h2>
+                            </div>
+                        </header>
+                    </div>
+                    <div class="slds-card__body slds-card__body_inner"> 
+                        <div class="calendar">
+                            
+                        </div>
+                    </div>
+                    
+                </article>
+            </lightning:tab>
+            
+            <lightning:tab label="Awaiting Farm Confirmation" title="Awaiting Farm Confirmation" id="Awaiting Farm Confirmation" onactive="{!c.afterScriptsLoaded}"  >
+                <c:generateCalendar selectedFarm="{!v.selectedFarm}" farmHasChanged="{!v.isChangedFarm}" orderstatus="Awaiting Farm Confirmation" currentTab="Awaiting Farm Confirmation" aura:id="getSelectedStatus" />
+            </lightning:tab>
+            
+            
+            <lightning:tab label="Partially Confirmed" title="Partially Confirmed" id="Partially Confirmed" aura:id="Partially_Confirmed"  onactive="{!c.afterScriptsLoaded}">
+                <c:generateCalendar selectedFarm="{!v.selectedFarm}" farmHasChanged="{!v.isChangedFarm}" orderstatus="Partially Confirmed"   currentTab="Partially Confirmed" aura:id="getSelectedStatus"/>
+            </lightning:tab>
+            <lightning:tab label="Fully Confirmed" title="Fully Confirmed" id="Fully Confirmed" aura:id="Fully_Confirmed"  onactive="{!c.afterScriptsLoaded}">
+                <c:generateCalendar selectedFarm="{!v.selectedFarm}" farmHasChanged="{!v.isChangedFarm}" orderstatus="Fully Confirmed"  currentTab="Fully Confirmed" aura:id="getSelectedStatus"/>
+            </lightning:tab>
+            
+            <!--<lightning:tab label="Awaiting Grading" id="Awaiting Grading">
+            <c:generateCalendar selectedFarm="{!v.selectedFarm}" orderstatus="Awaiting Grading" currentTab="Awaiting Grading" />
+        </lightning:tab>
+        
+        <lightning:tab label="In grading" id="In grading">
+            <c:generateCalendar selectedFarm="{!v.selectedFarm}" orderstatus="In Grading" currentTab="In grading"/>
+        </lightning:tab>-->
+            
+            <lightning:tab label="Packed" id="Packed" title="Packed" onactive="{!c.afterScriptsLoaded}">
+                <c:generateCalendar selectedFarm="{!v.selectedFarm}" farmHasChanged="{!v.isChangedFarm}" orderstatus="Packed" currentTab="Packed" aura:id="getSelectedStatus"/>
+            </lightning:tab>
+            
+            <!--<lightning:tab label="Awaiting Delivery" id="Awaiting Delivery">
+            <c:generateCalendar selectedFarm="{!v.selectedFarm}" orderstatus="Awaiting Delivery" currentTab="Awaiting Delivery" />
+        </lightning:tab>-->
+            
+            <lightning:tab label="Dispatched" id="Dispatched" title="Dispatched" onactive="{!c.afterScriptsLoaded}">
+                <c:generateCalendar selectedFarm="{!v.selectedFarm}" farmHasChanged="{!v.isChangedFarm}" orderstatus="Dispatched" currentTab="Dispatched" aura:id="getSelectedStatus" />
+            </lightning:tab>
+        </lightning:tabset>
+        <!--pop up goes here -->  
+    </aura:if>
+    <aura:if isTrue="{!v.loadingSpinner}">
+    	<lightning:spinner alternativeText="Loading" size="large" />
+    </aura:if>
+    <div class="slds-text-body_regular"> 
+        
+        <div id="eventContent" title="Event Details" style="display: none;">
+            <div id="eventInfo"></div>
+            <div id="status"></div>
+            <div id="fagent"></div>
+            <p><a id="eventLink" target="_blank"> <b>View Order</b></a></p>              
+        </div> 
+    </div>     
+    
+</aura:component>

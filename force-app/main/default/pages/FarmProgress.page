@@ -1,0 +1,219 @@
+<apex:page id="sianforce_home_hw" controller="FarmProgress"   title="Capture Farm Harvest" action="{!initializeData}" showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false">
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            <div ui-content-for="title">
+                <span>Farm Progress Summary</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    <apex:form html-ng-non-bindable="true" id="theForm">
+                        <apex:outputPanel id="messages"/>
+                       
+                        <h3> Harvest Summary</h3>
+                        
+                        <div class="section">
+                            <apex:outputPanel rendered="{!harvestSummary.size = 0}">
+                                <div class="alert alert-info" role="alert">
+                                    There are no harvests so far today.
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!harvestSummary.size > 0}">
+                                
+                                <apex:variable value="{!1}" var="rowNuma"/>
+                                
+                                <table ui-scroll-viewport="true"  html-ng-non-bindable="true"  class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Greenhouse</th>
+                                            <th>Variety</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <apex:repeat value="{!harvestSummary}" var="harvestsum" >
+                                        <tr ui-scroll="item in datasource">
+                                            <td><apex:outputText value="{!FLOOR(rowNuma)}"/>. 	</td>
+                                            <td>{!harvestsum['greenhouse']}</td>
+                                            <td>{!harvestsum['variety']}</td>
+                                            <td>
+                                                <apex:outputText value="{0, number, 0}">
+                                                    <apex:param value="{!harvestsum['qty']}" />
+                                                </apex:outputText>
+                                            </td>
+                                        </tr>
+                                        <apex:variable var="rowNuma" value="{!rowNuma + 1}"/>
+                                        
+                                    </apex:repeat>     
+                                    
+                                </table>
+                                <!-- contents -->  
+                            </apex:outputPanel>
+                        </div>
+                        
+                        <hr/>
+                        
+                        
+                        <h3> Pending Buckets Summary</h3>
+                        
+                        <div class="section">
+                            
+                            
+                            
+                            <apex:outputPanel rendered="{!pendingharvestSummary.size = 0}">
+                                <div class="alert alert-info" role="alert">
+                                    There are no pending buckets at the moment.
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!pendingharvestSummary.size > 0}">
+                                
+                                <apex:variable value="{!1}" var="rowNumb"/>
+                                
+                                <table ui-scroll-viewport="true"  html-ng-non-bindable="true"  class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                             <th>#</th>
+                                            <th>Variety</th>
+                                            <th>Greenhouse</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <apex:repeat value="{!pendingharvestSummary}" var="harvestsum" >
+                                        <tr ui-scroll="item in datasource">
+                                             <td><apex:outputText value="{!FLOOR(rowNumb)}"/>. 	</td>
+                                            <td>{!harvestsum['greenhouse']}</td>
+                                            <td>{!harvestsum['variety']}</td>
+                                            <td>
+                                                <apex:outputText value="{0, number, 0}">
+                                                    <apex:param value="{!harvestsum['qty']}" />
+                                                </apex:outputText>
+                                            </td>
+                                        </tr>
+                                        <apex:variable var="rowNumb" value="{!rowNumb + 1}"/>
+                                        
+                                    </apex:repeat>     
+                                    
+                                </table>
+                                <!-- contents -->  
+                            </apex:outputPanel>
+                        </div>
+                        
+                        <hr/>
+                        
+
+                        <h3>Stock IN Summary</h3>
+                        
+                        <div class="section">
+                            <apex:outputPanel rendered="{!coldRoomStockInSummary.size = 0}">
+                                <div class="alert alert-info" role="alert">
+                                    There are no stock ins so far today.
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!coldRoomStockInSummary.size > 0}">
+                                
+                                <apex:variable value="{!1}" var="rowNumc"/>
+                                
+                                <table ui-scroll-viewport="true"  html-ng-non-bindable="true"  class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Variety</th>
+                                            <th>Greenhouse</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <apex:repeat value="{!coldRoomStockInSummary}" var="stockinSum" >
+                                        <tr ui-scroll="item in datasource">
+                                            <td><apex:outputText value="{!FLOOR(rowNumc)}"/>. 	</td>
+                                            <td>{!stockinSum['variety']}</td>
+                                             <td> {!stockinSum['greenhouse']} 
+                                            </td>
+                                             <td>
+                                                <apex:outputText value="{0, number, 0}">
+                                                    <apex:param value="{!stockinSum['qty']}" />
+                                                </apex:outputText>
+                                            </td>
+                                        </tr>
+                                        <apex:variable var="rowNumc" value="{!rowNumc + 1}"/>
+                                        
+                                    </apex:repeat>     
+                                    
+                                </table>
+                                <!-- contents -->  
+                            </apex:outputPanel>
+                        </div>
+                        
+                        <hr/>
+                        
+                        
+                        <h3> Bunching Productivity</h3>
+                        
+                        <div class="section">
+                            <apex:outputPanel rendered="{!buncherProductivity.size = 0}">
+                                <div class="alert alert-info" role="alert">
+                                    There are no bunching records so far today.
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!buncherProductivity.size > 0}">
+                                
+                                <apex:variable value="{!1}" var="rowNumd"/>
+                                
+                                <table ui-scroll-viewport="true"  html-ng-non-bindable="true"  class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Variety</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                    <apex:repeat value="{!buncherProductivity}" var="buncherSum" >
+                                        <tr ui-scroll="item in datasource">
+                                            <td><apex:outputText value="{!FLOOR(rowNumd)}"/>. 	</td>
+                                            <td>{!buncherSum['buncher']}</td>
+                                            <td>
+                                                <apex:outputText value="{0, number, 0}">
+                                                    <apex:param value="{!buncherSum['bunchcount']}" />
+                                                </apex:outputText>
+                                            </td>
+                                        </tr>
+                                        <apex:variable var="rowNumd" value="{!rowNumd + 1}"/>
+                                        
+                                    </apex:repeat>     
+                                    
+                                </table>
+                                <!-- contents -->  
+                            </apex:outputPanel>
+                        </div>
+                        
+                        <hr/>
+                        
+                    </apex:form>
+                </div>
+            </div>
+        </apex:define>
+    </apex:composition>
+    <script type="text/javascript">
+    app.Router = Backbone.StackRouter.extend({
+        
+        initialize: function() {
+            
+            
+            
+        },
+        
+        
+    });
+    
+    
+    
+    //log out user
+    function handleLogout(e) {
+        
+        cordova.require("com.salesforce.plugin.sfaccountmanager").logout()
+        
+    }
+    </script>
+</apex:page>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Credit_Prepaid_Utilization__c</fullName>
+    <formula>IF( ISPICKVAL( Account_Payment_Terms__c , &apos;Credit&apos;) , (Total_Opportunity_Amount__c /  Available_Credit_Amount__c) ,  IF(ISPICKVAL( Account_Payment_Terms__c , &apos;Prepaid&apos;), (Total_Opportunity_Amount__c / Available_Prepaid_Amount__c ), 0) )</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Credit/Prepaid Utilization %</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Percent</type>
+</CustomField>

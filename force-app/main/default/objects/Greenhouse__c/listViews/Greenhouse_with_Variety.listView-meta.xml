@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Greenhouse_with_Variety</fullName>
+    <columns>NAME</columns>
+    <columns>Farm__c</columns>
+    <columns>Farm_Code__c</columns>
+    <columns>Variety_Name__c</columns>
+    <columns>SAP_ID__c</columns>
+    <columns>CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Variety_Name__c</field>
+        <operation>notEqual</operation>
+    </filters>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>Sololo</value>
+    </filters>
+    <label>Greenhouse with Variety</label>
+</ListView>

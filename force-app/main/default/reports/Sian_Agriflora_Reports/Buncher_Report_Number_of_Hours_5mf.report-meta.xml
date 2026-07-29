@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CHILD_CREATED_DATE</field>
+    </columns>
+    <columns>
+        <field>Buncher_Detail__c.Buncher_and_Payroll__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>CDF1</field>
+    </columns>
+    <columns>
+        <field>Buncher_Detail__c.Farm__c</field>
+    </columns>
+    <currency>KES</currency>
+    <customDetailFormulas>
+        <calculatedFormula>DATETIMEVALUE(NOW()) - CHILD_CREATED_DATE</calculatedFormula>
+        <dataType>Double</dataType>
+        <developerName>CDF1</developerName>
+        <label>Number Of hours</label>
+        <scale>1</scale>
+    </customDetailFormulas>
+    <description>Buncher Report -Number of Hours</description>
+    <format>Tabular</format>
+    <name>AKL Buncher Report -Number of Hours</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntityCustomEntity$Buncher_Detail__c$Buncher_Productivity__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_LASTMONTH</interval>
+    </timeFrameFilter>
+</Report>

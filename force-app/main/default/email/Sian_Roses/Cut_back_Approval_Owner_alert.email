@@ -1,0 +1,9 @@
+Dear {!Order_Product__c.CreatedBy} , 
+
+The following variety {!Order_Product__c.Name}  has been approved
+
+Variety Name: {!Order_Product__c.Name} 
+
+
+Kind Regards 
+Sian Roses

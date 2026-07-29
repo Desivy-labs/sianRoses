@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Packhouse</fullName>
+    <columns>NAME</columns>
+    <columns>Allocated_Quantity__c</columns>
+    <columns>Bucket_Id__c</columns>
+    <columns>Bucket_Number__c</columns>
+    <columns>Variety__c</columns>
+    <columns>Created_Date__c</columns>
+    <columns>Farm__c</columns>
+    <columns>Flower_Variety__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Inventory_Type__c</field>
+        <operation>equals</operation>
+        <value>pack house</value>
+    </filters>
+    <label>Packhouse</label>
+</ListView>

@@ -1,0 +1,93 @@
+<apex:page id="sianforce_home_hw" standardController="Harvest__c" extensions="CaptureHarvestController" title="Capture Farm Harvest" showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false">
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            <div ui-content-for="title">
+                <span>Harvest Summary</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    <apex:form html-ng-non-bindable="true" id="theForm">
+                        <apex:outputPanel id="messages">
+                            <apex:outputPanel rendered="{!isError =1}">
+                                <div class="alert alert-danger" role="alert">
+                                    <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!isError = 2}">
+                                <div class="alert alert-success" role="alert">
+                                    <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                        </apex:outputPanel>
+                        <div class="section">
+                            
+                            <h3>
+                                GREENHOUSE: <strong><u>{!greenhouse}</u></strong>
+                            </h3>
+                            <h4>
+                                TEAM LEADER:<strong><u>{!harvestername}</u></strong> 
+                            </h4>
+                        </div>
+                        <div class="section ">
+                            
+						<apex:variable value="{!1}" var="rowNum"/>
+
+                            <table ui-scroll-viewport="true"  html-ng-non-bindable="true"  class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Variety</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                
+                                <apex:repeat value="{!harvestSummary}" var="harvestsum" >
+                                    <tr ui-scroll="item in datasource">
+                                         <td>	  <apex:outputText value="{!FLOOR(rowNum)}"/>. 	</td>
+                                        <td>{!harvestsum['variety']}</td>
+                                        <td>
+                                                <apex:outputText value="{0, number, 0}">
+                                                  <apex:param value="{!harvestsum['qty']}" />
+                                            </apex:outputText>
+									  </td>
+                                    </tr>
+                                      <apex:variable var="rowNum" value="{!rowNum + 1}"/>
+
+                                </apex:repeat>     
+                                
+                            </table>
+                            <!-- contents -->  
+                        </div>
+                        
+                        
+                        
+                        <hr/>
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!anotherScan_HW}" value="Scan Another" />
+                        <apex:commandButton styleClass="btn btn-danger btn-block" action="{!newScan_HW}" value="New GreenHouse" />
+                    </apex:form>
+                </div>
+            </div>
+        </apex:define>
+    </apex:composition>
+    <script type="text/javascript">
+    app.Router = Backbone.StackRouter.extend({
+        
+        initialize: function() {
+            
+            
+            
+        },
+        
+        
+    });
+    
+    
+    
+    //log out user
+    function handleLogout(e) {
+        
+        cordova.require("com.salesforce.plugin.sfaccountmanager").logout()
+        
+    }
+    </script>
+</apex:page>

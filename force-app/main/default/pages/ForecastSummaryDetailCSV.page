@@ -1,0 +1,124 @@
+<apex:page controller="ForecastSummary" contentType="application/vnd.ms-excel#ForecastSummaryDetails{!TODAY()}.xls" cache="true">
+     
+    <apex:pageBlock >
+        <apex:pageBlockSection columns="2">
+            <apex:pageBlockSectionItem >
+               <p style="text-transform: uppercase;font-weight: bold;">
+                   {!$User.FarmText__c +' Flowers LTD'}<br />
+                   Daily Forecast Summary<br />
+                   
+                </p>   
+                   
+            </apex:pageBlockSectionItem>
+            <apex:pageBlockSectionItem >
+                <p style="">
+                    Selected Week : {!$CurrentPage.parameters.selectWeek}
+                </p>
+            </apex:pageBlockSectionItem>
+        </apex:pageBlockSection>
+    </apex:pageBlock>
+    
+
+      
+    <apex:pageBlock >
+        <apex:repeat value="{!fetchDetailsForecastRecord.classifications}" var="clas">
+            <h2>
+                {!IF(contains(clas, "STD"), "STANDARD", "SPRAY")}
+            </h2>
+            <apex:pageBlockTable value="{!fetchDetailsForecastRecord.mapForecastClass[clas]}" var="fcast" border="1" align="center" width="100%" rendered="{!$CurrentPage.parameters.searchDate}">
+                
+                <apex:column rendered="{typeOfForecast == 'Daily Breakdown by Farm'}">
+                  <apex:facet name="header">VARIETY</apex:facet>
+                    {!fcast.FlowerName}
+                    <apex:facet name="footer">Total</apex:facet>
+                </apex:column>
+                <apex:column rendered="{typeOfForecast == 'Daily Breakdown by Farm'}">
+                    <apex:facet name="header">VARIETY</apex:facet>
+                    {!fcast.FlowerName}
+                </apex:column>
+                <apex:column rendered="{typeOfForecast != 'Daily Breakdown by Farm'}">
+                    <apex:facet name="header">VARIETY</apex:facet>
+                    {!fcast.FlowerName}
+                    <apex:facet name="footer">Total</apex:facet>
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">Classification</apex:facet>
+                    {!fcast.classification}
+                    
+                </apex:column>
+                
+                <apex:column >
+                    <apex:facet name="header">
+                        <apex:outputText value="{0,date,dd/MM/yyyy}">
+                            <apex:param value="{!fetchDetailsForecastRecord.weekDates.mondayDate}" /> 
+                        </apex:outputText> 
+                    </apex:facet>
+                    {!fcast.mondayQty}
+                    <apex:facet name="footer">{!fetchDetailsForecastRecord.forecastTotals[clas].mondayTotal}</apex:facet>
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">
+                        <apex:outputText value="{0,date,dd/MM/yyyy}">
+                            <apex:param value="{!fetchDetailsForecastRecord.weekDates.tuesdayDate}" /> 
+                        </apex:outputText> 
+                    </apex:facet>
+                    {!fcast.tuesdayQty}
+                    <apex:facet name="footer">{!fetchDetailsForecastRecord.forecastTotals[clas].tuesdayTotal}</apex:facet>
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">
+                         <apex:outputText value="{0,date,dd/MM/yyyy}">
+                            <apex:param value="{!fetchDetailsForecastRecord.weekDates.wednesdayDate}" /> 
+                        </apex:outputText>
+                    </apex:facet>
+                    {!fcast.wednesdayQty}
+                    <apex:facet name="footer">{!fetchDetailsForecastRecord.forecastTotals[clas].wednesdayTotal}</apex:facet>
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">
+                        <apex:outputText value="{0,date,dd/MM/yyyy}">
+                            <apex:param value="{!fetchDetailsForecastRecord.weekDates.thursdayDate}" /> 
+                        </apex:outputText>
+                    </apex:facet>
+                    {!fcast.thursdayQty}
+                    <apex:facet name="footer">{!fetchDetailsForecastRecord.forecastTotals[clas].thurdayTotal}</apex:facet>
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">
+                        <apex:outputText value="{0,date,dd/MM/yyyy}">
+                            <apex:param value="{!fetchDetailsForecastRecord.weekDates.fridayDate}" /> 
+                        </apex:outputText>
+                    </apex:facet>
+                    {!fcast.fridayQty}
+                    <apex:facet name="footer">{!fetchDetailsForecastRecord.forecastTotals[clas].fridayTotal}</apex:facet>
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">
+                         <apex:outputText value="{0,date,dd/MM/yyyy}">
+                            <apex:param value="{!fetchDetailsForecastRecord.weekDates.saturdayDate}" /> 
+                        </apex:outputText>
+                    </apex:facet>
+                    {!fcast.saturdayQty}
+                    <apex:facet name="footer">{!fetchDetailsForecastRecord.forecastTotals[clas].saturdayTotal}</apex:facet>
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">
+                         <apex:outputText value="{0,date,dd/MM/yyyy}">
+                            <apex:param value="{!fetchDetailsForecastRecord.weekDates.sundayDate}" /> 
+                        </apex:outputText>
+                    </apex:facet>
+                    {!fcast.sundayQty}
+                    <apex:facet name="footer">{!fetchDetailsForecastRecord.forecastTotals[clas].sundayTotal}</apex:facet>
+                </apex:column>
+                
+                <apex:column >
+                    <apex:facet name="header">Total</apex:facet>
+                    {!fcast.TotalForecast}
+                </apex:column>
+                
+                
+            </apex:pageBlockTable>
+        </apex:repeat>
+    </apex:pageBlock>
+    
+</apex:page>

@@ -1,0 +1,4 @@
+<aura:event type="COMPONENT">
+    <aura:attribute name="searchString" type="map"/>
+    <aura:attribute name="recordIndex" type="integer"/>
+</aura:event>

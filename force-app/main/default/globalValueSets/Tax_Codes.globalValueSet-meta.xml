@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Zero Rated</fullName>
+        <default>false</default>
+        <label>Zero Rated</label>
+    </customValue>
+    <customValue>
+        <fullName>16%</fullName>
+        <default>false</default>
+        <label>16%</label>
+    </customValue>
+    <masterLabel>Tax Codes</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates>
+        <fullName>update_price</fullName>
+        <field>List_Price__c</field>
+        <formula>Order_Product__r.UnitPrice__c</formula>
+        <name>update price</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <rules>
+        <fullName>Update Packing List Price</fullName>
+        <actions>
+            <name>update_price</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Packing_List_Items__c.List_Price__c</field>
+            <operation>equals</operation>
+            <value>EUR 0</value>
+        </criteriaItems>
+        <description>Update Packing List Price</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+</Workflow>

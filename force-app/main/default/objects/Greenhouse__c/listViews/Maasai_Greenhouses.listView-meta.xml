@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Maasai_Greenhouses</fullName>
+    <columns>NAME</columns>
+    <columns>Farm_Code__c</columns>
+    <columns>SAP_ID__c</columns>
+    <columns>Variety_Name__c</columns>
+    <columns>Warehouse_Code__c</columns>
+    <columns>Farm__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>Maasai</value>
+    </filters>
+    <filters>
+        <field>Warehouse_Code__c</field>
+        <operation>startsWith</operation>
+        <value>GH</value>
+    </filters>
+    <label>Maasai Greenhouses</label>
+</ListView>

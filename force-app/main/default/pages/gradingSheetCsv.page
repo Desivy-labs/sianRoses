@@ -1,0 +1,353 @@
+<apex:page controller="DisplayOrderProductForSheets"  contentType="application/vnd.ms-excel#gradingSheet{!TODAY()}.xls" cache="true"> 
+ 
+    <apex:pageBlock > 
+       
+<apex:repeat value="{!orderProduct}" var="ordprd">
+            <apex:pageBlockTable value="{!orderProduct[ordprd]}" var="Oprd"  width="100%" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" rendered="{!NOT(ISNULL(orderProduct))}">
+                
+                <apex:column >
+                    <apex:facet name="header">Variety</apex:facet>
+                    <apex:outputText >{!Oprd.Name}</apex:outputText>
+                    <apex:facet name="footer"><Strong>Total</Strong></apex:facet>
+                </apex:column>
+                <!--<apex:column style="text-align: center;" rendered="{!IF(Oprd.order__r.Type__c == 'Mixed boxes', true, IF(Oprd.order__r.Type__c == 'Rainbow', true, false))}" >
+<apex:facet name="header">Mixed/Rainbow Qty</apex:facet>
+<apex:outputText >{!Oprd.Mixed_Rainbow_Qty__c}</apex:outputText>
+</apex:column>-->
+                <apex:column style="text-align: center;" rendered="{!IF(Oprd.isRainbow__c,true,false)}" >
+                    <apex:facet name="header">Bunch Number</apex:facet>
+                    <apex:outputText >{!Oprd.Bunch_Number__c}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Bunching</apex:facet>
+                    <apex:outputText >{!Oprd.Bunching__c}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" rendered="{!NOT(Oprd.isRainbow__c)}">
+                    <apex:facet name="header">No. of Bunches</apex:facet>
+                    <apex:outputText >{!Oprd.Bunches__c}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Boxes</apex:facet>
+                    <apex:outputText >{!IF(ISBLANK(Oprd.Number_Of_Boxes__r.Boxes__c),Oprd.Boxes__c,Oprd.Number_Of_Boxes__r.Boxes__c)}</apex:outputText>
+                </apex:column>
+                
+                <!--<apex:column style="text-align: center;" rendered="{!IF(Oprd.order__r.Type__c == 'Mixed boxes', true, false)}" >
+<apex:facet name="header">Mix Box No.</apex:facet>
+<apex:outputText >{!Oprd.Mix_Box_No__c}</apex:outputText>
+</apex:column>-->
+                <!--<apex:column style="text-align: center;" >
+<apex:facet name="header">Pack Rates</apex:facet>
+<apex:outputText >{!Oprd.Pack_rates__c}</apex:outputText>
+</apex:column>-->
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Total Stems</apex:facet>
+                    <apex:outputText >{!Oprd.Farm_Quantity__c}</apex:outputText>
+                    <apex:facet name="footer">
+                        <apex:repeat value="{!mapTotalValues[ordprd]}" var="totalQty" rendered="{!mapTotalValues[ordprd]!=null}"> 
+                            <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                        </apex:repeat>
+                    </apex:facet>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Sleeve Type</apex:facet>
+                    <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Flower Food</apex:facet>
+                    <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                    <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                    <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Total Sleeves</apex:facet>
+                    <apex:outputText >{!Oprd.Sleeve_Quantity__c}</apex:outputText>
+                    <apex:facet name="footer">
+                        <apex:repeat value="{!mapTotalValues[ordprd]}" var="totalQty" rendered="{!mapTotalValues[ordprd]!=null}"> 
+                            <center>{!FLOOR(totalQty.totalSleeve)}</center>
+                        </apex:repeat>
+                    </apex:facet>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Total Flower Food</apex:facet>
+                    <apex:outputText >{!Oprd.Flower_Food_Quantity__c}</apex:outputText>
+                   <apex:facet name="footer">
+                        <apex:repeat value="{!mapTotalValues[ordprd]}" var="totalQty" rendered="{!mapTotalValues[ordprd]!=null}"> 
+                            <center>{!FLOOR(totalQty.totalFlowerfood)}</center>
+                        </apex:repeat>
+                    </apex:facet>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Total Tags</apex:facet>
+                    <apex:outputText >{!Oprd.Tags_Quantity__c}</apex:outputText>
+                    <apex:facet name="footer">
+                        <apex:repeat value="{!mapTotalValues[ordprd]}" var="totalQty" rendered="{!mapTotalValues[ordprd]!=null}"> 
+                            <center>{!FLOOR(totalQty.totalTag)}</center>
+                        </apex:repeat>
+                    </apex:facet>
+                </apex:column>
+                <!--<apex:column style="text-align: center;" >
+<apex:facet name="header">Farm</apex:facet>
+<apex:outputText >{!Oprd.Farm__c}</apex:outputText>
+</apex:column>
+<apex:column style="text-align: center;" >
+<apex:facet name="header">Delivery Date</apex:facet>
+<apex:outputText style="text-float:right;" value="{0, date, M'/'d'/'yyyy}">
+<apex:param value="{!delDate}" /> 
+</apex:outputText>
+</apex:column>-->
+                <apex:column styleClass="text-align: center">
+                    <apex:facet name="header">Customer</apex:facet>
+                    <apex:outputText >{!Oprd.order__r.Account__r.Name}</apex:outputText>
+                </apex:column>  
+                <apex:column style="text-align: center; white-space: nowrap; inBorder"  >
+                    <apex:facet name="header">Bucket Color</apex:facet>
+                    <apex:outputText >{!Oprd.Bucket_Day_Color__c}</apex:outputText>
+                </apex:column>
+                
+            </apex:pageBlockTable>
+        <br /><br />
+        </apex:repeat>
+            
+        <apex:repeat value="{!mixedOrderBoxes}" var="mix" rendered="{!NOT(ISNULL(mixedOrderBoxes))}">
+            <apex:repeat value="{!mixedOrderBoxes[mix]}" var="boxes" >
+                <b> 
+                    MIXED ORDER<br />
+                    BOXES: {!RIGHT(boxes,LEN(boxes) - FIND("_", boxes)) }  
+                    
+                </b>
+                
+                <apex:pageBlockTable value="{!mixedOrderBoxes[mix][boxes]}" var="mixed"  width="100%" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                    
+                    <apex:column style="text-align: center;">
+                        <apex:facet name="header">Variety</apex:facet>
+                        <apex:outputText >{!mixed.Name}</apex:outputText>
+                        <apex:facet name="footer"><Strong>Total</Strong></apex:facet>
+                    </apex:column>
+                    <apex:column style="text-align: center;" rendered="{!IF(mixed.isRainbow__c,true,false)}" >
+                        <apex:facet name="header">Bunch Number</apex:facet>
+                        <apex:outputText >{!mixed.Bunch_Number__c}</apex:outputText>
+                    </apex:column>
+                    <apex:column style="text-align: center;" >
+                        <apex:facet name="header">Bunching</apex:facet>
+                        <apex:outputText >{!mixed.Bunching__c}</apex:outputText>
+                    </apex:column>
+                    <apex:column style="text-align: center;" rendered="{!NOT(mixed.isRainbow__c)}">
+                        <apex:facet name="header">No. of Bunches</apex:facet>
+                        <apex:outputText >{!mixed.Bunches__c}</apex:outputText>
+                    </apex:column>
+                    <!--<apex:column style="text-align: center;" >
+<apex:facet name="header">Boxes</apex:facet>
+<apex:outputText >{!IF(ISBLANK(mixed.Number_Of_Boxes__r.Boxes__c),mixed.Boxes__c,mixed.Number_Of_Boxes__r.Boxes__c)}</apex:outputText>
+</apex:column>-->
+                    
+                    
+                    <apex:column style="text-align: center;" >
+                        <apex:facet name="header">Total Stems</apex:facet>
+                        <apex:outputText >{!mixed.Farm_Quantity__c}</apex:outputText>
+                        <apex:facet name="footer">
+                            <apex:repeat value="{!mapTotalValueMixed[mix]}" var="totalQty" rendered="{!mapTotalValueMixed!=null}"> 
+                                <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                            </apex:repeat>
+                        </apex:facet>
+                    </apex:column>
+                    <apex:column style="text-align: center;" >
+                        <apex:facet name="header">Sleeve Type</apex:facet>
+                        <apex:outputText >{!mixed.Sleeve_Type__r.Name}</apex:outputText>
+                    </apex:column>
+                    <apex:column style="text-align: center;" >
+                        <apex:facet name="header">Flower Food</apex:facet>
+                        <apex:outputText >{!mixed.Flower_Food__r.Name}</apex:outputText>
+                    </apex:column>
+                    <apex:column style="text-align: center;" rendered="{!not(ISBLANK(mixed.Description__c))}">
+                        <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                        <apex:outputText >{!mixed.Description__c}</apex:outputText>
+                    </apex:column>
+                    <apex:column style="text-align: center;" >
+                        <apex:facet name="header">Total Sleeves</apex:facet>
+                        <apex:outputText >{!mixed.Sleeve_Quantity__c}</apex:outputText>
+                        <apex:facet name="footer">
+                            <apex:repeat value="{!mapTotalValueMixed[mix]}" var="totalQty" rendered="{!mapTotalValueMixed!=null}"> 
+                                <center>{!FLOOR(totalQty.totalSleeve)}</center>
+                            </apex:repeat>
+                        </apex:facet>
+                    </apex:column>
+                    <apex:column style="text-align: center;" >
+                        <apex:facet name="header">Total Flower Food</apex:facet>
+                        <apex:outputText >{!mixed.Flower_Food_Quantity__c}</apex:outputText>
+                        <apex:facet name="footer">
+                            <apex:repeat value="{!mapTotalValueMixed[mix]}" var="totalQty" rendered="{!mapTotalValueMixed!=null}"> 
+                                <center>{!FLOOR(totalQty.totalFlowerfood)}</center>
+                            </apex:repeat>
+                        </apex:facet>
+                    </apex:column>
+                    <apex:column style="text-align: center;" >
+                        <apex:facet name="header">Total Tags</apex:facet>
+                        <apex:outputText >{!mixed.Tags_Quantity__c}</apex:outputText>
+                        <apex:facet name="footer">
+                            <apex:repeat value="{!mapTotalValueMixed[mix]}" var="totalQty" rendered="{!mapTotalValueMixed!=null}"> 
+                                <center>{!FLOOR(totalQty.totalTag)}</center>
+                            </apex:repeat>
+                        </apex:facet>
+                    </apex:column>
+                    
+                    <apex:column styleClass="text-align: center">
+                        <apex:facet name="header">Customer</apex:facet>
+                        <apex:outputText >{!mixed.order__r.Account__r.Name}</apex:outputText>
+                    </apex:column>  
+                    <apex:column style="text-align: center; white-space: nowrap; inBorder"  >
+                        <apex:facet name="header">Bucket Color</apex:facet>
+                        <apex:outputText >{!mixed.Bucket_Day_Color__c}</apex:outputText>
+                    </apex:column>
+                    
+                    
+                    
+                </apex:pageBlockTable>            
+            </apex:repeat>
+        </apex:repeat>
+        <br />
+        <apex:repeat value="{!raibowOrderBoxes}" var="rainb">
+            <apex:repeat value="{!raibowOrderBoxes[rainb]}" var="boxes" rendered="{!NOT(ISNULL(raibowOrderBoxes))}">
+            
+            <b> 
+                RAINBOW ORDER<br />
+                    BOXES: {!RIGHT(boxes,LEN(boxes) - FIND("_", boxes)) }  
+            </b>
+            
+            <apex:pageBlockTable value="{!raibowOrderBoxes[rainb][boxes]}" var="rainbow"  width="100%" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                
+                <apex:column style="text-align: center;">
+                    <apex:facet name="header">Variety</apex:facet>
+                    <apex:outputText >{!rainbow.Name}</apex:outputText>
+                     <apex:facet name="footer">
+                        <apex:repeat value="{!rainbowReferenceKey}" var="reference">
+                            <apex:outputText rendered="{!reference ==rainb}"><Strong>Total</Strong></apex:outputText>
+                        </apex:repeat>
+                        
+                    </apex:facet>
+                </apex:column>
+                <apex:column style="text-align: center;" rendered="{!IF(rainbow.isRainbow__c,true,false)}" >
+                    <apex:facet name="header">Bunch Number</apex:facet>
+                    <apex:outputText >{!rainbow.Bunch_Number__c}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Bunching</apex:facet>
+                    <apex:outputText >{!rainbow.Bunching__c}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" rendered="{!NOT(rainbow.isRainbow__c)}">
+                    <apex:facet name="header">No. of Bunches</apex:facet>
+                    <apex:outputText >{!rainbow.Bunches__c}</apex:outputText>
+                </apex:column>
+                <!--<apex:column style="text-align: center;" >
+                    <apex:facet name="header">Boxes</apex:facet>
+                    <apex:outputText >{!IF(ISBLANK(rainbow.Number_Of_Boxes__r.Boxes__c),rainbow.Boxes__c,rainbow.Number_Of_Boxes__r.Boxes__c)}</apex:outputText>
+                </apex:column>-->
+                
+                
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Total Stems</apex:facet>
+                    <apex:outputText >{!rainbow.Farm_Quantity__c}</apex:outputText>
+                    <apex:facet name="footer">
+                        <apex:repeat value="{!rainbowReferenceKey}" var="reference">
+                            <apex:repeat value="{!mapTotalValueRainbow[rainb]}" var="totalQty" rendered="{!reference ==rainb}"> 
+                                <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                            </apex:repeat>
+                        </apex:repeat>
+                        
+                    </apex:facet>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Sleeve Type</apex:facet>
+                    <apex:outputText >{!rainbow.Sleeve_Type__r.Name}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Flower Food</apex:facet>
+                    <apex:outputText >{!rainbow.Flower_Food__r.Name}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" rendered="{!not(ISBLANK(rainbow.Description__c))}">
+                    <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                    <apex:outputText >{!rainbow.Description__c}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Total Sleeves</apex:facet>
+                    <apex:outputText >{!rainbow.Sleeve_Quantity__c}</apex:outputText>
+                    <apex:facet name="footer">
+                        <apex:repeat value="{!rainbowReferenceKey}" var="reference">
+                            <apex:repeat value="{!mapTotalValueRainbow[rainb]}" var="totalQty" rendered="{!reference ==rainb}"> 
+                                <center>{!FLOOR(totalQty.totalSleeve)}</center>
+                            </apex:repeat>
+                        </apex:repeat>                       
+                    </apex:facet>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Total Flower Food</apex:facet>
+                    <apex:outputText >{!rainbow.Flower_Food_Quantity__c}</apex:outputText>
+                    <apex:facet name="footer">
+                        <apex:repeat value="{!rainbowReferenceKey}" var="reference">
+                            <apex:repeat value="{!mapTotalValueRainbow[rainb]}" var="totalQty" rendered="{!reference ==rainb}"> 
+                                <center>{!FLOOR(totalQty.totalFlowerfood)}</center>
+                            </apex:repeat>
+                        </apex:repeat>
+                        
+                    </apex:facet>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Total Tags</apex:facet>
+                    <apex:outputText >{!rainbow.Tags_Quantity__c}</apex:outputText>
+                    <apex:facet name="footer">
+                        <apex:repeat value="{!rainbowReferenceKey}" var="reference">
+                            <apex:repeat value="{!mapTotalValueRainbow[rainb]}" var="totalQty" rendered="{!reference ==rainb}"> 
+                                <center>{!FLOOR(totalQty.totalTag)}</center>
+                            </apex:repeat>
+                        </apex:repeat>
+                        
+                    </apex:facet>
+                </apex:column>
+                
+                <apex:column styleClass="text-align: center">
+                    <apex:facet name="header">Customer</apex:facet>
+                    <apex:outputText >{!rainbow.order__r.Account__r.Name}</apex:outputText>
+                </apex:column>  
+                <apex:column style="text-align: center; white-space: nowrap; inBorder"  >
+                    <apex:facet name="header">Bucket Color</apex:facet>
+                    <apex:outputText >{!rainbow.Bucket_Day_Color__c}</apex:outputText>
+                </apex:column>
+                
+                
+                
+            </apex:pageBlockTable>            
+        </apex:repeat>
+        </apex:repeat>
+        
+        
+        
+        
+    </apex:pageBlock>
+
+ 
+
+    
+
+    
+   <b>  <apex:outputText style="text-float:right;" value="{0, date,EEEE, d'/'M'/'yyyy}">
+                        <apex:param value="{!delDate}" /> 
+      </apex:outputText>
+       <br/>
+    </b>
+   
+   
+      
+        Prepared by: 
+         <apex:outputText label="Account Owner" value="{!$User.FirstName&' '&$User.LastName}" ></apex:outputText> 
+       <br/>
+       Farm:{!$User.FarmText__c}   
+    
+
+    
+ 
+      
+      
+    
+   
+</apex:page>

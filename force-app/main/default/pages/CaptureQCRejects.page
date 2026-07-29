@@ -1,0 +1,104 @@
+<apex:page standardController="QC_Reject_Analysis__c" extensions="QCRejectAnalysisController"  sidebar="false" showheader="false"  lightningStylesheets="true">
+    <apex:slds /> 
+    <apex:form id="theForm">
+      <apex:includeScript value="{!$Resource.jquery331}"/>
+        
+      <apex:pageBlock title="QUALITY CONTROL - CAPTURE RECEIVING COLD STORE REJECTS" >
+           
+          <apex:pageBlockButtons location="bottom" >
+              <apex:commandButton value="Save" action="{!saveRejectAnalysis}"  rerender="theForm"/> 
+          </apex:pageBlockButtons>
+                  <apex:pageMessages id="messages"></apex:pageMessages> 
+
+         <apex:actionFunction name="fetchVariety" action="{!fetchVariety}" reRender="flower">
+         </apex:actionFunction>
+        <apex:pageBlock title="Greenhouse Information">
+            <apex:pageBlockSection columns="3">
+                <apex:pageBlockSectionItem > 
+                <c:AutoComplete returnValue="{!QCRejects.Greenhouse__c}" for="greenhouse" 
+                                    componentLabel="GreenHouse" labelStyleClass="slds-form-element__label"
+                                    sObject="Greenhouse__c" label="name" value="Id" 
+                                    details="Variety_Name__c" 
+                                    whereClause="Farm__c ='{!userFarm}'" limitClause="15">
+                        <apex:inputText required="true" id="greenhouse"   />
+                        
+                    </c:AutoComplete>  
+                </apex:pageBlockSectionItem>
+                   <apex:pageBlockSectionItem > 
+                 <apex:commandButton rerender="flower,messages" status="status" action="{!fetchVariety}" value="Fetch Variety" />
+                    <apex:actionStatus id="status">
+                        <apex:facet name="start">
+                            <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; opacity: 0.25; z-index: 1000; background-color: black;">
+                                &nbsp;
+                            </div>
+                            <div style="position: fixed; left: 0; top: 0; bottom: 0; right: 0; z-index: 1001; margin: 15% 50%">
+                                <div style="display: inline-block; padding: 2px; background-color: #fff; width: 125px;">
+                                    <img src="/img/loading.gif" style="float: left; margin: 8px;" />
+                                    <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                </div>
+                            </div>
+                        </apex:facet>
+                    </apex:actionStatus>
+             
+                </apex:pageBlockSectionItem>
+                
+                   <apex:pageBlockSectionItem > 
+            
+                <apex:selectList value="{!selectedVariety}" size="1" label="Flower Variety" id="flower">
+                    	<apex:selectOptions value="{!ghVarieties}"/>
+               </apex:selectList>
+                
+                </apex:pageBlockSectionItem>
+                
+             </apex:pageBlockSection>
+        </apex:pageBlock>
+               
+        <apex:pageBlock title="Diseases">
+            <apex:pageBlockSection >
+                <apex:inputField value="{!QCRejects.Bot__c}"/>
+                <apex:inputField value="{!QCRejects.PM_Dry__c}"/>
+                <apex:inputField value="{!QCRejects.DM__c}"/>
+                <apex:inputField value="{!QCRejects.PM_Fresh__c}"/>
+                
+                <apex:inputField value="{!QCRejects.Leaf_Burn__c}"/>
+                <apex:inputField value="{!QCRejects.PM_Neck__c}"/>
+                <apex:inputField value="{!QCRejects.SM__c}"/>
+                <apex:inputField value="{!QCRejects.PM__c}"/>
+                
+                
+                
+            </apex:pageBlockSection>
+            
+        </apex:pageBlock>
+        <apex:pageBlock title="Pests">
+            <apex:pageBlockSection >
+                <apex:inputField value="{!QCRejects.Aphid__c}"/>
+                <apex:inputField value="{!QCRejects.Thrip__c}"/>
+                <apex:inputField value="{!QCRejects.Caterpillar__c}"/>
+                <apex:inputField value="{!QCRejects.Thrip_Dam__c}"/>
+                <apex:inputField value="{!QCRejects.Mite__c}"/>
+                
+            </apex:pageBlockSection>   
+        </apex:pageBlock>
+        
+        <apex:pageBlock title="Damages">
+            <apex:pageBlockSection >
+                <apex:inputField value="{!QCRejects.Bent_Weak__c}"/>
+                <apex:inputField value="{!QCRejects.Opens__c}"/>
+                <apex:inputField value="{!QCRejects.Broken__c}"/>
+                <apex:inputField value="{!QCRejects.Peican__c}"/>
+                <apex:inputField value="{!QCRejects.Bull_Head__c}"/>
+                <apex:inputField value="{!QCRejects.Short__c}"/>
+                <apex:inputField value="{!QCRejects.Damages__c}"/>
+                <apex:inputField value="{!QCRejects.Wilt__c}"/>
+                <apex:inputField value="{!QCRejects.Offtype__c}"/>
+                
+            </apex:pageBlockSection> 
+        </apex:pageBlock>
+        
+       
+        
+      </apex:pageBlock>  
+    </apex:form>
+ 
+</apex:page>

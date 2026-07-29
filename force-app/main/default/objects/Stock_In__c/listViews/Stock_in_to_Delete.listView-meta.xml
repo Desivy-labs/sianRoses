@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Stock_in_to_Delete</fullName>
+    <columns>NAME</columns>
+    <columns>Bucket_Id__c</columns>
+    <columns>Bucket_Number__c</columns>
+    <columns>Flower_Variety__c</columns>
+    <columns>Greenhouses_Name__c</columns>
+    <columns>Created_Date__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Bucket_Id__c</field>
+        <operation>equals</operation>
+        <value>BKT-MFL-14588</value>
+    </filters>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>Equator</value>
+    </filters>
+    <label>Stock in to Delete</label>
+</ListView>

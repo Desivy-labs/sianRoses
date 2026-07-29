@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cut_Back_Approved_Maasai</fullName>
+    <columns>Order__c</columns>
+    <columns>NAME</columns>
+    <columns>Approval_Status__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>Maasai</value>
+    </filters>
+    <filters>
+        <field>Approval_Status__c</field>
+        <operation>equals</operation>
+        <value>Approved</value>
+    </filters>
+    <filters>
+        <field>Order_Delivery_Date__c</field>
+        <operation>equals</operation>
+        <value>TOMORROW</value>
+    </filters>
+    <label>Cut Back - Approved - Maasai</label>
+    <sharedTo>
+        <role>Maasai_General_Manager</role>
+    </sharedTo>
+</ListView>

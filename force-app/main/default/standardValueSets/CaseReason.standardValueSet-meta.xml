@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Damaged Flowers</fullName>
+        <default>false</default>
+        <label>Damaged Flowers</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Wrong Cut Stage</fullName>
+        <default>false</default>
+        <label>Wrong Cut Stage</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Botrytis</fullName>
+        <default>false</default>
+        <label>Botrytis</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Shortfalls</fullName>
+        <default>false</default>
+        <label>Shortfalls</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Pests &amp; Diseases</fullName>
+        <default>false</default>
+        <label>Pests &amp; Diseases</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Wrong specifications</fullName>
+        <default>false</default>
+        <label>Wrong specifications</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>High Temperatures</fullName>
+        <default>false</default>
+        <label>High Temperatures</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Packrates</fullName>
+        <default>false</default>
+        <label>Packrates</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Box labelling</fullName>
+        <default>false</default>
+        <label>Box labelling</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Documentation</fullName>
+        <default>false</default>
+        <label>Documentation</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Ethylene damage</fullName>
+        <default>false</default>
+        <label>Ethylene damage</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Presentation</fullName>
+        <default>false</default>
+        <label>Presentation</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Small Heads</fullName>
+        <default>false</default>
+        <label>Small Heads</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Missing stems</fullName>
+        <default>false</default>
+        <label>Missing stems</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Others</fullName>
+        <default>false</default>
+        <label>Others</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+</StandardValueSet>

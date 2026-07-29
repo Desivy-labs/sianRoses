@@ -1,0 +1,33 @@
+<apex:page standardController="Stock_In__c" docType="html-5.0" cache="false" standardStylesheets="true" 
+           extensions="ColdRoomCheckInController"  title="Stock Into ColdRoom" lightningStylesheets="true"  
+           showHeader="false" sidebar="false" showQuickActionVfHeader="false" showChat="false">
+    
+    
+    <apex:sectionHeader title="Stock In to ColdRoom" subtitle="Step 3 of 3"/>
+    
+    <apex:form >
+        <apex:pageMessages ></apex:pageMessages>  
+        
+        <apex:pageBlock title="Capture Stock In Details" mode="edit">
+            
+            <apex:pageBlockButtons location="bottom" >
+                <apex:commandButton action="{!newScan}"  value="Cancel & New Scan"/>
+                 <apex:commandButton action="{!saveStockIn}"  value="Save Stock In"/>
+                
+            </apex:pageBlockButtons>
+   
+            <apex:pageBlockSection title="Stock In Details" columns="2">
+                <apex:inputField value="{!stockIn.Quantity__c}" />
+                <apex:outputField value="{!stockIn.Bucket_Id__c}"/>
+                <apex:outputField value="{!stockIn.Inventory__c}"/>
+                <apex:outputField value="{!stockIn.Product__c}"/>
+                <apex:outputField value="{!stockIn.Farm__c }"/>
+                <apex:outputField value="{!stockIn.Greenhouse__c }"/>
+                <apex:inputField value="{!stockIn.Comments__c}"/>
+            </apex:pageBlockSection>
+            
+            
+            
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

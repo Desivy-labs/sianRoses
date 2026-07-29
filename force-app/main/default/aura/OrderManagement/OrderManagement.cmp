@@ -1,0 +1,2207 @@
+<aura:component controller="orderManagementController" implements="lightning:actionOverride,force:appHostable,force:hasRecordId,force:lightningQuickActionWithoutHeader,force:hasSObjectName" access="global" >
+    <ltng:require styles="/resource/SLDS252/styles/salesforce-lightning-design-system.css"/>
+    <ltng:require scripts="/resource/SLDS252/js/jquery-3.3.1.min.js" afterScriptsLoaded="{!c.doint}"  /> 
+    <aura:attribute name="orderProductcolumns" type="List"/>
+    <aura:attribute name="orderproductList" type="list" />
+    <aura:attribute name="orderproductRecords" type="Order_Product__c[]" />
+    <aura:attribute name="orderproductSave" type="Order_Product__c[]" />
+    <aura:attribute name="agriFloraProductList" type="Order_Product__c[]" />
+    <aura:attribute name="sololoProductList" type="Order_Product__c[]" />
+    <aura:attribute name="farmProductList" type="list" />
+    <aura:attribute name="orderproductWrapperList" type="list" />
+    <aura:attribute name="orderProdObject" type="Object" />
+    <aura:attribute name="equatorProductList" type="Order_Product__c[]" />
+    <aura:attribute name="maasaiProductList" type="Order_Product__c[]" />
+    <aura:attribute name="originalOrderproductList" type="Original_Order__c[]"/>
+    <aura:attribute name="productlist" type="object"/>
+    <aura:attribute name="customerDetails" type="Order__c" default="{ 'sobjectType': 'Order__c', 'Account__c': '','Amount__c':'','Consignment_Number__c':'',Delivery_Date__c:null}"/>
+    <aura:attribute name="selectedProduct" type="String"/>
+    <aura:attribute name="OrderType" type="String"/>
+    <aura:attribute name="farms" type="String[]"/>
+    <aura:attribute name="quantity" type="object"/>
+    <aura:attribute name="allocatedQuantity" type="integer"/>
+    <aura:attribute name="allocatedBoxes" type="integer"/>
+    
+    <aura:attribute name="farmboxes" type="object"/>
+    <aura:attribute name="totalProdCount" type="integer"/>
+    <aura:attribute name="totalGeneralProdCount" type="integer"/>
+    <aura:attribute name="totalOrderProdCount" type="integer"/>
+    <aura:attribute name="accountDetails" type="Account" default="{ 'sobjectType': 'Account'}"/>
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="order_Id" type="String" />
+    <aura:attribute name="OpportunityId" type="String" />
+    
+    <aura:attribute name="currentChildTab" type="String" />
+    <aura:attribute name="searchVariety" type="String" />
+	<aura:attribute name="searchColor" type="String" />
+    
+    <aura:registerEvent name="accountEvent" type="c:objectEvent"/>
+    <aura:registerEvent name="lookupAccount" type="c:LookupEvent"/>
+    <aura:registerEvent name="freightAgentEvent" type="c:generalEvent"/>
+    
+    <aura:attribute name="tabId" type="String" default="addProducts"/>
+    <aura:attribute name="childtabId" type="integer" default="0"/>
+    <aura:attribute name="errorMessage" type="String" />
+    <aura:attribute name="freightDetails" type="Freight_Agent__c" default="{'sobjectType': 'Freight_Agent__c'}" />
+    
+    <aura:handler name="orderEvents" event="c:orderEvent" action="{!c.handleOrderEvent}"/>
+    <!--<aura:handler name="accountEvent"  action="{!c.AccountDetailsEvent}"/>-->
+    <aura:handler name="lookupAccount" event="c:LookupEvent" action="{!c.accountLookupEvent}"/>
+    <aura:handler name="freightAgentEvent" event="c:generalEvent" action="{!c.freightAgentLookupEvent}"/>
+    <aura:handler name="init" value="{! this }" action="{! c.init }"/>
+    
+    
+    <!--Schedule Order attributes -->
+    <aura:attribute name="fromdate" type="Date" default=""/>
+    <aura:attribute name="todate" type="Date" default=""/>
+    <aura:attribute name="frequency" type="string" default=""/>
+    <aura:attribute name="frequency_daily" type="string" default=""/>
+    <aura:attribute name="frequency_weekly" type="string" default=""/>
+    <aura:attribute name="frequency_monthly" type="string" default=""/>
+    <aura:attribute name="preferredTime" type="time" default=""/>
+    <aura:attribute name="schedule" type="string" default=""/>
+    <aura:attribute name="monthlyonday" type="string" default=""/>
+    <aura:attribute name="monthlyweek" type="string" default=""/>
+    <aura:attribute name="monthlyweekday" type="string" default=""/>
+    <aura:attribute name="opportunityDetails" type="Opportunity" default="{ 'sobjectType': 'Opportunity', 'Schedule__c':'','Frequency__c':'','Frequency_Option__c':'','Lastcreateddayschedule__c':'','Schedule_End_Date__c':null,'Schedule_Start_Date__c':null,'Id':'','Type_of_Order__c':''}"/>
+    <!--Current stock in the cold room -->
+    <aura:attribute name="openStockIn" type="boolean" default="false"/>
+    <aura:attribute name="openForecast" type="boolean" default="false"/>
+    <aura:attribute name="openStockSpinner" type="boolean" default="true"/>
+    <aura:attribute name="openForecastSpinner" type="boolean" default="true"/>
+    <aura:attribute name="stockinlist" type="Stock_In__c[]" />
+    <!--Spinners-->
+    <aura:attribute name="orderPerFarmSpinner" type="boolean" default="false"/>
+    <aura:attribute name="orderCreationSpinner" type="boolean" default="false"/>
+    <aura:attribute name="orderScheduleSpinner" type="boolean" default="false"/>
+    
+    
+    <!-- File Upload -->
+    
+    <aura:attribute name="accept" type="List" default="['.docx','.doc','.csv','.xls','.xlsx','.pdf']"/>
+    <aura:attribute name="multiple" type="Boolean" default="false"/>
+    <aura:attribute name="disabled" type="Boolean" default="false"/>
+    <aura:attribute name="documentId" type="String" default=""/>
+    
+    <!--Product Section-->
+    <aura:attribute name="mouseStart" type="string" />
+    <aura:attribute name="oldWidth" type="string" />
+    <aura:attribute name="openProductModal" type="boolean" default="true" />
+    <aura:attribute name="readCSVData" type="string" />
+    <aura:attribute name="farmlist" type="list" />
+    <aura:attribute name="farmOptionList" type="list" />
+    <aura:attribute name="productRecord" type="list" />
+    <aura:attribute name="existingProductRecord" type="list" />
+    <aura:attribute name="sObjectName" type="String" />
+    <aura:attribute name="loadingSpinner" type="boolean" default="false" />
+    
+    
+    <aura:attribute name="showMessage" type="boolean" default="false"/>
+    <aura:attribute name="MessageTitle" type="string" />
+    <aura:attribute name="messageTheme" type="string" />
+    <aura:attribute name="opportunityRecord" type="Opportunity" default="{ 'sobjectType': 'Opportunity'}" />
+    <aura:attribute name="priceBooklist" type="list" />
+    <aura:attribute name="fileToBeUploaded" type="Object[]"/>
+    <aura:attribute name="orderRequestProduct" type="string" />
+    <aura:attribute name="orderRequests" type="list" />
+    <aura:attribute name="orderRequestDetails" type="list" /> 
+    <aura:attribute name="orderRequestRecords" type="list" />
+    <aura:attribute name="isOrderRequest" type="boolean" default="false"/>
+    <aura:handler name="customLookup" event="c:customLookupEvent" action="{!c.handleProductEvent}"/>
+    <!--End Product Section-->
+    
+    <aura:handler name="change" value="{!v.tabId}" action="{!c.handleChange}"/>  
+    
+    
+    
+    <!--<lightning:datatable data="{! v.mydata }" 
+        columns="{! v.mycolumns }" 
+        keyField="id"
+        onrowselection="{! c.getSelectedName }"/>-->
+    
+    <div class="slds-box slds-theme_shade slds-theme_alert-texture"> 
+        
+        <!--Stock in Records -->
+        <aura:if isTrue="{!v.openStockIn}">
+            
+            <!-- MODAL BOX Start From Here --> 
+            <div role="dialog" tabindex="-1" aria-labelledby="header99" class="slds-modal slds-fade-in-open ">
+                <div class="slds-modal__container" style="max-width: 50rem !important; width:50% !important; height: 70% !important">
+                    <!--  MODAL BOX HEADER Part Start From Here -->
+                    <div class="slds-modal__header">
+                        <button class="slds-button slds-modal__close slds-button--icon-inverse" title="Close" onclick="{!c.closeModel}">
+                            X
+                            <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <h2 id="header99" class="slds-text-heading--medium">Currrent Stock in the Cold Room</h2>
+                    </div>
+                    <!-- MODAL BOX BODY Part Start From Here -->
+                    <div class="slds-modal__content slds-p-around--medium">
+                        <div class="slds-box slds-theme_default">
+                            <div class="slds-table_edit_container slds-is-relative">
+                                <div class="slds-grid slds-wrap">
+                                    <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                                        <table class="slds-table slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped" role="grid" style="width:100%;">
+                                            <thead>
+                                                <tr class="slds-line-height--reset">
+                                                    <th scope="col" class="slds-text-title--caps">
+                                                        <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                            <span class="slds-truncate" title="Product Name">Product Name</span>
+                                                            <div class="slds-icon_container    slds-m-left--x-small">
+                                                            </div>
+                                                            <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                        </a>
+                                                    </th>
+                                                    
+                                                    <th scope="col" class="slds-is-sortable slds-text-title--caps">
+                                                        <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                            <span class="slds-truncate" title="Greenhouse">Greenhouse</span>
+                                                            <div class="slds-icon_container    slds-m-left--x-small">
+                                                                
+                                                            </div>
+                                                            <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                        </a>
+                                                    </th>
+                                                    <th scope="col" class="slds-is-sortable slds-text-title--caps">
+                                                        <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                            <span class="slds-truncate" title="Greenhouse">Warehouse</span>
+                                                        </a>
+                                                    </th>
+                                                    <th scope="col" class="slds-is-sortable slds-text-title--caps">
+                                                        <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                            <span class="slds-truncate" title="SELLABLE GRAMMAGE">Sellable Grammage</span>
+                                                        </a>
+                                                    </th>
+                                                    <th scope="col" class="slds-text-title--caps">
+                                                        <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                            <span class="slds-truncate" title="Current Stock">Available <br /> Stock</span>
+                                                        </a>
+                                                    </th>
+                                                    <th  class="slds-text-title--caps" scope="col">
+                                                        <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                            <span class="slds-truncate" title="Confirm Quantity">Flower Age</span>
+                                                        </a>
+                                                        
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <aura:iteration items="{!v.stockinlist}" var="stk"> 
+                                                    <tr class="slds-hint-parent">
+                                                        
+                                                        <td role="gridcell" >
+                                                            
+                                                            <span class="slds-grid slds-grid--align-spread">
+                                                                <span class="slds-truncate" title="{!stk.Product__r.Name}">{!stk.Product__r.Name}</span>
+                                                                
+                                                            </span>
+                                                        </td>
+                                                        <td role="gridcell" >
+                                                            <span class="slds-grid slds-grid--align-spread">
+                                                                <span class="slds-truncate" title="{!stk.Greenhouse__r.Name}">{!stk.Greenhouse__r.Name}</span>
+                                                            </span>
+                                                        </td>
+                                                        <td role="gridcell" >
+                                                            <span class="slds-grid slds-grid--align-spread">
+                                                                <span class="slds-truncate" title="{!stk.Inventory__r.Type__c}">{!stk.Inventory__r.Type__c}</span>
+                                                            </span>
+                                                        </td>
+                                                        <td role="gridcell" >
+                                                            <span class="slds-grid slds-grid--align-spread">
+                                                                <span class="slds-truncate" title="{!stk.Sellable_Grammage__c}">{!stk.Sellable_Grammage__c}</span>
+                                                            </span>
+                                                        </td>
+                                                        <td role="gridcell">
+                                                            <span class="slds-grid slds-grid--align-spread">
+                                                                <span class="slds-truncate" title="{!stk.Remaining_Allocated_Quantity__c}">{!stk.Remaining_Allocated_Quantity__c}</span>
+                                                                
+                                                            </span>
+                                                        </td>
+                                                        
+                                                        
+                                                        <td role="gridcell">
+                                                            <span class="slds-grid slds-grid--align-spread">
+                                                                <span class="slds-truncate" title="">
+                                                                    <span class="slds-truncate" title="{!stk.Flower_Age__c}">{!stk.Flower_Age__c}</span>
+                                                                </span>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                </aura:iteration>
+                                                <aura:if isTrue="{!empty(v.stockinlist)}">
+                                                    <tr>
+                                                        <td colspan="4">No record to display</td>
+                                                    </tr>
+                                                </aura:if>
+                                            </tbody>
+                                        </table>
+                                        <aura:if isTrue="{!v.openStockSpinner}">
+                                            <lightning:spinner variant="brand" size="large"/>
+                                        </aura:if>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    <!-- MODAL BOX FOOTER Part Start From Here -->
+                    <div class="slds-modal__footer">
+                        <lightning:button class="slds-button slds-button_brand"  onclick="{!c.closeModel}">Cancel</lightning:button>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-backdrop slds-backdrop--open"></div>
+            <!-- MODAL BOX Part END Here -->
+        </aura:if>
+        <!--End Stock in -->
+        <!--Forecast stock -->
+        <aura:if isTrue="{!v.openForecast}">
+            <!-- MODAL BOX Start From Here --> 
+            <div role="dialog" tabindex="-1" aria-labelledby="header99" class="slds-modal slds-fade-in-open ">
+                <div class="slds-modal__container" style="max-width: 50rem !important; width:50% !important; height: 70% !important">
+                    <!--  MODAL BOX HEADER Part Start From Here -->
+                    <div class="slds-modal__header">
+                        <button class="slds-button slds-modal__close slds-button--icon-inverse" title="Close" onclick="{!c.closeForecastModel}">
+                            X
+                            <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <h2 id="header99" class="slds-text-heading--medium">Currrent Stock in Forecast</h2>
+                    </div>
+                    <!-- MODAL BOX BODY Part Start From Here -->
+                    <div class="slds-modal__content slds-p-around--medium">
+                        <div class="slds-box slds-theme_default">
+                            <div class="slds-table_edit_container slds-is-relative">
+                                <div class="slds-grid slds-wrap">
+                                    <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                                        <table class="slds-table slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped" role="grid" style="width:100%;">
+                                            <thead>
+                                                <tr class="slds-line-height--reset">
+                                                    <th scope="col" class="slds-text-title--caps">
+                                                        <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                            <span class="slds-truncate" title="Product Name">Product Name</span>
+                                                            <div class="slds-icon_container    slds-m-left--x-small">
+                                                                
+                                                            </div>
+                                                            <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                        </a>
+                                                    </th>
+                                                    
+                                                    
+                                                    <th scope="col" class="slds-is-sortable slds-text-title--caps">
+                                                        <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                            <span class="slds-truncate" title="Greenhouse">Forecast Date</span>
+                                                            <div class="slds-icon_container    slds-m-left--x-small">
+                                                                
+                                                            </div>
+                                                            <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                        </a>
+                                                    </th>
+                                                    <th scope="col" class="slds-text-title--caps">
+                                                        <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                            <span class="slds-truncate" title="Current Stock">Available <br /> Stock</span>
+                                                            <div class="slds-icon_container    slds-m-left--x-small">
+                                                                
+                                                            </div>
+                                                            <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                        </a>
+                                                    </th>
+                                                    
+                                                    
+                                                    
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <aura:iteration items="{!v.stockinlist}" var="stk"> 
+                                                    <tr class="slds-hint-parent">
+                                                        
+                                                        <td role="gridcell" >
+                                                            
+                                                            <span class="slds-grid slds-grid--align-spread">
+                                                                <span class="slds-truncate" title="{!stk.Product__r.Name}">{!stk.Product__r.Name}</span>
+                                                                
+                                                            </span>
+                                                        </td>
+                                                        
+                                                        
+                                                        <td role="gridcell" >
+                                                            
+                                                            <span class="slds-grid slds-grid--align-spread">
+                                                                <span class="slds-truncate" title="{!stk.Forecast_Volume__r.Week__c}">{!stk.Forecast_Date__c}</span>
+                                                                
+                                                            </span>
+                                                        </td>
+                                                        <td role="gridcell">
+                                                            <span class="slds-grid slds-grid--align-spread">
+                                                                <span class="slds-truncate" title="{!stk.HQ_Available_Quantity__c}">{!stk.HQ_Available_Quantity__c}</span>
+                                                                
+                                                            </span>
+                                                        </td>
+                                                        
+                                                        
+                                                        
+                                                    </tr>
+                                                </aura:iteration>
+                                                <aura:if isTrue="{!empty(v.stockinlist)}">
+                                                    <tr>
+                                                        <td colspan="4">No record to display</td>
+                                                    </tr>
+                                                </aura:if>
+                                            </tbody>
+                                        </table>
+                                        <aura:if isTrue="{!v.openForecastSpinner}">
+                                            <lightning:spinner variant="brand" size="large"/>
+                                        </aura:if>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    <!-- MODAL BOX FOOTER Part Start From Here -->
+                    <div class="slds-modal__footer">
+                        <lightning:button class="slds-button slds-button_brand"  onclick="{!c.closeForecastModel}">Cancel</lightning:button>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-backdrop slds-backdrop--open"></div>
+            <!-- MODAL BOX Part END Here -->
+        </aura:if>
+        <!--End Forecast stock -->
+        
+        <ui:message title="" severity="" closable="true" aura:id="alertMessages">
+            {!v.errorMessage}
+        </ui:message>
+        <div class="row">
+            <div style="color:#ffffff !important; padding:5px;">
+                <aura:if isTrue="{!v.showMessage}">
+                    <div class="{!'slds-notify ' + v.messageTheme}">
+                        <span class="slds-assistive-text">{!v.MessageTitle}</span>
+                        <div class="slds-notify__content">
+                            <div class="slds-text-heading_small slds-align_absolute-center" style="color:#ffffff !important;"><strong>{!v.MessageTitle}</strong> </div>
+                            <div class="slds-align_absolute-center" style="padding:5px;color:#ffffff !important;">{!v.errorMessage}</div>                
+                        </div>
+                    </div>
+                </aura:if>
+            </div>
+        </div>
+        <lightning:tabset aura:id="tabs" selectedTabId="{!v.tabId}">
+            <lightning:tab id="stocksPerFarm" onactive="{!c.onctiveStockPerFarm}">
+                <aura:set attribute="label">
+                    Order Request
+                    <lightning:icon iconName="utility:add" size="xx-small" />
+                </aura:set>
+                <aura:set attribute="body">
+                    <div class="slds-box slds-theme_default">
+                        <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-4">
+                                <div class="slds-form-element">
+                                    <label class="slds-form-element__label" for="form-element-01">Variety</label>
+                                    <div class="slds-form-element__control">
+                                        <c:FarmVarietyLookup controllerName="fetchFarmVarietyDetails" additionalFilter2="ROSES" />
+                                    </div>
+                                </div>
+                            </div>  
+                            
+                            <div class="slds-col slds-size_1-of-4">
+                                <lightning:input
+                                                 name="enter-search"
+                                                 label="Search for Variety"
+                                                 type="search"
+                                                 value="{!v.searchVariety}"
+                                                 />
+                            </div>
+                            <div class="slds-col slds-size_1-of-4">
+                                <lightning:input
+                                                 name="enter-search"
+                                                 label="Search by Color"
+                                                 type="search"
+                                                 value="{!v.searchColor}"
+                                                 />
+                            </div>
+                            <div class="slds-col slds-size_1-of-4">
+                                <label class="slds-form-element__label" for="form-element-01"></label>
+                                <div class="slds-form-element">
+                                    <lightning:button label="Search" iconName="utility:search" iconPosition="right" variant="brand" onclick="{!c.searchStockPerFarm}"/>
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                            <table id="orderRequests" class="slds-table slds-resizable slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped" role="grid" style="width:100%;">
+                                <thead>
+                                    <tr class="slds-line-height--reset">
+                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                            <span class="slds-truncate" title="Index"></span>
+                                        </th>
+                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                            <span class="slds-truncate" title="Farm">Farm Name</span>
+                                        </th>
+                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                            <span class="slds-truncate" title="Product Variety">Product Variety</span>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Bunching">Bunching</span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Available Stocks">Available <br /> Stocks</span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Forecasted Stocks">Forecasted <br /> Stocks</span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Pack Rate">Pack <br /> Rate</span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Boxes">Boxes</span>
+                                            </a> 
+                                        </th> 
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Total Stems">Total <br /> Stems</span>
+                                            </a>
+                                        </th>
+                                        <th class="slds-text-title--caps"  scope="col" >
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Sales Price">Sales <br /> Price</span>
+                                            </a>
+                                        </th>
+                                        <th class="slds-text-title--caps"  scope="col" >
+                                            <lightning:input type="checkbox" aura:id="stockPerFarmBoxPark" label="" variant="label-hidden" onchange="{!c.checkboxSelect}" name="input1"/>
+                                        </th>
+                                        
+                                    </tr>
+                                </thead>
+                                <tbody> 
+                                    <aura:if isTrue="{!not(empty(v.orderRequests))}">
+                                        <aura:iteration items="{!v.orderRequests}" var="prod" indexVar="index">  
+                                            
+                                            <tr class="slds-hint-parent">
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" >
+                                                            {!index+1}
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell"  >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Farm">
+                                                            <lightning:formattedText value="{!prod.farmName}" />
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Farm">
+                                                            <lightning:formattedText value="{!prod.produtName}" />
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Bunching">
+                                                            <lightning:input type="number" name="input1"  variant="label-hidden" value="{!prod.Bunching}" />
+                                                        </span>
+                                                        
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Available Stocks">
+                                                            <lightning:formattedNumber value="{!prod.coldRmStocks}"/>
+                                                        </span>
+                                                        
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Forecasted Stocks">
+                                                            <lightning:formattedNumber value="{!prod.forecastStocks}"/>
+                                                        </span>
+                                                        
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Pack Rate">
+                                                            <lightning:input type="number" name="input1"  variant="label-hidden"  value="{!prod.PackRate}"/>
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell">
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Boxes">
+                                                            <lightning:input type="number" name="input1"  variant="label-hidden"  value="{!prod.Boxes}"/>
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                
+                                                <td role="gridcell" style="padding:0px;width:50%">
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Total Boxes" >
+                                                            <lightning:input type="number" name="input1" aura:id="totalstemsOR"   variant="label-hidden"  value="{!prod.TotalStems}" required="true"/>
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell"  style="padding:0px;width:50%">
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Sales Price">
+                                                            <lightning:input type="number" name="input1" step="0.0001" aura:id="salespriceOR"  variant="label-hidden"  value="{!prod.SalesPrices}" required="true"/>
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell"  style="">
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="checkbox">
+                                                            <lightning:input type="checkbox" aura:id="stockPerFarmcheckbox" onchange="{!c.stockPerFarmBoxSelected}" varient="label-hidden" name="{!prod}"/>
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </aura:iteration>
+                                        <aura:set attribute="else">
+                                            <tr class="slds-hint-parent">
+                                                <td role="gridcell"  style="padding:0px;width:100%" colspan="12">
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Farm">
+                                                            <lightning:formattedText value="No records" />
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </aura:set>
+                                    </aura:if>
+                                </tbody>
+                            </table>
+                        </div>
+                        <br />
+                        <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-1 ">
+                                <div class="slds-float_right">
+                                    <lightning:button label="Download" variant="brand" iconName="utility:download" iconPosition="left" onclick="{!c.orderRequestDownload}" />
+                                	&nbsp;&nbsp;
+                                    <lightning:button label="Detail Download" variant="brand" iconName="utility:download" iconPosition="left" onclick="{!c.orderRequestDetailDownload}" />
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                            <table id="orderRequestDetails" class="slds-table slds-resizable slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped" role="grid" style="width:100%;">
+                                <thead>
+                                    <tr class="slds-line-height--reset">
+                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                            <span class="slds-truncate" title="Index"></span>
+                                        </th>
+                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                            <span class="slds-truncate" title="Farm">Farm Name</span>
+                                        </th>
+                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                            <span class="slds-truncate" title="Product Variety">Product Variety</span>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Bunching">Bunching</span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Available Stocks">Available <br /> Stocks</span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Forecasted Stocks">Forecasted <br /> Stocks</span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Pack Rate">Pack <br /> Rate</span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Boxes">Boxes</span>
+                                            </a> 
+                                        </th> 
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Total Stems">Total <br /> Stems</span>
+                                            </a>
+                                        </th>
+                                        <th class="slds-text-title--caps"  scope="col" >
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Sales Price">Sales <br /> Price</span>
+                                            </a>
+                                        </th>
+                                        <th class="slds-text-title--caps"  scope="col" >
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Action">Action</span>
+                                            </a>
+                                        </th>
+                                        
+                                    </tr>
+                                </thead>
+                                <tbody> 
+                                    <aura:if isTrue="{!not(empty(v.orderRequestDetails))}">
+                                        <aura:iteration items="{!v.orderRequestDetails}" var="prod" indexVar="index"> 
+                                            <tr class="slds-hint-parent">
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" >
+                                                            {!index+1}
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell"  >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Farm">
+                                                            <lightning:formattedText value="{!prod.farmName}" />
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Farm">
+                                                            <lightning:formattedText value="{!prod.produtName}" />
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Bunching">
+                                                            <lightning:input type="number" name="input1"  variant="label-hidden" value="{!prod.Bunching}" />
+                                                        </span>
+                                                        
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Available Stocks">
+                                                            <lightning:formattedNumber value="{!prod.coldRmStocks}"/>
+                                                        </span>
+                                                        
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Forecasted Stocks">
+                                                            <lightning:formattedNumber value="{!prod.forecastStocks}"/>
+                                                        </span>
+                                                        
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell" >
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Pack Rate">
+                                                            <lightning:input type="number" name="input1"  variant="label-hidden"  value="{!prod.PackRate}"/>
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell">
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Boxes">
+                                                            <lightning:input type="number" name="input1"  variant="label-hidden"  value="{!prod.Boxes}"/>
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                
+                                                <td role="gridcell" style="padding:0px;width:50%">
+                                                    <span class="slds-grid slds-grid--align-spread" >
+                                                        <span class="slds-truncate" title="Total Boxes" >
+                                                            <lightning:input type="number" name="input1" aura:id="totalstemsOR1"   variant="label-hidden"  value="{!prod.TotalStems}" required="true"/>
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell"  style="padding:0px;width:50%">
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Sales Price">
+                                                            <lightning:input type="number" name="input1" step="0.0001" aura:id="salespriceOR1"  variant="label-hidden"  value="{!prod.SalesPrices}" required="true"/>
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                                <td role="gridcell"  style="">
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Sales Price">
+                                                            <lightning:buttonIcon  iconName="utility:delete"  name="{!prod}"  variant="brand" onclick="{!c.deleteStockPerFarm}" />
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </aura:iteration>
+                                        <aura:set attribute="else">
+                                            <tr class="slds-hint-parent">
+                                                <td role="gridcell"  style="padding:0px;width:100%" colspan="12">
+                                                    <span class="slds-grid slds-grid--align-spread">
+                                                        <span class="slds-truncate" title="Farm">
+                                                            <lightning:formattedText value="No records" />
+                                                        </span>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </aura:set>
+                                    </aura:if>
+                                </tbody>
+                            </table>
+                        </div>
+                        <br />
+                         <div class="slds-grid slds-gutters">
+                            <div class="slds-col slds-size_1-of-1 ">
+                                <div class="slds-float_right">
+                                    <lightning:button label="Submit" variant="brand" iconName="utility:add" iconPosition="left" onclick="{!c.submitOrderRequest}" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aura:set>
+            </lightning:tab>
+            <lightning:tab id="addProducts" onactive="{!c.onctiveFetchProduct}">
+                <aura:set attribute="label">
+                    Add Products
+                    <lightning:icon iconName="utility:add" size="xx-small" />
+                </aura:set>
+                <aura:set attribute="body">
+                    <div style="padding:5px;">
+                        <aura:if isTrue="{!empty(v.opportunityRecord.Pricebook2Id)}">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        <div class="slds-form-element__control">
+                                            <lightning:select name="select1" label="Choose a Price Book" required="true" onchange="{!c.selectPriceBook}">
+                                                <option value="">--Select--</option>
+                                                <aura:iteration items="{!v.priceBooklist}" var="prcbk">   
+                                                    <option value="{!prcbk.value}">{!prcbk.label}</option>
+                                                </aura:iteration>
+                                            </lightning:select>
+                                        </div>
+                                    </div>
+                                </div> 
+                            </div>
+                            <aura:set attribute="else">                          
+                                <div class="slds-grid slds-gutters">
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <div class="slds-form-element">
+                                            <div class="slds-form-element__control">
+                                                <lightning:input name="file1" 
+                                                                 type="file" 
+                                                                 aura:id="fileToBeUploaded" 
+                                                                 files="{!v.fileToBeUploaded}" 
+                                                                 label="Upload Product" 
+                                                                 multiple="true" 
+                                                                 accept=".csv" 
+                                                                 onchange="{! c.handleFilesChange }"/>
+                                            </div>
+                                        </div>
+                                    </div> 
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <div class="slds-form-element">
+                                            <label class="slds-form-element__label" for="Template">Template</label>
+                                            <div class="slds-form-element__control">
+                                                <!--<a href="/servlet/servlet.FileDownload?file=0150N000006d2kD" target="_blank">-->
+                                                <lightning:button label="Download Template" iconName="utility:download" iconPosition="left" onclick="{!c.exportTableToCSV}" />
+                                                <!--</a>-->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-grid slds-gutters">
+                                    <div class="slds-col slds-size_12-of-12">
+                                        <div class="slds-form-element">
+                                            <div class="slds-form-element__control">
+                                                <lightning:textarea name="input1" label="Paste Excel/CSV data" value="{!v.readCSVData}" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br />
+                                <aura:if isTrue="{!not(empty(v.readCSVData))}">
+                                    <div class="slds-grid slds-gutters">
+                                        <div class="slds-col slds-size_1-of-1">
+                                            <div class="slds-form-element slds-float_right">
+                                                <lightning:button label="Submit Data" variant="brand" iconName="utility:add" iconPosition="right" onclick="{!c.processData}" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </aura:if>
+                                <br />
+                                
+                                <div class="slds-table_edit_container slds-is-relative" >
+                                    <div class="slds-grid slds-wrap">
+                                        <div class="slds-align_absolute-center">
+                                            <lightning:button label="Add Product" iconName="utility:add" iconPosition="left"  variant="brand" onclick="{!c.populateDefaultProduct}" />
+                                        </div>
+                                        <br />
+                                        <br />
+                                        <br />
+                                        <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                                            <table id="productDetails" class="slds-table slds-resizable slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped" role="grid" style="width:100%;">
+                                                <thead>
+                                                    <tr class="slds-line-height--reset">
+                                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                                            <span class="slds-truncate" title="Index"></span>
+                                                        </th>
+                                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                                            <span class="slds-truncate" title="Farm">Farm Name</span>
+                                                        </th>
+                                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                                            <span class="slds-truncate" title="Product Variety">Product Variety</span>
+                                                        </th>
+                                                        <th  class="slds-text-title--caps" scope="col">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Bunching">Bunching</span>
+                                                            </a>
+                                                        </th>
+                                                        <th  class="slds-text-title--caps" scope="col">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Pack Rate">Pack Rate</span>
+                                                            </a>
+                                                        </th>
+                                                        <th  class="slds-text-title--caps" scope="col">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Boxes">Boxes</span>
+                                                            </a> 
+                                                        </th> 
+                                                        <th  class="slds-text-title--caps" scope="col">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Total Stems">Total Stems</span>
+                                                            </a>
+                                                        </th>
+                                                        <th class="slds-text-title--caps"  scope="col" >
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Sales Price">Sales Price</span>
+                                                            </a>
+                                                        </th>
+                                                        <th  class="slds-text-title--caps" scope="col" style="width:20px">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Box Type">Box Type</span>
+                                                            </a>
+                                                            
+                                                        </th>                                        
+                                                        <th  class="slds-text-title--caps" scope="col" style="width:20px">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Flower Food">Flower Food</span>
+                                                            </a>
+                                                            
+                                                        </th>
+                                                        <th  class="slds-text-title--caps" scope="col" style="width:40px">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Sleeve Type">Sleeve Type</span>
+                                                            </a>
+                                                        </th>
+                                                        <th  class="slds-text-title--caps" scope="col" style="width:40px">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Tags">Tags</span>
+                                                            </a>
+                                                        </th>
+                                                        <th  class="slds-text-title--caps" scope="col">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Line Description">Line Description</span>
+                                                            </a>
+                                                        </th>
+                                                        <th  class="slds-text-title--caps" scope="col">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Truck">Truck</span>
+                                                            </a>
+                                                        </th>
+                                                        
+                                                        <th  class="slds-text-title--caps" scope="col">
+                                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                <span class="slds-truncate" title="Line Description">Delete</span>
+                                                            </a>
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody> 
+                                                    <aura:if isTrue="{!not(empty(v.productRecord))}">
+                                                        <aura:iteration items="{!v.productRecord}" var="prod" indexVar="index">  
+                                                            
+                                                            <tr class="slds-hint-parent">
+                                                                <td role="gridcell" >
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" >
+                                                                            {!index+1}
+                                                                        </span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell"  style="padding:0px;width:100%">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Farm">
+                                                                            <lightning:select name="select1" class="label-hidden" variant="label-hidden" value="{!prod.FarmName}"  aura:id="farmname" required="true" messageWhenValueMissing="Complete this field.">
+                                                                                <option value="">--Select Farm--</option>
+                                                                                <aura:iteration items="{!v.farmlist}" var="frm">   
+                                                                                    <option value="{!frm.value}">{!frm.label}</option>
+                                                                                </aura:iteration>
+                                                                            </lightning:select>
+                                                                        </span>
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell" style="padding:0px;width:100%">
+                                                                    <aura:if isTrue="{!not(empty(prod.FarmName))}">
+                                                                        <div class="" title="Variaty">
+                                                                            <c:FarmVarietyLookup controllerName="fetchFarmVarietyDetails" existingRecord="{!prod.FlowerVarietyRecord}" searchName="{!prod.Name}" additionalFilter="{!prod.FarmName}" additionalFilter2="ROSES" recordIndex="{!index}"/>
+                                                                        </div>
+                                                                    </aura:if>
+                                                                </td>
+                                                                <td role="gridcell" >
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Bunching">
+                                                                            <lightning:input type="number" name="input1"  variant="label-hidden" value="{!prod.Bunching}" />
+                                                                        </span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell" >
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Pack Rate">
+                                                                            <lightning:input type="number" name="input1"  variant="label-hidden"  value="{!prod.PackRate}"/>
+                                                                        </span>
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Boxes">
+                                                                            <lightning:input type="number" name="input1"  variant="label-hidden"  value="{!prod.Boxes}"/>
+                                                                        </span>
+                                                                    </span>
+                                                                </td>
+                                                                
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Total Boxes" >
+                                                                            <lightning:input type="number" name="input1" aura:id="totalstems"   variant="label-hidden"  value="{!prod.TotalStems}" required="true"/>
+                                                                        </span>
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell"  style="padding:0px;width:100%">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Sales Price">
+                                                                            <lightning:input type="number" name="input1" step="0.0001" aura:id="salesprice"  variant="label-hidden"  value="{!prod.SalesPrices}" required="true"/>
+                                                                        </span>
+                                                                    </span>
+                                                                </td>
+                                                                
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <aura:if isTrue="{!not(empty(prod.FarmName))}">
+                                                                            <span class="slds-truncate" title="Box Type">
+                                                                                <c:FarmVarietyLookup controllerName="fetchFarmVarietyDetails" existingRecord="{!prod.BoxTypeRecord}" searchName="{!prod.BoxType}" additionalFilter="{!prod.FarmName}" additionalFilter2="Boxes Roses" recordIndex="{!index}"/>
+                                                                            </span>
+                                                                        </aura:if>
+                                                                    </span>
+                                                                </td>
+                                                                
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <aura:if isTrue="{!not(empty(prod.FarmName))}">
+                                                                            <span class="slds-truncate" title="Flower Food">
+                                                                                <c:FarmVarietyLookup controllerName="fetchFarmVarietyDetails"  existingRecord="{!prod.FlowerRecord}" searchName="{!prod.FlowerFood}" additionalFilter="{!prod.FarmName}" additionalFilter2="Flower Food" recordIndex="{!index}" />
+                                                                            </span>
+                                                                        </aura:if>
+                                                                    </span>
+                                                                </td>
+                                                                
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <aura:if isTrue="{!not(empty(prod.FarmName))}">
+                                                                            <span class="slds-truncate" title="Sleeve Type">
+                                                                                <c:FarmVarietyLookup controllerName="fetchFarmVarietyDetails"  existingRecord="{!prod.SleeveRecord}" searchName="{!prod.SleeveType}" additionalFilter="{!prod.FarmName}" additionalFilter2="Sleeves" recordIndex="{!index}"/>
+                                                                            </span>
+                                                                        </aura:if>
+                                                                    </span>
+                                                                </td>
+                                                                
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <aura:if isTrue="{!not(empty(prod.FarmName))}">
+                                                                            <span class="slds-truncate" title="Tags">
+                                                                                <c:FarmVarietyLookup controllerName="fetchFarmVarietyDetails"  existingRecord="{!prod.TagRecord}" searchName="{!prod.Tags}" additionalFilter="{!prod.FarmName}" additionalFilter2="Tag" recordIndex="{!index}"/>
+                                                                            </span>
+                                                                        </aura:if>
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Line Description">
+                                                                            <lightning:input name="input1" variant="label-hidden" value="{!prod.LineDescription}"/>
+                                                                        </span>
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Truck">
+                                                                            <lightning:input name="input1" variant="label-hidden" value="{!prod.Truck}"/>
+                                                                        </span>
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Line Description">
+                                                                            <lightning:icon class="{!index}" iconName="action:delete" alternativeText="Delete" title="Delete"   onclick="{!c.deleteProductRow}" size="x-small"/>
+                                                                        </span>
+                                                                    </span>
+                                                                </td>
+                                                            </tr>
+                                                        </aura:iteration>
+                                                        <aura:set attribute="else">
+                                                            <tr class="slds-hint-parent">
+                                                                <td role="gridcell"  style="padding:0px;width:100%" colspan="12">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="Farm">
+                                                                            <lightning:formattedText value="No records" />
+                                                                        </span>
+                                                                    </span>
+                                                                </td>
+                                                            </tr>
+                                                        </aura:set>
+                                                    </aura:if>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <br />
+                                        <br />
+                                        <br />
+                                        <div class="slds-col slds-size_1-of-1 slds-large-size_7-of-12">
+                                            <div class="slds-float_right">
+                                                <lightning:button label="Add Product" iconName="utility:add" iconPosition="left"  variant="brand" onclick="{!c.populateDefaultProduct}"/>
+                                            </div>
+                                        </div>
+                                        <aura:if isTrue="{!not(empty(v.productRecord))}">
+                                            <div class="slds-col slds-size_1-of-1 slds-large-size_5-of-12">
+                                                <div class="slds-float_right">
+                                                    <lightning:button label="Submit Product"  variant="destructive" onclick="{!c.submitProducts}"/>
+                                                    <lightning:button label="Next"  variant="brand" onclick="{!c.MoveToOrder}"/>
+                                                </div>
+                                            </div>
+                                        </aura:if> 
+                                    </div>
+                                </div>
+                            </aura:set>  
+                        </aura:if>
+                    </div> 
+                </aura:set>
+            </lightning:tab>
+            <lightning:tab id="Orderd" onactive="{!c.onactiveGetOrder}">
+                <aura:set attribute="label">
+                    Order details
+                    <lightning:icon iconName="utility:edit" size="xx-small" />
+                </aura:set>
+                <aura:set attribute="body">
+                <div class="slds-box slds-theme_default">
+                    <div class="slds-form slds-form_stacked">
+                        <div class="slds-form-element__group ">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        
+                                        <div class="slds-form-element__control">
+                                            <lightning:input label="Order Name" name="ordername" value="{!v.customerDetails.Name}" placeholder="Order Name" />
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        <label class="slds-form-element__label" for="input-unique-id">Shipping Date</label>
+                                        <div class="slds-form-element__control">
+                                            <ui:inputDate displayDatePicker="true"  format="DD/MM/YYYY"  value="{!v.customerDetails.Shipping_Date__c}"  />
+                                        </div>
+                                    </div>
+                                </div>  
+                            </div>
+                        </div>
+                        <br /> 
+                        <div class="slds-form-element__group ">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <c:accountLookup aura:id="accountDetailComp" OrderId="{!v.recordId}" OpportunityId="{!v.OpportunityId}" />
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        <label class="slds-form-element__label" for="input-unique-id">Delivery Date</label>
+                                        <div class="slds-form-element__control">
+                                            <ui:inputDate displayDatePicker="true" class="slds-input" format="DD/MM/YYYY" value="{!v.customerDetails.Delivery_Date__c}"/>
+                                        </div>
+                                    </div>
+                                </div>  
+                            </div>
+                        </div>
+                        <br />
+                        <div class="slds-form-element__group ">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        <div class="slds-form-element__control">
+                                            <lightning:input label="Consignment Number" value="{!v.customerDetails.Consignment_Number__c}" name="consignment-Number" placeholder="Consignment Number" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        
+                                        <div class="slds-form-element__control">
+                                            <lightning:select name="status" label="Status" value="{!v.customerDetails.Status__c}">
+                                                <option value="">Select status</option>
+                                                <option value="Awaiting Farm Confirmation">Awaiting Farm Confirmation</option>
+                                                <option value="Fully Confirmed">Fully Confirmed</option>
+                                                <option value="Partially confirmed">Partially confirmed</option>
+                                                <option value="Farm Confirmed - Partial Volume">Farm Confirmed - Partial Volume</option>
+                                                <option value="HQ Confirmed">HQ Confirmed</option>
+                                                <option value="Dispatched">Dispatched</option>
+                                                <option value="Delivered">Delivered</option>
+                                                <option value="Cancelled">Cancelled</option>
+                                            </lightning:select>
+                                        </div>
+                                    </div>
+                                </div>  
+                            </div>
+                        </div>
+                        <br />
+                        <div class="slds-form-element__group ">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <c:freightAgentLookup OrderId="{!v.recordId}" OpportunityId="{!v.OpportunityId}" AccountId="{!v.customerDetails.Account__c}" />
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        
+                                        <div class="slds-form-element__control">
+                                            <lightning:select name="Type" label="Type" value="{!v.customerDetails.Type__c}">
+                                                <option value="">Select Type</option>
+                                                <option value="Mixed boxes">Mixed boxes</option>
+                                                <option value="Rainbow">Rainbow</option>
+                                                <option value="Solid">Solid</option>
+                                                <option value="Auction">Auction</option>
+                                                
+                                            </lightning:select>
+                                        </div>
+                                    </div>
+                                </div>  
+                            </div>
+                        </div>
+                        <br />
+                        <div class="slds-form-element__group ">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        
+                                        <div class="slds-form-element__control">
+                                            <lightning:input label="PO Number" value="{!v.customerDetails.PO_Number__c}" name="PO-Number" placeholder="PO Number" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        
+                                        <div class="slds-form-element__control">
+                                            <lightning:input label="S Number/ UBR Number" value="{!v.customerDetails.S_Number__c}" name="S-Number" placeholder="S Number" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="slds-form-element__group ">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        <label class="slds-form-element__label" for="input-unique-id">Special Instructions</label>
+                                        <div class="slds-form-element__control">
+                                            
+                                            <lightning:inputRichText aura:id="richTextBody"  value="{!v.customerDetails.Special_Instruction__c}"  />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        
+                                        <div class="slds-form-element__control">
+                                            <lightning:fileUpload  name="fileUploader"
+                                                                  label= "Upload Special Instruction"
+                                                                  multiple="{!v.multiple}"
+                                                                  accept="{!v.accept}"
+                                                                  disabled="{!v.disabled}"
+                                                                  recordId="{!v.order_Id}"
+                                                                  onuploadfinished="{! c.handleUploadFinished }"/>
+                                            <lightning:fileCard fileId="{!v.documentId}"/>
+                                            <!--<lightning:input label="Drop Point" value="{!v.customerDetails.Drop_Point__c}" name="Drop-point" placeholder="Drop Point" />-->
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                        <div class="slds-form-element__group ">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        <div class="slds-form-element__control">
+                                            <!--<c:MultiSelectOptions label="Select Farm" options="{!v.farmlist}" selectedItems="{!v.farmOptionList}" selectChange="{!c.handleSelectionChange}" />-->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <br />
+                        <div class="slds-form-element"> 
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-clearfix">
+                                    <div class="slds-float_left">
+                                        <lightning:button class="slds-button slds-button_brand" onclick="{!c.movetoProduct}">Move to Product</lightning:button>
+                                    </div>
+                                    <div class="slds-float_right">
+                                        <lightning:button class="slds-button slds-button_destructive" onclick="{!c.cancelOrderCreation}">Cancel</lightning:button>
+                                        <lightning:button class="slds-button slds-button--brand" onclick="{!c.UpdateOrder}">Save and Next</lightning:button>
+                                        <lightning:button class="slds-button slds-button--brand" onclick="{!c.nextOrderSplit}">Next</lightning:button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>  
+                    </div>
+                    
+                </div>
+                </aura:set>
+            </lightning:tab>
+            <lightning:tab id="orderSplit" aura:id="ordersplit" class="orderspliting"  onactive="{!c.nextOrderSplit}">
+                <aura:set attribute="label" >
+                    Order per farm
+                    <lightning:icon iconName="utility:hierarchy" size="xx-small" />
+                </aura:set>
+                <aura:set attribute="body">
+                    <div class="slds-box slds-theme_default">
+                        <div class="slds-page-header">
+                            <div class="slds-media">
+                                <div class="slds-media__body">
+                                    <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="Original Order">Original Order</h1>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slds-table_edit_container slds-is-relative">
+                            <div class="slds-grid slds-wrap">
+                                <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                                    <table class="slds-table slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped" role="grid" style="width:100%;">
+                                        
+                                        <thead>
+                                            <tr class="slds-line-height--reset">
+                                                <th scope="col" style="width:5%;">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Name">Name</span>
+                                                        
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                </th>
+                                                <th class="slds-text-title--caps"  scope="col" >
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Boxes">Boxes</span>
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                </th>
+                                                
+                                                
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Bunches">Bunches</span>
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                    
+                                                </th>
+                                                
+                                                
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Bunching">Bunching</span>
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                </th>
+                                                
+                                                
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Name">Pack Rates</span>
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                    
+                                                </th>                                        
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        
+                                                        <span class="slds-truncate" title="Headsize">Headsize</span>
+                                                        <div class="slds-icon_container   slds-m-left--x-small">
+                                                            <lightning:icon size="xx-small" class="slds-button__icon slds-button__icon--hint slds-button__icon--lock slds-button__icon--small" iconName="utility:lock" alternativeText="Lock" />
+                                                            
+                                                        </div>
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                    
+                                                </th>
+                                                
+                                                
+                                                
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Sleeve Type">Sleeve Type</span>
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                </th>
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Flower Food">Flower Food</span>
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                </th>
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        
+                                                        <span class="slds-truncate" title="Quantity">Stems</span>
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                    
+                                                </th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <aura:iteration items="{!v.originalOrderproductList}" var="originalOrder">              
+                                                <tr class="slds-hint-parent">
+                                                    
+                                                    <td role="gridcell" >
+                                                        
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!originalOrder.Name}">{!originalOrder.Name}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!originalOrder.Boxes__c}">{!originalOrder.Boxes__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!originalOrder.Bunches__c}">{!originalOrder.Bunches__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    <td role="gridcell" >
+                                                        
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!originalOrder.Bunching__c}">{!originalOrder.Bunching__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    <td role="gridcell" >
+                                                        
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!originalOrder.Pack_rates__c}">{!originalOrder.Pack_rates__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!originalOrder.Headsize__c}">{!originalOrder.Headsize__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!originalOrder.Sleeve_Type__c}">{!originalOrder.Sleeve_Type__r.Name}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!originalOrder.Flower_Food__c}">{!originalOrder.Flower_Food__r.Name}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!originalOrder.Quantity__c}">{!originalOrder.Quantity__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                                
+                                            </aura:iteration>
+                                        </tbody>
+                                        
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="slds-page-header">
+                            <div class="slds-media">
+                                <div class="slds-media__body">
+                                    <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="Order per farm">Order per Farm</h1>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- <aura:if isTrue="{!v.errorMessage!=null}">-->
+                        
+                        <lightning:tabset selectedTabId="{!v.childtabId}">
+                            
+                            <aura:iteration items="{!v.productlist}" var="tabLabel" indexVar="ProdIndex"  start="0"  >
+                                
+                                <lightning:tab aura:id="splitTabs" class="{!tabLabel.Opportunity_Product_Id__c}" id="{!tabLabel.Opportunity_Product_Id__c}" title="{!tabLabel.Name}" tabindex="{!tabLabel.Opportunity_Product_Id__c}"  onactive="{!c.changeTabVariety}">
+                                    <aura:set attribute="label">
+                                        {!tabLabel.Name} 
+                                        <lightning:icon iconName="utility:edit" size="xx-small" />
+                                    </aura:set>
+                                    <article class="slds-card">
+                                        <div class="slds-card__header slds-grid">
+                                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                                <div class="slds-media__figure">
+                                                    <span class="slds-icon_container slds-icon-standard-contact" title="description of icon when needed">
+                                                        
+                                                    </span>
+                                                </div>
+                                                <div class="slds-media__body">
+                                                    <h3>
+                                                        <a href="javascript:void(0);" class="slds-card__header-link slds-truncate" title="[object Object]">
+                                                            <div class="slds-grid slds-gutters">
+                                                                <div class="slds-col">
+                                                                    <span class="slds-text-heading_small"> Requested Stems: {!tabLabel.Quantity__c} </span>
+                                                                </div>
+                                                                <div class="slds-col">
+                                                                    <span class="slds-text-heading_small"> Allocated Stems: {!v.allocatedQuantity} </span>
+                                                                </div>
+                                                                <div class="slds-col">
+                                                                    <span class="slds-text-heading_small" >Remaining Stems: {!tabLabel.Quantity__c - v.allocatedQuantity}  </span>
+                                                                </div>
+                                                            </div>
+                                                        </a>
+                                                        <br />
+                                                        <!--<a href="javascript:void(0);" class="slds-card__header-link slds-truncate" title="[object Object]">
+                                                            <div class="slds-grid slds-gutters">
+                                                                <div class="slds-col">
+                                                                    <span class="slds-text-heading_small"> Requested Boxes: {!tabLabel.Boxes__c} </span>
+                                                                </div>
+                                                                <div class="slds-col">
+                                                                    <span class="slds-text-heading_small" > Allocated Boxes: {!v.allocatedBoxes} </span>
+                                                                </div>
+                                                                <div class="slds-col">
+                                                                    <span class="slds-text-heading_small" >Remaining Boxes: {!tabLabel.Boxes__c - v.allocatedBoxes}  </span>
+                                                                </div>
+                                                            </div>
+                                                        </a>-->
+                                                    </h3>
+                                                </div>
+                                            </header>
+                                            <div class="slds-no-flex">
+                                                
+                                            </div>
+                                        </div>
+                                    </article>
+                                    
+                                    <div class="slds-table_edit_container slds-is-relative">
+                                        <div class="slds-grid slds-wrap">
+                                            <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                                                
+                                                <table class="slds-table slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped" role="grid" style="width:100%;">
+                                                    
+                                                    <thead>
+                                                        <tr class="slds-line-height--reset">
+                                                            <th scope="col" class="slds-text-title--caps">
+                                                                <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                    <span class="slds-truncate" title="Name">Name</span>
+                                                                    
+                                                                    <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                                </a>
+                                                            </th>
+                                                            <th  class="slds-text-title--caps" scope="col">
+                                                                <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                    <span class="slds-truncate" title="Bunching">Bunching</span>
+                                                                    
+                                                                    <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                                </a>
+                                                            </th>
+                                                            
+                                                            
+                                                            
+                                                            <th  class="slds-text-title--caps" scope="col">
+                                                                <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                    
+                                                                    <span class="slds-truncate" title="Headsize">Headsize</span>
+                                                                    
+                                                                    <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                                </a>
+                                                                
+                                                            </th>
+                                                            
+                                                            
+                                                            
+                                                            <th  class="slds-text-title--caps" scope="col">
+                                                                <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                    
+                                                                    <span class="slds-truncate" title="Farm">Farm</span>
+                                                                    
+                                                                    <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                                </a>
+                                                                
+                                                            </th>
+                                                            
+                                                            <th  class="slds-text-title--caps" scope="col">
+                                                                <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                    
+                                                                    <span class="slds-truncate" title="Quantity">Stems</span>
+                                                                    <div class="slds-icon_container   slds-m-left--x-small">
+                                                                        <lightning:icon size="xx-small" class="slds-button__icon slds-button__icon--hint slds-button__icon--lock slds-button__icon--small" iconName="utility:edit" alternativeText="edit" />
+                                                                        
+                                                                    </div>
+                                                                    <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                                </a>
+                                                                
+                                                            </th>
+                                                            <th scope="col" class="slds-text-title--caps" style="word-wrap:break-word">
+                                                                <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                    <span class="slds-truncate" title="Available Stock">Available<br />Stock</span>
+                                                                    <div class="slds-icon_container    slds-m-left--x-small">
+                                                                        
+                                                                    </div>
+                                                                    <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                                </a>
+                                                            </th>
+                                                            <th scope="col" class="slds-text-title--caps" style="word-wrap:break-word">
+                                                                <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                    <span class="slds-truncate" title="Stock Details">Stock Details</span>
+                                                                    <div class="slds-icon_container    slds-m-left--x-small">
+                                                                        
+                                                                    </div>
+                                                                    <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                                </a>
+                                                            </th>
+                                                            <th scope="col" class="slds-text-title--caps" style="word-wrap:break-word">
+                                                                <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                    <span class="slds-truncate" title="Available Forecast">Available<br />Forecast</span>
+                                                                    <div class="slds-icon_container    slds-m-left--x-small">
+                                                                        
+                                                                    </div>
+                                                                    <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                                </a>
+                                                            </th>
+                                                            <th scope="col" class="slds-text-title--caps" style="word-wrap:break-word">
+                                                                <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                                    <span class="slds-truncate" title="Forecast">Forecast</span>
+                                                                    <div class="slds-icon_container    slds-m-left--x-small">
+                                                                        
+                                                                    </div>
+                                                                    <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                                </a>
+                                                            </th>
+                                                            
+                                                            
+                                                            
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <aura:iteration items="{!v.orderproductList}" var="orderprod">
+                                                            <!--<aura:iteration items="{!v.farms}" var="frms">-->
+                                                            <tr class="slds-hint-parent">
+                                                                
+                                                                <td role="gridcell" >
+                                                                    
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="{!orderprod.OrderProd.Name}">{!orderprod.OrderProd.Name}</span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                
+                                                                <td role="gridcell" >
+                                                                    
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="{!orderprod.OrderProd.Bunching__c}">{!orderprod.OrderProd.Bunching__c}</span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="{!orderprod.OrderProd.Headsize__c}">{!orderprod.OrderProd.Headsize__c}</span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="{!orderprod.OrderProd.Farm__c}">{!orderprod.OrderProd.Farm__c}</span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell" style="width:15%">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="">
+                                                                            <div class="slds-form-element" >
+                                                                                
+                                                                                <div class="slds-form-element__control">
+                                                                                    <ui:inputNumber aura:id="quantityId" 
+                                                                                                    class="slds-input"
+                                                                                                    labelClass="{!orderprod.OrderProd}"
+                                                                                                    value="{!orderprod.OrderProd.Quantity__c}"
+                                                                                                    change="{!c.addQuantity}"
+                                                                                                    required="true"/>
+                                                                                    
+                                                                                </div>
+                                                                            </div>
+                                                                        </span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell" style="width:10%">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="{!orderprod.coldroomstock}">{!orderprod.coldroomstock}</span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell" style="width:10%">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <lightning:button class="slds-button slds-button_brand" name="{!orderprod.OrderProd}"  onclick="{!c.fetchCurrentStockInColdRoom}">Stock Details</lightning:button>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell" style="width:10%">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" title="{!orderprod.ForecastStock}">{!orderprod.ForecastStock}</span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                <td role="gridcell" style="width:10%">
+                                                                    <span class="slds-grid slds-grid--align-spread">
+                                                                        <span class="slds-truncate" >
+                                                                            <lightning:button class="slds-button slds-button_brand" name="{!orderprod.OrderProd}"  onclick="{!c.fetchCurrentStockInForecast}">Forecast</lightning:button>
+                                                                        </span>
+                                                                        
+                                                                    </span>
+                                                                </td>
+                                                                
+                                                                
+                                                            </tr>
+                                                            <!--</aura:iteration>-->
+                                                            
+                                                        </aura:iteration>
+                                                    </tbody>
+                                                    
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </lightning:tab>
+                            </aura:iteration>
+                        </lightning:tabset>
+                        <aura:if isTrue="{!v.orderPerFarmSpinner}">
+                            <lightning:spinner alternativeText="Loading" size="medium" />
+                        </aura:if>
+                        <!--</aura:if>-->
+                        <br /> 
+                        
+                        <div class="slds-form-element"> 
+                            <div class="slds-clearfix">
+                                <div class="slds-float_right">
+                                    <lightning:button class="slds-button slds-button_destructive" onclick="{!c.cancelOrderCreation}">Cancel</lightning:button>
+                                    <lightning:button variant="brand" label="Order Details"  onclick="{! c.previousOrders }" />
+                                    <lightning:button variant="brand" label="Previous Variety"  onclick="{! c.previuosChildTab }" />
+                                    <lightning:button variant="brand" label="Next Variety"  onclick="{! c.nextChildTab }" />
+                                    <lightning:button variant="brand" label="View Overview "  onclick="{! c.nextSplittedOrders }" />
+                                </div>
+                            </div>
+                            
+                        </div> 
+                    </div>
+                </aura:set>
+            </lightning:tab>
+            <lightning:tab id="splittedOrder" aura:id="splitted" class="splittedOrder" onactive="{!c.nextSplittedOrders}">
+                <aura:set attribute="label">
+                    Order Overview
+                    <lightning:icon iconName="utility:table" size="xx-small" />
+                </aura:set>
+                <aura:set attribute="body">
+                    <div class="slds-page-header">
+                        <div class="slds-media">
+                            <div class="slds-media__figure">
+                                <span class="slds-icon_container slds-icon-standard-opportunity" title="Description of icon when needed">
+                                    <lightning:icon iconName="standard:omni_supervisor" size="medium" />
+                                    
+                                </span>
+                            </div>
+                            <div class="slds-media__body">
+                                <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="{!'Order for '+v.customerDetails.Account__r.Name}">Order for {!v.customerDetails.Account__r.Name}</h1>
+                                <p class="slds-text-body_small slds-line-height_reset">To be delivered on {!v.customerDetails.Delivery_Date__c}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <br />
+                    <aura:iteration items="{!v.farmProductList}" var="farm">  
+                        <div class="slds-page-header">
+                            <div class="slds-media">
+                                <div class="slds-media__body color-background-brand-primary">
+                                    <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="{!farm.Farm}">{!farm.Farm+' Order'}</h1>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                        <div class="slds-table_edit_container slds-is-relative">
+                            <div class="slds-grid slds-wrap">
+                                <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                                    <table class="slds-table slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped" role="grid" style="width:100%;">
+                                        
+                                        <thead>
+                                            <tr class="slds-line-height--reset">
+                                                
+                                                <th scope="col" class="slds-text-title--caps">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Name">Name</span>
+                                                        
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                </th>
+                                                <th scope="col" class="slds-text-title--caps">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Boxes">Boxes</span>
+                                                        
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                </th>
+                                                
+                                                
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Bunches">Bunches</span>
+                                                        
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                    
+                                                </th>
+                                                
+                                                
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        <span class="slds-truncate" title="Bunching">Bunching</span>
+                                                        
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                </th>
+                                                
+                                                
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        
+                                                        <span class="slds-truncate" title="Name">Pack Rates</span>
+                                                        
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                    
+                                                </th>                                        
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        
+                                                        <span class="slds-truncate" title="Headsize">Headsize</span>
+                                                        
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                    
+                                                </th>
+                                                
+                                                
+                                                
+                                                <th  class="slds-text-title--caps" scope="col">
+                                                    <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                        
+                                                        <span class="slds-truncate" title="Quantity">Stems Qty</span>
+                                                        
+                                                        <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                                    </a>
+                                                    
+                                                </th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <aura:iteration items="{!farm.OrderProducts}" var="ordPrd">              
+                                                <tr class="slds-hint-parent">
+                                                    
+                                                    
+                                                    <td role="gridcell" >
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!ordPrd.OrderProd.Name}">{!ordPrd.OrderProd.Name}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!ordPrd.OrderProd.Boxes__c}">{!ordPrd.OrderProd.Boxes__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!ordPrd.OrderProd.Bunches__c}">{!ordPrd.OrderProd.Bunches__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    <td role="gridcell" >
+                                                        
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!ordPrd.OrderProd.Bunching__c}">{!ordPrd.OrderProd.Bunching__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    <td role="gridcell" >
+                                                        
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!ordPrd.OrderProd.Pack_rates__c}">{!ordPrd.OrderProd.Pack_rates__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!ordPrd.OrderProd.Headsize__c}">{!ordPrd.OrderProd.Headsize__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                    <td role="gridcell">
+                                                        <span class="slds-grid slds-grid--align-spread">
+                                                            <span class="slds-truncate" title="{!ordPrd.OrderProd.Quantity__c}">{!ordPrd.OrderProd.Quantity__c}</span>
+                                                            
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                                
+                                            </aura:iteration>
+                                        </tbody>
+                                        
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <br />
+                    </aura:iteration>
+                    
+                    <aura:if isTrue="{!v.orderCreationSpinner}">
+                        <lightning:spinner alternativeText="Loading" size="medium" />
+                    </aura:if>
+                    <div class="slds-form-element"> 
+                    <div class="slds-clearfix">
+                        <div class="slds-float_right">
+                            <lightning:button class="slds-button slds-button_destructive" onclick="{!c.cancelOrderCreation}">Exit Overview</lightning:button>
+                            <lightning:button variant="brand" label="Previous "  onclick="{! c.previousOrderSplit }" />
+                            <!--<lightning:button variant="brand" label="Go to Order" onclick="{!c.goToOrder}"  />-->
+                            
+                            
+                            
+                            
+                            <aura:if isTrue="{!v.totalProdCount==v.totalOrderProdCount}">
+                                <lightning:button variant="brand" label="Update and Go to Order"  onclick="{!c.updateOrderProd}" />
+                                <aura:set attribute="else">
+                                    <lightning:button variant="brand" label="Save and Go to Order" onclick="{!c.createOrderProd}"  />
+                                </aura:set>
+                            </aura:if>
+                            
+                            
+                            <lightning:button variant="brand" label="Click Schedule "  onclick="{! c.nextSchedule }" />
+                        </div>
+                    </div>
+                </div> 
+                </aura:set>
+            </lightning:tab>
+            <lightning:tab id="orderSchedule" aura:id="schedule" class="schedule" onactive="{! c.nextSchedule }">
+                <aura:set attribute="label">
+                    Schedule
+                    <lightning:icon iconName="utility:clock" size="xx-small" />
+                </aura:set>
+                <aura:set attribute="body">
+                <div class="slds-box slds-theme_default">
+                    <div class="slds-form slds-form_stacked">
+                        <div class="slds-form slds-form_stacked">
+                            <div class="slds-grid slds-form-element__row">
+                                <fieldset class="slds-col slds-form-element slds-size_1-of-2">
+                                    <legend class="slds-form-element__legend slds-form-element__label">Frequency</legend>
+                                    <div class="slds-form-element__control">
+                                        <label class="slds-radio">   
+                                            <ui:inputRadio aura:id="frequency" label="" class="frequency" name="frequency" text="Daily" change="{!c.fequencyChange}" />
+                                            <span class="slds-radio--faux"></span>
+                                            <span class="slds-form-element__label">Daily</span>
+                                        </label>
+                                        <label class="slds-radio">   
+                                            <ui:inputRadio aura:id="frequency" label="" class="frequency" text="Weekly" name="frequency" change="{!c.fequencyChange}" />
+                                            <span class="slds-radio--faux"></span>
+                                            <span class="slds-form-element__label">Weekly</span>
+                                        </label>
+                                        <label class="slds-radio">   
+                                            <ui:inputRadio aura:id="frequency" label="" class="frequency" text="Monthly" name="frequency" change="{!c.fequencyChange}" />
+                                            <span class="slds-radio--faux"></span>
+                                            <span class="slds-form-element__label">Monthly</span>
+                                        </label>
+                                        
+                                        
+                                    </div>
+                                </fieldset>
+                                <fieldset class="slds-col slds-form-element slds-size_1-of-2">
+                                    <legend class="slds-form-element__legend slds-form-element__label"></legend>
+                                    <aura:if isTrue="{!v.frequency=='Daily'}">
+                                        <div class="frequency-daily">
+                                            <div class="slds-form-element__control">
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="frequencyDaily" label="" class="frequencyDaily" text="Every Weekday" name="frequencyDaily" change="{!c.frequencyDailyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Every Weekday</span>
+                                                </label>
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="frequencyDaily" label="" class="frequencyDaily" text="Every day" name="frequencyDaily" change="{!c.frequencyDailyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Every day</span>
+                                                </label>
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="frequencyDaily" label="" class="frequencyDaily" text="Any Day" name="frequencyDaily" change="{!c.frequencyDailyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Any Day</span>
+                                                </label>
+                                                
+                                                
+                                                <aura:if isTrue="{!v.frequency_daily=='Any Day'}">
+                                                    <div class="anyday" style="padding-left: 30px;">
+                                                        <label class="slds-checkbox">   
+                                                            <ui:inputCheckbox aura:id="specific_day" label="" class="specific_day" text="SUN" name="specific_day"  />
+                                                            <span class="slds-checkbox--faux"></span>
+                                                            <span class="slds-form-element__label">Sunday</span>
+                                                        </label>
+                                                        <label class="slds-checkbox">   
+                                                            <ui:inputCheckbox aura:id="specific_day" label="" class="specific_day" text="MON" name="specific_day"  />
+                                                            <span class="slds-checkbox--faux"></span>
+                                                            <span class="slds-form-element__label">Monday</span>
+                                                        </label>
+                                                        <label class="slds-checkbox">   
+                                                            <ui:inputCheckbox aura:id="specific_day" label="" class="specific_day" text="TUE" name="specific_day"  />
+                                                            <span class="slds-checkbox--faux"></span>
+                                                            <span class="slds-form-element__label">Tuesday</span>
+                                                        </label>
+                                                        <label class="slds-checkbox">   
+                                                            <ui:inputCheckbox aura:id="specific_day" label="" class="specific_day" text="WED" name="specific_day"  />
+                                                            <span class="slds-checkbox--faux"></span>
+                                                            <span class="slds-form-element__label">Wednesday</span>
+                                                        </label>
+                                                        <label class="slds-checkbox">   
+                                                            <ui:inputCheckbox aura:id="specific_day" label="" class="specific_day" text="THU" name="specific_day"  />
+                                                            <span class="slds-checkbox--faux"></span>
+                                                            <span class="slds-form-element__label">Thursday</span>
+                                                        </label>
+                                                        <label class="slds-checkbox">   
+                                                            <ui:inputCheckbox aura:id="specific_day" label="" class="specific_day" text="FRI" name="specific_day"  />
+                                                            <span class="slds-checkbox--faux"></span>
+                                                            <span class="slds-form-element__label">Friday</span>
+                                                        </label>
+                                                        <label class="slds-checkbox">   
+                                                            <ui:inputCheckbox aura:id="specific_day" label="" class="specific_day" text="SAT" name="specific_day"  />
+                                                            <span class="slds-checkbox--faux"></span>
+                                                            <span class="slds-form-element__label">Saturday</span>
+                                                        </label>
+                                                        
+                                                        
+                                                    </div>
+                                                </aura:if>
+                                                
+                                            </div>
+                                        </div>
+                                    </aura:if>
+                                    <aura:if isTrue="{!v.frequency=='Weekly'}">
+                                        <div class="frequency-weekly">
+                                            <div class="slds-form-element__control">
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="weekdays" label="" class="weekdays" text="SUN" name="weekdays" change="{!c.frequencyWeeklyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Sunday</span>
+                                                </label>
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="weekdays" label="" class="weekdays" text="MON" name="weekdays" change="{!c.frequencyWeeklyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Monday</span>
+                                                </label>
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="weekdays" label="" class="weekdays" text="TUE" name="weekdays" change="{!c.frequencyWeeklyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Tuesday</span>
+                                                </label>
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="weekdays" label="" class="weekdays" text="WED" name="weekdays" change="{!c.frequencyWeeklyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Wednesday</span>
+                                                </label>
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="weekdays" label="" class="weekdays" text="THU" name="weekdays" change="{!c.frequencyWeeklyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Thursday</span>
+                                                </label>
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="weekdays" label="" class="weekdays" text="FRI" name="weekdays" change="{!c.frequencyWeeklyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Friday</span>
+                                                </label>
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="weekdays" label="" class="weekdays" text="SAT" name="weekdays" change="{!c.frequencyWeeklyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">Saturday</span>
+                                                </label>
+                                                
+                                                
+                                            </div>
+                                        </div>
+                                    </aura:if>
+                                    <aura:if isTrue="{!v.frequency=='Monthly'}">
+                                        <div class="frequency-monthly">
+                                            <div class="slds-form-element__control">
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="monthly" label="" class="monthly" text="On day" name="monthly" change="{!c.frequencyMonthlyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">On day</span>
+                                                    <aura:if isTrue="{!v.frequency_monthly=='On day'}">
+                                                        <div class="month-day">
+                                                            <ui:inputSelect value="{!v.monthlyonday}" >
+                                                                <ui:inputSelectOption text="1" label="1" />
+                                                                <ui:inputSelectOption text="2" label="2" />
+                                                                <ui:inputSelectOption text="3" label="3" />
+                                                                <ui:inputSelectOption text="4" label="4" />
+                                                                <ui:inputSelectOption text="5" label="5" />
+                                                                <ui:inputSelectOption text="6" label="6" />
+                                                                <ui:inputSelectOption text="7" label="7" />
+                                                                <ui:inputSelectOption text="2" label="2" />
+                                                                <ui:inputSelectOption text="8" label="8" />
+                                                                <ui:inputSelectOption text="9" label="9" />
+                                                                <ui:inputSelectOption text="10" label="10" />
+                                                                <ui:inputSelectOption text="11" label="11" />
+                                                                <ui:inputSelectOption text="12" label="12" />
+                                                                <ui:inputSelectOption text="13" label="13" />
+                                                                <ui:inputSelectOption text="14" label="14" />
+                                                                <ui:inputSelectOption text="15" label="15" />
+                                                                <ui:inputSelectOption text="16" label="16" />
+                                                                <ui:inputSelectOption text="17" label="17" />
+                                                                <ui:inputSelectOption text="18" label="18" />
+                                                                <ui:inputSelectOption text="19" label="19" />
+                                                                <ui:inputSelectOption text="20" label="20" />
+                                                                <ui:inputSelectOption text="21" label="22" />
+                                                                <ui:inputSelectOption text="22" label="22" />
+                                                                <ui:inputSelectOption text="23" label="23" />
+                                                                <ui:inputSelectOption text="24" label="24" />
+                                                                <ui:inputSelectOption text="25" label="25" />
+                                                                <ui:inputSelectOption text="26" label="26" />
+                                                                <ui:inputSelectOption text="27" label="27" />
+                                                                <ui:inputSelectOption text="28" label="28" />
+                                                                <ui:inputSelectOption text="29" label="29" />
+                                                                <ui:inputSelectOption text="30" label="30" />
+                                                                <ui:inputSelectOption text="31" label="31" />
+                                                                <ui:inputSelectOption text="L" label="Last" />
+                                                                
+                                                            </ui:inputSelect>
+                                                            <label class="slds-form-element__label" for="radio-ofeverymonth">
+                                                                of every month
+                                                            </label>
+                                                        </div>
+                                                    </aura:if>
+                                                    <br />
+                                                </label>
+                                                <label class="slds-radio">   
+                                                    <ui:inputRadio aura:id="monthly" label="" class="monthly" text="On Week" name="monthly" change="{!c.frequencyMonthlyChange}" />
+                                                    <span class="slds-radio--faux"></span>
+                                                    <span class="slds-form-element__label">On</span>
+                                                    <aura:if isTrue="{!v.frequency_monthly=='On Week'}">
+                                                        <div class="month-week">
+                                                            <ui:inputSelect value="{!v.monthlyweek}">
+                                                                
+                                                                <ui:inputSelectOption text="1" label="the 1st" />
+                                                                <ui:inputSelectOption text="2" label="the 2nd" />
+                                                                <ui:inputSelectOption text="3" label="the 3rd" />
+                                                                <ui:inputSelectOption text="4" label="the 4th" />
+                                                                <ui:inputSelectOption text="5" label="the last" />
+                                                                
+                                                            </ui:inputSelect>
+                                                            <ui:inputSelect value="{!v.monthlyweekday}">
+                                                                
+                                                                <ui:inputSelectOption text="SUN" label="Sunday" />
+                                                                <ui:inputSelectOption text="MON" label="Monday" />
+                                                                <ui:inputSelectOption text="TUE" label="Tuesday" />
+                                                                <ui:inputSelectOption text="WED" label="Wednesday" />
+                                                                <ui:inputSelectOption text="THU" label="Thurday" />
+                                                                <ui:inputSelectOption text="FRI" label="Friday" />
+                                                                <ui:inputSelectOption text="SAT" label="Saturday" />
+                                                                
+                                                            </ui:inputSelect>
+                                                            <label class="slds-form-element__label" for="radio-ofeverymonth">
+                                                                of every month
+                                                            </label>
+                                                        </div>
+                                                    </aura:if>
+                                                </label>
+                                                
+                                                
+                                                
+                                            </div>
+                                        </div>
+                                    </aura:if>
+                                </fieldset>
+                            </div>
+                            <div class="slds-form-element"> 
+                                <label class="slds-form-element__label" for="date">Start Date</label>
+                                <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon--right">
+                                    
+                                    
+                                    <ui:inputDate displayDatePicker="true" class="slds-input" format="DD/MM/YYYY" value="{!v.fromdate}"/>
+                                </div>
+                            </div>
+                            <div class="slds-form-element"> 
+                                <label class="slds-form-element__label" for="date">End Date</label>
+                                <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon--right">                  
+                                    <ui:inputDate displayDatePicker="true" class="slds-input" format="DD/MM/YYYY" value="{!v.todate}"/>
+                                </div>
+                            </div>
+                            <aura:if isTrue="{!v.orderScheduleSpinner}">
+                                <lightning:spinner alternativeText="Loading" size="medium" />
+                            </aura:if>
+                            <div class="slds-form-element"> 
+                                <div class="slds-clearfix">
+                                    <div class="slds-float_right">
+                                        <lightning:button class="slds-button slds-button_destructive" onclick="{!c.cancelOrderCreation}">Cancel</lightning:button>
+                                        <lightning:button variant="brand" label="Previous "  onclick="{! c.previousSplittedOrders }" />
+                                        <lightning:button variant="brand" label="Save " name="Schedule"  onclick="{! c.saveSchedule }" />
+                                    </div>
+                                </div>
+                            </div> 
+                            
+                        </div>
+                        
+                        <br/><br />
+                    </div>
+                </div>
+                </aura:set>
+               
+            </lightning:tab>
+        </lightning:tabset>
+        <aura:if isTrue="{!v.loadingSpinner}">
+            <lightning:spinner alternativeText="Loading" size="medium" />
+        </aura:if>
+    </div>
+    
+</aura:component>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Flower_Variety__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Flower Variety</label>
+    <referenceTo>Flower_Variety__c</referenceTo>
+    <relationshipLabel>Farm Varieties</relationshipLabel>
+    <relationshipName>Farm_Varieties</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

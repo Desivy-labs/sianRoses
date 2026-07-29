@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sales_Employee__c</fullName>
+    <label>Sales Employee</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Lilian Sang</fullName>
+                <default>false</default>
+                <label>Lilian Sang</label>
+            </value>
+            <value>
+                <fullName>Lenah Amdany</fullName>
+                <default>false</default>
+                <label>Lenah Amdany</label>
+            </value>
+            <value>
+                <fullName>Edna Chemutai</fullName>
+                <default>false</default>
+                <label>Edna Chemutai</label>
+            </value>
+            <value>
+                <fullName>Elvis Koskei</fullName>
+                <default>false</default>
+                <label>Elvis Koskei</label>
+            </value>
+            <value>
+                <fullName>Evans Kiprop</fullName>
+                <default>false</default>
+                <label>Evans Kiprop</label>
+            </value>
+            <value>
+                <fullName>Naomi Ronoh</fullName>
+                <default>false</default>
+                <label>Naomi Ronoh</label>
+            </value>
+            <value>
+                <fullName>Jennifer Mburu</fullName>
+                <default>false</default>
+                <label>Jennifer Mburu</label>
+            </value>
+            <value>
+                <fullName>Lilian Jerotich</fullName>
+                <default>false</default>
+                <label>Lilian Jerotich</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

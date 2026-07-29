@@ -1,0 +1,11 @@
+Id,NAME,CURRENCYISOCODE,FARM__C,WAREHOUSE_CODE__C,TYPE__C,PUSH_TO_SAP__C,PULL_FROM_SAP__C,FARM_CODE__C,ERP_ID__C,FARM_SAP__C
+501,Receiving Cold Store,EUR,Agriflora,RCS001AGR,Cold Store,FALSE,FALSE,,,
+502,Forecast,EUR,Maasai,FC001MA,Forecasting,FALSE,FALSE,,,
+503,Equator Reject,EUR,Equator,RJ001EQ,Rejects,FALSE,FALSE,,,
+504,Maasai Reject,EUR,Maasai,RJ001MA,Rejects,FALSE,FALSE,,,
+505,Pack House,EUR,Equator,PH001EQ,Pack House,FALSE,FALSE,,,
+506,Agriflora Pack House,EUR,Agriflora,PH001AG,Pack House,FALSE,FALSE,,,
+507,Pack House,EUR,Maasai,PH001MA,Pack House,FALSE,FALSE,,,
+508,Export Store,EUR,Equator,ES001EQ,Export Store,FALSE,FALSE,,,
+509,Forecast,EUR,Agriflora,FC001AG,Forecasting,FALSE,FALSE,,,
+510,Receiving Cold Store,EUR,Maasai,RCS001MA,Cold Store,FALSE,FALSE,,,

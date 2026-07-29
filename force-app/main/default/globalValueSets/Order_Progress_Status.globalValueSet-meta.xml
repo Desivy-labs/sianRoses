@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>HQ Confirmation</fullName>
+        <default>false</default>
+        <label>HQ Confirmation</label>
+    </customValue>
+    <customValue>
+        <fullName>Farm Confirmation</fullName>
+        <default>false</default>
+        <label>Farm Confirmation</label>
+    </customValue>
+    <customValue>
+        <fullName>Awaiting Grading</fullName>
+        <default>false</default>
+        <label>Awaiting Grading</label>
+    </customValue>
+    <customValue>
+        <fullName>In Grading</fullName>
+        <default>false</default>
+        <label>In Grading</label>
+    </customValue>
+    <customValue>
+        <fullName>Packed</fullName>
+        <default>false</default>
+        <label>Packed</label>
+    </customValue>
+    <customValue>
+        <fullName>Awaiting Delivery</fullName>
+        <default>false</default>
+        <label>Awaiting Delivery</label>
+    </customValue>
+    <customValue>
+        <fullName>Dispatched</fullName>
+        <default>false</default>
+        <label>Dispatched</label>
+    </customValue>
+    <customValue>
+        <fullName>Open</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Open</label>
+    </customValue>
+    <masterLabel>Order Progress Status</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

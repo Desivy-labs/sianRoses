@@ -1,0 +1,156 @@
+<aura:component controller="GradingReject" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+    <aura:attribute name="uploadGradingReject" type="Object[]"/>
+    <aura:attribute name="gradingRejects" type="list" />
+    <aura:attribute name="insertGradingRejects" type="list" />
+    <aura:attribute name="fieldInfo" type="list" />
+    <aura:attribute name="getCurrentTime" type="String"/>
+    
+    <aura:attribute name="loadingSpinner" type="boolean" default="false" />
+    <aura:attribute name="showMessage" type="boolean" default="false"/>
+    <aura:attribute name="messageTitle" type="string" default="Success!!" />
+    <aura:attribute name="messageTheme" type="string" default="slds-theme_success"/>
+    <aura:attribute name="isDebugLog" type="Boolean" default="true"/>
+    <aura:handler name="init" value="{! this }" action="{! c.doInit }"/>
+    
+    <div class="slds-box slds-theme_shade slds-theme_alert-texture">
+        <aura:if isTrue="{!v.loadingSpinner}">
+            <lightning:spinner alternativeText="Loading" size="medium" />
+        </aura:if>
+        <div class="slds-page-header">
+                <div class="slds-page-header__row">
+                    <div class="slds-page-header__col-title">
+                        <div class="slds-media">
+                            <div class="slds-media__figure">
+                                <lightning:icon iconName="action:reject" alternativeText="reject" title="Reject" size="x-small"/>
+                            </div>
+                            <div class="slds-media__body">
+                                <div class="slds-page-header__name">
+                                    <div class="slds-page-header__name-title">
+                                        <h1>
+                                            <span class="slds-page-header__title slds-truncate" title="Grading Rejects">Grading Rejects</span>
+                                        </h1>
+                                    </div>
+                                </div>
+                                <p class="slds-page-header__name-meta">{!v.getCurrentTime}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <div class="slds-grid slds-gutters">
+            <div class="slds-col slds-size_1-of-1">
+                <div style="color:#ffffff !important; padding:5px;">
+                    <aura:if isTrue="{!v.showMessage}">
+                        <div class="{!'slds-notify ' + v.messageTheme}">
+                            <span class="slds-assistive-text">{!v.messageTitle}</span>
+                            <div class="slds-notify__content">
+                                <div class="slds-text-heading_small slds-align_absolute-center" style="color:#ffffff !important;"><strong>{!v.messageTitle}</strong> </div>
+                                <div class="slds-align_absolute-center" style="padding:5px;color:#ffffff !important;">{!v.errorMessage}</div>                
+                            </div>
+                        </div>
+                    </aura:if>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="slds-grid slds-gutters">
+            <div class="slds-col slds-size_1-of-2">
+                <div class="slds-form-element">
+                    <div class="slds-form-element__control">
+                        <lightning:input name="file1" 
+                                         type="file" 
+                                         aura:id="uploadGradingReject" 
+                                         files="{!v.uploadGradingReject}" 
+                                         label="" 
+                                         multiple="true" 
+                                         accept=".csv" 
+                                         onchange="{! c.handleFilesChange }"/>
+                    </div>
+                </div>
+            </div> 
+            <div class="slds-col slds-size_1-of-2">
+                <div class="slds-form-element slds-float_right">
+                    <label class="slds-form-element__label" for="Template"></label>
+                    <div class="slds-form-element__control">
+                        <!--<a href="/servlet/servlet.FileDownload?file=0150N000006d2kD" target="_blank">-->
+                        <lightning:button label="Download Template" iconName="utility:download" iconPosition="left" onclick="{!c.exportTableToCSV}" />
+                        <!--</a>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br />
+        <div class="slds-clearfix">
+            <div class="slds-table_edit_container slds-is-relative">
+                <div class="slds-grid slds-wrap">
+                    <div class="slds-col slds-size_1-of-1 slds-scrollable">
+                        <table id="gradingReject" class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered" aria-label="Example table of Opportunities with vertical borders" style="width:100%;">
+                            <thead>
+                                <tr class="slds-line-height_reset">
+                                    <aura:iteration items="{!v.fieldInfo}" var="field" indexVar="index"> 
+                                        <th class="slds-is-resizable slds-text-title--caps" scope="col" style="width:20px">
+                                            <div class="slds-truncate" title="{!field.fieldName}">{!field.fieldName}</div>
+                                        </th>  
+                                    </aura:iteration>
+                                </tr>
+                            </thead>
+                            <tbody>  
+                                <aura:if isTrue="{!not(empty(v.gradingRejects))}">
+                                    <aura:iteration items="{!v.gradingRejects}" var="rejects" indexVar="index"> 
+                                        <tr class="slds-hint-parent">
+                                            <aura:iteration items="{!rejects}" var="field" indexVar="index"> 
+                                                <aura:if isTrue="{!equals(field.fieldType, 'REFERENCE')}">
+                                                    <td data-label="Account Name">
+                                                        <div class="slds-truncate slds-col" title="{!field.fieldName}">
+                                                            <lightning:formattedText value="{!field.fieldValue}" />
+                                                            <!--<lightning:input type="text" name="{!field.fieldAPIName}" value="{!field.fieldValue}" variant="label-hidden" />-->
+                                                        </div>
+                                                    </td>
+                                                </aura:if>
+                                                <aura:if isTrue="{!equals(field.fieldType, 'DOUBLE')}">
+                                                    <td data-label="Account Name">
+                                                        <div class="slds-truncate slds-col" title="{!field.fieldName}">
+                                                            <lightning:formattedNumber value="{!field.fieldValue}"/>
+                                                            <!--<lightning:input type="number" name="{!field.fieldAPIName}" value="{!field.fieldValue}" variant="label-hidden" />-->
+                                                        </div>
+                                                    </td>
+                                                </aura:if>
+                                                <aura:if isTrue="{!equals(field.fieldType, 'DATE')}">
+                                                    <td data-label="Date">
+                                                        <div class="slds-truncate slds-col" title="{!field.fieldName}">
+                                                            <lightning:formattedNumber value="{!field.fieldValue}"/>
+                                                            <!--<lightning:input type="number" name="{!field.fieldAPIName}" value="{!field.fieldValue}" variant="label-hidden" />-->
+                                                        </div>
+                                                    </td>
+                                                </aura:if>
+                                            </aura:iteration>
+                                        </tr>
+                                    </aura:iteration>
+                                    <aura:set attribute="else">
+                                        <tr class="slds-hint-parent">
+                                            <td role="gridcell"  style="padding:0px;width:100%" colspan="29">
+                                                <span class="slds-grid slds-grid--align-spread">
+                                                    <span class="slds-truncate" title="empty">
+                                                        <lightning:formattedText value="No records" />
+                                                    </span>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </aura:set>
+                                </aura:if>
+                            </tbody>
+                        </table>
+                    </div>
+                    <br/>
+                    <aura:if isTrue="{!not(empty(v.gradingRejects))}">
+                        <div class="slds-col slds-size_1-of-1">
+                            <div class="slds-float_right">
+                                <lightning:button label="Submit Reject"  variant="destructive" onclick="{!c.submitRejects}"/>
+                            </div>
+                        </div>
+                    </aura:if>
+                </div>
+            </div>
+        </div>
+    </div>
+</aura:component>

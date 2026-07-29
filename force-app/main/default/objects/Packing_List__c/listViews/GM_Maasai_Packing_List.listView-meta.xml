@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GM_Maasai_Packing_List</fullName>
+    <filterScope>Queue</filterScope>
+    <label>GM-Maasai</label>
+    <queue>GM_Maasai</queue>
+    <sharedTo>
+        <allInternalUsers></allInternalUsers>
+    </sharedTo>
+</ListView>

@@ -1,0 +1,68 @@
+<apex:page id="sianforce_home_hw" standardController="Stock_In__c"  extensions="ColdRoomCheckInController" title="Capture Excess Stock"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+      <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            <div ui-content-for="title">
+                <span>Receving Cold Room</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    <apex:form html-ng-non-bindable="true" id="theForm">
+                        <apex:outputPanel id="messages">
+                            <apex:outputPanel rendered="{!isError =1}">
+                                <div class="alert alert-danger" role="alert">
+                                    <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!isError = 2}">
+                                <div class="alert alert-success" role="alert">
+                                    <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                        </apex:outputPanel>
+                        <fieldset>
+                            <legend><small>Capture Stock Back to Cold Room</small></legend>
+                         
+                                      <div class="form-group">
+                                  <input class="form-control" type="text" id="bucketId" placeholder="Barcode QR Code"   disabled="disabled"  />
+                           			<apex:inputhidden id="bucketIdHidden" value="{!stockIn.Bucket_Id__c}" />
+                       
+                              
+                                <div style="min-height:40px;width:125px;">
+                                    <apex:actionFunction name="processqrcode" action="{!captureStockIn}" reRender="messages" status="status"/>
+                                     <apex:actionStatus id="status">
+                                    <apex:facet name="start">
+                                             <img src="/img/loading.gif" />
+                                                <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                         </apex:facet>
+                                </apex:actionStatus>
+                            </div>
+                           </div>
+                            
+                            <div class="form-group ">
+                         
+                                    <c:AutoComplete returnValue="{!stockIn.Flower_Variety__c}" for="variety" 
+                                                componentLabel="Variety" labelStyleClass="col-sm-2 control-label"
+                                                sObject="Flower_Variety__c" label="Name" value="Id" 
+                                                details=""  
+                                                whereClause="Farms__c includes ('{!userFarm}') " limitClause="15">
+                                    <input  type="text"  placeholder="Enter Variety"    id="variety" class="form-control" />
+                                    
+                                </c:AutoComplete>  
+                            </div>
+                            <div class="form-group">
+                                <label>Quantity</label>
+                                <apex:inputField styleClass="form-control" type="number" id="quantity" value="{!stockIn.Quantity__c }" />
+                            </div>
+                            </fieldset>
+                        <hr/>
+                        
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!saveNewStock}" value="Save" />
+                       <apex:commandButton styleClass="btn btn-primary btn-block"  action="{!stockinSummary}" value="Stock In Summary" />
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!scanAnother}" value="ColdRoom Stock In" />
+                    </apex:form>
+                </div>
+            </div>
+        </apex:define>
+    </apex:composition>
+   
+</apex:page>

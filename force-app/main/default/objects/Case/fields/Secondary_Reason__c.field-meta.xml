@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Secondary_Reason__c</fullName>
+    <label>Secondary Reason</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Wrong Specifications</fullName>
+                <default>false</default>
+                <label>Wrong Specifications</label>
+            </value>
+            <value>
+                <fullName>Damaged Flowers</fullName>
+                <default>false</default>
+                <label>Damaged Flowers</label>
+            </value>
+            <value>
+                <fullName>Wrong Cut Stage</fullName>
+                <default>false</default>
+                <label>Wrong Cut Stage</label>
+            </value>
+            <value>
+                <fullName>Botrytis</fullName>
+                <default>false</default>
+                <label>Botrytis</label>
+            </value>
+            <value>
+                <fullName>Missing Stems</fullName>
+                <default>false</default>
+                <label>Missing Stems</label>
+            </value>
+            <value>
+                <fullName>Pests &amp; Diseases</fullName>
+                <default>false</default>
+                <label>Pests &amp; Diseases</label>
+            </value>
+            <value>
+                <fullName>High Temperatures</fullName>
+                <default>false</default>
+                <label>High Temperatures</label>
+            </value>
+            <value>
+                <fullName>Box end label specifications</fullName>
+                <default>false</default>
+                <label>Box end label specifications</label>
+            </value>
+            <value>
+                <fullName>Packrates</fullName>
+                <default>false</default>
+                <label>Packrates</label>
+            </value>
+            <value>
+                <fullName>Documentation</fullName>
+                <default>false</default>
+                <label>Documentation</label>
+            </value>
+            <value>
+                <fullName>Ethylene damage</fullName>
+                <default>false</default>
+                <label>Ethylene damage</label>
+            </value>
+            <value>
+                <fullName>Presentation</fullName>
+                <default>false</default>
+                <label>Presentation</label>
+            </value>
+            <value>
+                <fullName>Small Heads</fullName>
+                <default>false</default>
+                <label>Small Heads</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Harvest</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Harvest</value>
+    </caseValues>
+    <layouts>
+        <layout>Harvest Layout</layout>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+    </layouts>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Maximum harvest quantity for Roses (RO) is 100 stems. --></errorMessage>
+        <name>Quantity_Limit_for_RO</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Quantity cannot be more than 200 stems --></errorMessage>
+        <name>Stems_Greater_than_200</name>
+    </validationRules>
+</CustomObjectTranslation>

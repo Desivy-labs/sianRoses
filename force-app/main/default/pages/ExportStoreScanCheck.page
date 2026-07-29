@@ -1,0 +1,116 @@
+<apex:page id="sianforce_export_hw" standardController="Stock_In__c"  extensions="ExportStoreController" title="Stock in to Export Store"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            
+            <div ui-content-for="title">
+                <span>Export Store Stock In</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    
+                    <apex:form html-ng-non-bindable="true"  id="theForm" >
+                         
+                        <apex:outputPanel id="messages">
+                           
+                                     
+                                <div class="alert alert-warning"  role="alert">
+                                   {!errorMsg}
+                                </div>
+                       
+                        </apex:outputPanel>   
+                        
+                        
+                        <fieldset>
+                            
+                              <legend><small>Scan QR Code</small></legend>
+                            <div class="form-group">
+                                <input class="form-control" type="text" id="bucketId" placeholder="Barcode QR Code"   disabled="disabled"  />
+                                <apex:inputhidden id="bucketIdHidden" value="{!qrCode}" />
+                                
+                                
+                                <div style="min-height:40px;width:125px;">
+                                    <apex:actionFunction name="processqrcode" action="{!displayQRCodeHW}" reRender="messages,qrpanel" status="status"/>
+                                    <apex:actionStatus id="status">
+                                        <apex:facet name="start">
+                                            <img src="/img/loading.gif" />
+                                            <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                        </apex:facet>
+                                    </apex:actionStatus>
+                                </div>
+                            </div>
+                                <apex:outputPanel id="qrpanel"> 
+                                    
+                               <apex:outputPanel rendered="{!accountName != ''}"  > 
+                            <legend><small>Customer Box Details</small></legend>
+                            
+                             <div class="form-group">
+                                <label>Customer</label>  
+                                <input class="form-control" type="text" placeholder="{!accountName}" readonly="true" />
+                                
+                            </div>
+                            <div class="form-group">
+                                <label>Shipping</label>  
+                                <input class="form-control" type="text" placeholder="{!shippingAddress}" readonly="true" />
+                                
+                            </div>
+                            <div class="form-group">
+                                <label>Delivery Date</label>  
+                                <input class="form-control" type="text" placeholder="{!deliveryDate}" readonly="true" />
+                                
+                            </div>
+                            <div class="form-group">
+                                <label>Consignment Number</label>  
+                                <input class="form-control" type="text" placeholder="{!consignmentNumber}" readonly="true" />
+                                
+                            </div>
+                             
+                            <div class="form-group">
+                                
+                                <h4> Box Details </h4>
+                                
+                                <apex:variable value="{!0}" var="index" />
+                                <table ui-scroll-viewport="true"  html-ng-non-bindable="true"  class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">#</th>
+                                            <th scope="col">Variety</th>
+                                            <th scope="col">Bunching</th>
+                                            <th scope="col">P Rate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <apex:repeat value="{!products}"  var="prod">
+                                            <tr ui-scroll="item in datasource">
+                                                <th scope="row"> <apex:outputText >
+                                                    <apex:variable value="{!index + 1}" var="index" />
+                                                    {!index}
+                                                    </apex:outputText>
+                                                </th>
+                                                <td>{!prod.variety}</td>
+                                                <td>{!prod.bunching}</td>
+                                                <td>{!prod.packRate}</td>
+                                            </tr>
+                                        </apex:repeat>
+                                        
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            </apex:outputPanel>
+                            </apex:outputPanel>
+                            
+                        </fieldset>
+                        <hr/>
+                      
+                        
+                    </apex:form>
+                    
+                </div>
+            </div>       
+        </apex:define>
+        
+    </apex:composition>
+     
+    
+</apex:page>

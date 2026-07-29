@@ -1,0 +1,9 @@
+Dear Manager,
+
+The following variety needs you approval for the cut back. 
+Variety Name: {!Order_Product__c.Name}
+Quantity not allocated: {!Order_Product__c.Allocation_Remaining_Qty__c}
+Link: {!Order_Product__c.Link}
+
+Kind Regards
+Sian Roses

@@ -1,0 +1,35 @@
+<aura:component controller="orderManagementController" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+	<ltng:require styles="/resource/SLDS252/modalWidthStyle.css" /> 
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="orderId" type="String" />
+    <aura:attribute name="errorMessage" type="String" />
+    <aura:attribute name="orderDetails" type="Order__c" default="{ 'sobjectType': 'Order__c'}"/>
+    <aura:attribute name="originalOrder" type="Original_Order__c" default="{ 'sobjectType': 'Original_Order__c','Boxes__c':'',
+                                                                           'Bunches__c':'','Bunching__c':'','Headsize__c':'',
+                                                                           'Length__c':'','Opportunity__c':'','Opportunity_Product_Id__c':'','Mixed_Rainbow_Qty__c':'',
+                                                                           'OpportunityId__c':'','Name':'','Quantity__c':'','UnitPrice__c':'','UOM__c':'','Productid__c':'',
+                                                                           'unknown_custom_field':'','Current_Stock__c':'','Pack_rates__c':'','Mix_Box_No__c':'','Product__c':'','Number_Of_Boxes__c':'','Bunch_Number__c':'','isRainbow__c':'','isMixed__c':'','isMixedRainbow__c':'' }"/>
+    <aura:attribute name="originalOrderList" type="Original_Order__c[]"/>
+    <aura:attribute name="opportunityRecord" type="Object"/>
+    <aura:attribute name="recordLoadError" type="String"/>
+    <aura:attribute name="fields" type="String" default="Id,AccountId,Name,CurrencyIsoCode,Pricebook2Id,Total_Product_Count__c" />
+    <aura:handler name="init" value="{! this }" action="{! c.init }"/>
+    <aura:registerEvent name="orderEvents" type="c:orderEvent"/>
+    <aura:registerEvent name="lookupAccount" type="c:LookupEvent"/>
+    
+    <aura:handler name="orderEvents"  action="{!c.handleComponentEvent}"/>
+
+    <force:recordData aura:id="recordLoader"
+                      recordId="{!v.recordId}"
+                      fields="Id,AccountId,Account.Name,Name,CurrencyIsoCode,Pricebook2Id,Total_Product_Count__c,Delivery_Date__c"
+                      targetFields="{!v.opportunityRecord}"
+                      targetError="{!v.recordLoadError}"
+                      mode="EDIT"
+                      />
+    <ui:message  aura:id="alertMessages">
+        {!v.errorMessage}
+    </ui:message>
+    <aura:if isTrue="{!v.orderId!=null}">
+    	<c:OrderManagement OpportunityId="{!v.recordId}" opportunityRecord="{!v.opportunityRecord}" order_Id="{!v.orderId}" />
+    </aura:if>
+</aura:component>

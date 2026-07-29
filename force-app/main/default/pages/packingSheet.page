@@ -1,0 +1,652 @@
+<apex:page Controller="getAccountOrderProducts" applyBodyTag="false" docType="html-5.0" lightningStylesheets="true"   standardStylesheets="true"
+           showHeader="false" sidebar="false" showQuickActionVfHeader="false" showChat="false">
+<apex:form >
+<apex:slds />
+    <br/> 
+    <apex:pageBlock >
+<div align="center" class="slds-scope"> 
+
+    <b>{!UPPER($User.FarmText__c)} PACKING SHEET</b>
+    
+    
+        
+ </div> 
+    </apex:pageBlock>
+    
+    <!-- <apex:pageBlock >
+  <div align="center" class="slds-scope"> 
+
+     <apex:commandButton Styleclass="slds-button slds-button_brand" value="CHANGE TO CONSOLIDATED VIEW"  action="{!RedirectToConsolidated}" />
+      
+   </div>
+    </apex:pageBlock>-->
+    
+<apex:pageBlock >
+  <div align="center" class="slds-scope"> 
+    <apex:input type="date" value="{!delDate}"/>
+
+    <apex:commandButton Styleclass="slds-button slds-button_brand" value="PREVIEW DETAILS"  action="{!selectedOrderProducts}" />
+    <apex:commandButton Styleclass="slds-button slds-button_brand" value="CONVERT TO PDF"  action="{!GeneratePackingPDF}"  /> 
+    <apex:commandButton Styleclass="slds-button slds-button_brand" value="DOWLOAD EXCEL SHEET"  action="{!GeneratePackingCSV}" /> 
+      
+    </div>
+    </apex:pageBlock>
+
+</apex:form>
+
+    
+    <div class="content" style="font-size:80%">
+        <div class="slds-scope" align="center"> 
+            <apex:repeat value="{!mapCustomerOrders}" var="acc" rendered="{!$CurrentPage.parameters.status}">
+            
+            <apex:pageBlock >
+                
+                <apex:repeat value="{!mapCustomerOrders[acc]}" var="opp">
+                    
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp,FIND('#', opp)-1))}  </b> 
+                    </apex:outputText>
+                    <!-- value="{!mapToAccount[mtA]" var="test" -->
+                    
+                    <apex:pageBlockTable value="{!mapCustomerOrders[acc][opp]}" var="Oprd" border="1" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" id="theTable">
+                        <apex:column styleClass="inBorder">
+                            <apex:facet name="header">Variety</apex:facet>
+                            <apex:outputText >{!Oprd.Name}</apex:outputText>
+                            <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                        </apex:column>  
+                        
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">BOXES</apex:facet>
+                            {!Oprd.Boxes__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!ROUND(totalQty.Totalboxes,0)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                        
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">Farm Quantity</apex:facet>
+                            {!Oprd.Farm_Quantity__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                        
+                        <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                            <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                            <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                        
+                        
+                    </apex:pageBlockTable>
+                </apex:repeat>
+            </apex:pageBlock>
+            <br />
+        </apex:repeat>
+        <br />
+        <!--Solid Mix and Rainbow-->    
+        <apex:repeat value="{!allCustomerOrders}" var="acc" rendered="{!$CurrentPage.parameters.status}">
+            <apex:pageBlock rendered="{!NOT(ISNULL(allCustomerOrders))}">
+                
+                <apex:repeat value="{!allCustomerOrders[acc]}" var="opp">
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp,FIND('#', opp)-1))}  </b> 
+                    </apex:outputText>
+                    <!-- value="{!mapToAccount[mtA]" var="test" -->
+                    
+                    <apex:pageBlockTable value="{!allCustomerOrders[acc][opp]}" var="Oprd" border="1" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" id="theTable">
+                        <apex:column styleClass="inBorder">
+                            <apex:facet name="header">Variety</apex:facet>
+                            <apex:outputText >{!Oprd.Name}</apex:outputText>
+                            <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                        </apex:column>  
+                        
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">BOXES</apex:facet>
+                            {!Oprd.Boxes__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!ROUND(totalQty.Totalboxes,0)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                        
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">Farm Quantity</apex:facet>
+                            {!Oprd.Farm_Quantity__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                        
+                        <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                            <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                            <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                        
+                        
+                    </apex:pageBlockTable>
+                </apex:repeat>
+            </apex:pageBlock>
+            <br />
+            <apex:pageBlock rendered="{!NOT(ISNULL(allmixedCustomerOrders))}">
+                <apex:outputText >
+                    <b>MIXED ORDER</b><br />
+                    
+                </apex:outputText><br />
+                <apex:repeat value="{!allmixedCustomerOrders[acc]}" var="opp">
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp, FIND("#", opp)-1))}  </b>
+                    </apex:outputText><br />
+                    
+                    <apex:repeat value="{!allmixedCustomerOrders[acc][opp]}" var="boxs">
+                        <apex:outputText > 
+                            
+                            <b>BOXES: {!RIGHT(boxs,LEN(boxs) - FIND("_", boxs)) }   </b>
+                        </apex:outputText><br />
+                        <apex:pageBlockTable value="{!allmixedCustomerOrders[acc][opp][boxs]}" var="Oprd" border="1" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                            <apex:column styleClass="inBorder">
+                                <apex:facet name="header">Variety</apex:facet>
+                                <apex:outputText >{!Oprd.Name}</apex:outputText>
+                                <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                            </apex:column>  
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                            <apex:column style="text-align: center;" >
+                                <apex:facet name="header">Confirmed Quantity</apex:facet>
+                                {!Oprd.Farm_Quantity__c}
+                                <apex:facet name="footer">
+                                    <apex:repeat value="{!mapTotalValueMixed[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValueMixed!=null}"> 
+                                        <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                    </apex:repeat>
+                                </apex:facet>
+                            </apex:column>
+                            <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                            <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                            <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                            <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                                <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                                <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                            </apex:column>
+                            <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                            
+                            
+                        </apex:pageBlockTable>
+                    </apex:repeat>
+                </apex:repeat>
+            </apex:pageBlock>
+            <br/>
+            <apex:pageBlock rendered="{!NOT(ISNULL(allRainbowmapCustomerOrders))}">
+                <apex:outputText > 
+                    <b>RAINBOW ORDER</b><br />
+                </apex:outputText><br />
+                <apex:repeat value="{!allRainbowmapCustomerOrders[acc]}" var="opp">
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp, FIND("#", opp)-1))}   </b>
+                    </apex:outputText><br />
+                    <apex:repeat value="{!allRainbowmapCustomerOrders[acc][opp]}" var="boxes">
+                        <apex:outputText > 
+                            <b>BOXES: {!boxes}  </b>
+                        </apex:outputText><br />
+                        <apex:repeat value="{!allRainbowmapCustomerOrders[acc][opp][boxes]}" var="bunches">
+                            <apex:outputText > 
+                                <b> BUNCH NUMBER : {!bunches}  </b>
+                            </apex:outputText><br />
+                            <apex:pageBlockTable value="{!allRainbowmapCustomerOrders[acc][opp][boxes][bunches]}" border="1" var="Oprd" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                                <apex:column styleClass="inBorder">
+                                    <apex:facet name="header">Variety</apex:facet>
+                                    <apex:outputText >{!Oprd.Name}</apex:outputText>
+                                    <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                                </apex:column> 
+                                <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                                <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                                <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                                <apex:column style="text-align: center;" >
+                                    <apex:facet name="header">Confirmed Quantity</apex:facet>
+                                    {!Oprd.Farm_Quantity__c}
+                                    <apex:facet name="footer">
+                                        <apex:repeat value="{!rainbowReferenceKey}" var="reference">
+                                            <apex:repeat value="{!mapTotalValueRainbow[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!reference ==RIGHT(opp,LEN(opp) - FIND('#', opp))}"> 
+                                                <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                            </apex:repeat>
+                                        </apex:repeat>
+                                        
+                                    </apex:facet>
+                                </apex:column>
+                                <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                                <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                                <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                                
+                                <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                                    <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                                    <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                                </apex:column>
+                                
+                                <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                                <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                            </apex:pageBlockTable>
+                        </apex:repeat>
+                    </apex:repeat>
+                </apex:repeat>
+            </apex:pageBlock>
+        </apex:repeat>
+        <br />
+        <!--Solid Rainbow-->
+        <apex:repeat value="{!mapCustomerSolidRainOrders}" var="acc" rendered="{!$CurrentPage.parameters.status}">
+            <apex:pageBlock rendered="{!NOT(ISNULL(mapCustomerSolidRainOrders))}">
+                
+                
+                <apex:repeat value="{!mapCustomerSolidRainOrders[acc]}" var="opp">
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp,FIND('#', opp)-1))}  </b> 
+                        <!-- value="{!mapToAccount[mtA]" var="test" -->
+                    </apex:outputText>
+                    
+                    <apex:pageBlockTable value="{!mapCustomerSolidRainOrders[acc][opp]}" var="Oprd" border="1" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" id="theTable">
+                        <apex:column styleClass="inBorder">
+                            <apex:facet name="header">Variety</apex:facet>
+                            <apex:outputText >{!Oprd.Name}</apex:outputText>
+                            <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                        </apex:column>  
+                        
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">BOXES</apex:facet>
+                            {!Oprd.Boxes__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!ROUND(totalQty.Totalboxes,0)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                        
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">Farm Quantity</apex:facet>
+                            {!Oprd.Farm_Quantity__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                        
+                        <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                            <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                            <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                        
+                        
+                    </apex:pageBlockTable>
+                </apex:repeat>
+            </apex:pageBlock>
+            <br />
+            <apex:pageBlock rendered="{!NOT(ISNULL(rainbowSolidOrders))}">
+                <apex:outputText > 
+                    <b>RAINBOW ORDER</b><br />
+                </apex:outputText><br />
+                <apex:repeat value="{!rainbowSolidOrders[acc]}" var="opp">
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp, FIND("#", opp)-1))}   </b>
+                    </apex:outputText><br />
+                    <apex:repeat value="{!rainbowSolidOrders[acc][opp]}" var="boxes">
+                        <apex:outputText > 
+                            <b>BOXES: {!boxes}  </b>
+                        </apex:outputText><br />
+                        <apex:repeat value="{!rainbowSolidOrders[acc][opp][boxes]}" var="bunches">
+                            <apex:outputText > 
+                                <b> BUNCH NUMBER : {!bunches}  </b>
+                            </apex:outputText><br />
+                            <apex:pageBlockTable value="{!rainbowSolidOrders[acc][opp][boxes][bunches]}" border="1" var="Oprd" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                                <apex:column styleClass="inBorder">
+                                    <apex:facet name="header">Variety</apex:facet>
+                                    <apex:outputText >{!Oprd.Name}</apex:outputText>
+                                    <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                                </apex:column> 
+                                <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                                <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                                <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                                <apex:column style="text-align: center;" >
+                                    <apex:facet name="header">Confirmed Quantity</apex:facet>
+                                    {!Oprd.Farm_Quantity__c}
+                                    <apex:facet name="footer">
+                                        <apex:repeat value="{!rainbowReferenceKey}" var="reference">
+                                            <apex:repeat value="{!mapTotalValueRainbow[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!reference ==RIGHT(opp,LEN(opp) - FIND('#', opp))}"> 
+                                                <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                            </apex:repeat>
+                                        </apex:repeat>
+                                        
+                                    </apex:facet>
+                                </apex:column>
+                                <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                                <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                                <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                                
+                                <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                                    <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                                    <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                                </apex:column>
+                                
+                                <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                                <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                            </apex:pageBlockTable>
+                        </apex:repeat>
+                    </apex:repeat>
+                </apex:repeat>
+            </apex:pageBlock>
+        </apex:repeat>
+        <br />
+        <!--Solid Mix-->
+        <apex:repeat value="{!mapCustomerSolidMixOrders}" var="acc" rendered="{!$CurrentPage.parameters.status}">
+            <apex:pageBlock rendered="{!NOT(ISNULL(mapCustomerSolidMixOrders))}">
+                
+                <apex:repeat value="{!mapCustomerSolidMixOrders[acc]}" var="opp">
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp,FIND('#', opp)-1))}  </b> 
+                    </apex:outputText>
+                    <!-- value="{!mapToAccount[mtA]" var="test" -->
+                    
+                    <apex:pageBlockTable value="{!mapCustomerSolidMixOrders[acc][opp]}" var="Oprd" border="1" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" id="theTable">
+                        <apex:column styleClass="inBorder">
+                            <apex:facet name="header">Variety</apex:facet>
+                            <apex:outputText >{!Oprd.Name}</apex:outputText>
+                            <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                        </apex:column>  
+                        
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">BOXES</apex:facet>
+                            {!Oprd.Boxes__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!ROUND(totalQty.Totalboxes,0)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                        
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">Farm Quantity</apex:facet>
+                            {!Oprd.Farm_Quantity__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                        
+                        <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                            <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                            <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                        
+                        
+                    </apex:pageBlockTable>
+                </apex:repeat>
+            </apex:pageBlock>
+            <br />
+            <apex:pageBlock rendered="{!NOT(ISNULL(mixedSolidOrders))}">
+                <apex:outputText >
+                    <b>MIXED ORDER</b><br />
+                </apex:outputText><br />
+                <apex:repeat value="{!mixedSolidOrders[acc]}" var="opp">
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp, FIND("#", opp)-1))}  </b>
+                    </apex:outputText><br />
+                    
+                    <apex:repeat value="{!mixedSolidOrders[acc][opp]}" var="boxs">
+                        <apex:outputText > 
+                            
+                            <b>BOXES: {!RIGHT(boxs,LEN(boxs) - FIND("_", boxs)) }   </b>
+                        </apex:outputText><br />
+                        <apex:pageBlockTable value="{!mixedSolidOrders[acc][opp][boxs]}" var="Oprd" border="1" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                            <apex:column styleClass="inBorder">
+                                <apex:facet name="header">Variety</apex:facet>
+                                <apex:outputText >{!Oprd.Name}</apex:outputText>
+                                <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                            </apex:column>  
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                            <apex:column style="text-align: center;" >
+                                <apex:facet name="header">Confirmed Quantity</apex:facet>
+                                {!Oprd.Farm_Quantity__c}
+                                <apex:facet name="footer">
+                                    <apex:repeat value="{!mapTotalValueMixed[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValueMixed!=null}"> 
+                                        <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                    </apex:repeat>
+                                </apex:facet>
+                            </apex:column>
+                            <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                            <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                            <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                            <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                                <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                                <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                            </apex:column>
+                            <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                            
+                            
+                        </apex:pageBlockTable>
+                    </apex:repeat>
+                </apex:repeat>
+            </apex:pageBlock>
+        </apex:repeat>
+        <br/>
+        
+        <apex:repeat value="{!mixedOrders}" var="account" rendered="{!NOT(ISNULL(mixedOrders))}">
+            <apex:pageBlock >
+                <apex:outputText >
+                    <b>MIXED ORDER</b><br />
+                </apex:outputText><br />
+                <apex:repeat value="{!mixedOrders[account]}" var="opp">
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp, FIND("#", opp)-1))}  </b>
+                    </apex:outputText><br />
+                    
+                    <apex:repeat value="{!mixedOrders[account][opp]}" var="boxs">
+                        <apex:outputText > 
+                            
+                            <b>BOXES: {!RIGHT(boxs,LEN(boxs) - FIND("_", boxs)) }   </b>
+                        </apex:outputText><br />
+                        <apex:pageBlockTable value="{!mixedOrders[account][opp][boxs]}" var="Oprd" border="1" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                            <apex:column styleClass="inBorder">
+                                <apex:facet name="header">Variety</apex:facet>
+                                <apex:outputText >{!Oprd.Name}</apex:outputText>
+                                <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                            </apex:column>  
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                            <apex:column style="text-align: center;" >
+                                <apex:facet name="header">Confirmed Quantity</apex:facet>
+                                {!Oprd.Farm_Quantity__c}
+                                <apex:facet name="footer">
+                                    <apex:repeat value="{!mapTotalValueMixed[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValueMixed!=null}"> 
+                                        <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                    </apex:repeat>
+                                </apex:facet>
+                            </apex:column>
+                            <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                            <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                            <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                            <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                                <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                                <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                            </apex:column>
+                            <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                            
+                            
+                        </apex:pageBlockTable>
+                    </apex:repeat>
+                </apex:repeat>
+            </apex:pageBlock>
+        </apex:repeat>
+        <br />
+        <apex:repeat value="{!rainbowOrders}" var="account">
+            <apex:pageBlock >
+                <apex:outputText > 
+                    <b>RAINBOW ORDER</b><br />
+                </apex:outputText><br />
+                <apex:repeat value="{!rainbowOrders[account]}" var="opp">
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp, FIND("#", opp)-1))}   </b>
+                    </apex:outputText><br />
+                    <apex:repeat value="{!rainbowOrders[account][opp]}" var="boxes">
+                        <apex:outputText > 
+                            <b>BOXES: {!boxes}  </b>
+                        </apex:outputText><br />
+                        <apex:repeat value="{!rainbowOrders[account][opp][boxes]}" var="bunches">
+                            <apex:outputText > 
+                                <b> BUNCH NUMBER : {!bunches}  </b>
+                            </apex:outputText><br />
+                            <apex:pageBlockTable value="{!rainbowOrders[account][opp][boxes][bunches]}" border="1" var="Oprd" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                                <apex:column styleClass="inBorder">
+                                    <apex:facet name="header">Variety</apex:facet>
+                                    <apex:outputText >{!Oprd.Name}</apex:outputText>
+                                    <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                                </apex:column> 
+                                <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                                <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                                <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                                <apex:column style="text-align: center;" >
+                                    <apex:facet name="header">Confirmed Quantity</apex:facet>
+                                    {!Oprd.Farm_Quantity__c}
+                                    <apex:facet name="footer">
+                                        <apex:repeat value="{!rainbowReferenceKey}" var="reference">
+                                            <apex:repeat value="{!mapTotalValueRainbow[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!reference ==RIGHT(opp,LEN(opp) - FIND('#', opp))}"> 
+                                                <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                            </apex:repeat>
+                                        </apex:repeat>
+                                        
+                                    </apex:facet>
+                                </apex:column>
+                                <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                                <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                                <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                                
+                                <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                                    <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                                    <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                                </apex:column>
+                                
+                                <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                                <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                            </apex:pageBlockTable>
+                        </apex:repeat>
+                    </apex:repeat>
+                </apex:repeat>
+            </apex:pageBlock>
+        </apex:repeat>
+        <!--Auction Orders-->
+        <apex:repeat value="{!mapCustomerAutionOrders}" var="acc" rendered="{!$CurrentPage.parameters.status}">
+            
+            <apex:pageBlock >
+                
+                <apex:repeat value="{!mapCustomerAutionOrders[acc]}" var="opp">
+                    
+                    <apex:outputText > 
+                        <b> {!UPPER(LEFT(opp,FIND('#', opp)-1))}  </b> 
+                        <!-- value="{!mapToAccount[mtA]" var="test" -->
+                    </apex:outputText>
+                    <apex:pageBlockTable value="{!mapCustomerAutionOrders[acc][opp]}" var="Oprd" border="1" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" id="theTable">
+                        <apex:column styleClass="inBorder">
+                            <apex:facet name="header">Variety</apex:facet>
+                            <apex:outputText >{!Oprd.Name}</apex:outputText>
+                            <apex:facet name="footer"><strong>Total</strong></apex:facet>
+                        </apex:column>  
+                        
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">BOXES</apex:facet>
+                            {!Oprd.Boxes__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!ROUND(totalQty.Totalboxes,0)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                        
+                        <apex:column style="text-align: center;" >
+                            <apex:facet name="header">Farm Quantity</apex:facet>
+                            {!Oprd.Farm_Quantity__c}
+                            <apex:facet name="footer">
+                                <apex:repeat value="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]}" var="totalQty" rendered="{!mapTotalValues[RIGHT(opp,LEN(opp) - FIND('#', opp))]!=null}"> 
+                                    <center>{!FLOOR(totalQty.totalConfirmed)}</center>
+                                </apex:repeat>
+                            </apex:facet>
+                        </apex:column>
+                        
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Sleeve Type</apex:facet> <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Flower Food</apex:facet> <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText></apex:column>
+                        <apex:column style="text-align: center;" > <apex:facet name="header">Box Type</apex:facet> <apex:outputText >{!Oprd.Box_Type__r.Name}</apex:outputText></apex:column>
+                        
+                        <apex:column style="text-align: center;" rendered="{!not(ISBLANK(Oprd.Description__c))}">
+                            <apex:facet name="header">Special <br /> Instruction</apex:facet>
+                            <apex:outputText >{!Oprd.Description__c}</apex:outputText>
+                        </apex:column>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Team__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                        
+                        
+                    </apex:pageBlockTable>
+                </apex:repeat>
+            </apex:pageBlock>
+            <br />
+        </apex:repeat>
+ 
+            <apex:pageBlock >
+                Prepared by: 
+                <apex:outputText label="Account Owner" value="{!$User.FirstName&' '&$User.LastName}" ></apex:outputText> 
+                <br/>
+                Farm:{!$User.FarmText__c}
+                <br/>
+                <apex:outputText value=" {!NOW()}"/>
+            </apex:pageBlock>
+        </div>
+    </div> 
+    
+</apex:page>

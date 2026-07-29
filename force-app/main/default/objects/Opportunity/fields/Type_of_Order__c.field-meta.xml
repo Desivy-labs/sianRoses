@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type_of_Order__c</fullName>
+    <label>Type of Order</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Solid</fullName>
+                <default>false</default>
+                <label>Solid</label>
+            </value>
+            <value>
+                <fullName>Mixed boxes</fullName>
+                <default>false</default>
+                <label>Mixed boxes</label>
+            </value>
+            <value>
+                <fullName>Rainbow</fullName>
+                <default>false</default>
+                <label>Rainbow</label>
+            </value>
+            <value>
+                <fullName>Auction</fullName>
+                <default>false</default>
+                <label>Auction</label>
+            </value>
+            <value>
+                <fullName>Solid, Mixed, Rainbow</fullName>
+                <default>false</default>
+                <label>Solid, Mixed, Rainbow</label>
+            </value>
+            <value>
+                <fullName>Solid, Mixed</fullName>
+                <default>false</default>
+                <label>Solid, Mixed</label>
+            </value>
+            <value>
+                <fullName>Solid, Rainbow</fullName>
+                <default>false</default>
+                <label>Solid, Rainbow</label>
+            </value>
+            <value>
+                <fullName>Mixed, Rainbow</fullName>
+                <default>false</default>
+                <label>Mixed, Rainbow</label>
+            </value>
+            <value>
+                <fullName>General</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>General</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

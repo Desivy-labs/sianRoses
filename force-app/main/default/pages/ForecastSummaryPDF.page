@@ -1,0 +1,50 @@
+<apex:page controller="ForecastSummary" renderAs="PDF"  applyBodyTag="true" standardStylesheets="true">
+  <apex:stylesheet value="{!URLFOR($Resource.pdfStyle, 'pdfStyle.css')}"/>
+
+    
+  <apex:pageBlock >
+      <table  width="100%">
+          <tr>
+              
+              <td> <p style="text-transform: uppercase;font-weight: bold;">
+                   {!$User.FarmText__c +' Flowers LTD'}<br />
+                   Daily Forecast Summary<br />
+                </p>   
+              </td>
+              <td>
+                  <p style="">
+                      Selected Week : {!$CurrentPage.parameters.selectedWeek}
+                  </p>
+              </td>
+          </tr> 
+      </table>
+        
+    </apex:pageBlock>
+    <apex:pageBlock >
+        <table border="1" align="center" width="100%" class="reconciliation" cellpadding="5">
+            <thead>
+                <tr>
+                    <th class="reconciliation">VARIETY</th>
+                    <th class="reconciliation">Farm Confirmed Quantity</th>
+                    <th class="reconciliation">Forecasted Stock Quantity</th>
+                    <th class="reconciliation">Remaining Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                <apex:repeat value="{!fetchForecastRecords}" var="fcast">
+                    <tr>
+                        <td nowrap="nowrap" class="reconciliation">{!fcast.FlowerName}</td>
+                        <td class="reconciliation">{!fcast.confirmedQuantity}</td>
+                        <td class="reconciliation">{!fcast.ForecastedQuantity}</td>
+                        <td class="reconciliation">{!fcast.remainingForecast}</td>
+                        
+                        
+                    </tr>
+                </apex:repeat>
+            </tbody>
+        </table>
+    </apex:pageBlock>
+   
+
+  
+</apex:page>

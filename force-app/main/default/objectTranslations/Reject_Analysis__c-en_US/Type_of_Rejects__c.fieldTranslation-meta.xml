@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Type of Rejects --></label>
+    <name>Type_of_Rejects__c</name>
+    <picklistValues>
+        <masterLabel>Cold Store</masterLabel>
+        <translation><!-- Cold Store --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Export Store</masterLabel>
+        <translation><!-- Export Store --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Grading Floor</masterLabel>
+        <translation><!-- Grading Floor --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Greenhouse</masterLabel>
+        <translation><!-- Greenhouse --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Pack House</masterLabel>
+        <translation><!-- Pack House --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Warm Room</masterLabel>
+        <translation><!-- Warm Room --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

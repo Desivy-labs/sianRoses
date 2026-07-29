@@ -1,0 +1,65 @@
+<apex:page controller="consolidatedOrderProductForSheets"  contentType="application/vnd.ms-excel#gradingSheet{!TODAY()}.xls" cache="true"> 
+ 
+    <apex:pageBlock > 
+       
+            <apex:pageBlockTable value="{!orderProduct}" var="Oprd"  width="100%"  border="1px solid black" >
+               
+                <apex:column styleClass="inBorder">
+                    <apex:facet name="header">Variety</apex:facet>
+                    <apex:outputText >{!Oprd.Name}</apex:outputText>
+                </apex:column>  
+                <apex:column value="{!Oprd.Length__c}"/>
+                <apex:column style="text-align: center;" value="{!Oprd.Farm_Quantity__c}"/>
+                <apex:column style="text-align: center;"  value="{!Oprd.Buckets_Allocated__c}"/>
+                
+                <apex:column style="text-align: center;"  value="{!Oprd.Bunches__c}"/>
+                <apex:column style="text-align: center;" value="{!Oprd.Boxes__c}"/>
+                
+                
+                 <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                 <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                 <apex:column style="text-align: center;" value="{!Oprd.Sleeve_Type__r.Name}"/>
+                 <apex:column style="text-align: center;" value="{!Oprd.Flower_Food__r.Name}"/>
+                <apex:column style="text-align: center;" value="{!Oprd.Farm__c}"/>
+                
+                 <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                 <apex:column styleClass="inBorder">
+                    <apex:facet name="header">Customer</apex:facet>
+                    <apex:outputText >{!Oprd.order__r.Account__r.Name}</apex:outputText>
+                </apex:column>  
+
+                
+                
+            </apex:pageBlockTable>
+            
+            
+     
+        
+        </apex:pageBlock>
+
+ 
+
+    
+
+    
+   <b>  <apex:outputText style="text-float:right;" value="{0, date,EEEE, M'/'d'/'yyyy}">
+                        <apex:param value="{!delDate}" /> 
+      </apex:outputText>
+       <br/>
+    </b>
+   
+   
+      
+        Prepared by: 
+         <apex:outputText label="Account Owner" value="{!$User.FirstName&' '&$User.LastName}" ></apex:outputText> 
+       <br/>
+     
+    
+
+    
+ 
+      
+      
+    
+   
+</apex:page>

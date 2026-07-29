@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates>
+        <fullName>update_is_harvested</fullName>
+        <field>isHarvested__c</field>
+        <literalValue>0</literalValue>
+        <name>update is harvested</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <rules>
+        <fullName>Update harvest to is harvested</fullName>
+        <actions>
+            <name>update_is_harvested</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>false</active>
+        <description>Update harvest to is harvested</description>
+        <formula>AND(NOT(ISBLANK(Stock_In__c)),isHarvested__c)</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+</Workflow>

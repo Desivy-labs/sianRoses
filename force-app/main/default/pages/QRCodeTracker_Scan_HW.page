@@ -1,0 +1,59 @@
+<apex:page id="sianforce_QRCode_hw" standardController="Stock_In__c" extensions="QRCodeTrackerController" title="QR Code Tracker" showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            <div ui-content-for="title">
+                <span>QR Code Tracking</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    <apex:form html-ng-non-bindable="true" id="theForm">
+                        
+                        <fieldset>
+                            <legend><small>QR Code Scan</small></legend>
+                            <div class="form-group">
+                                   <input class="form-control" type="text" id="bucketId" placeholder="Barcode QR Code"   disabled="disabled"  />
+                           			<apex:inputhidden id="bucketIdHidden" value="{!bucketId}" />
+                                 
+                                <div style="min-height:40px;width:125px;">
+                                    <apex:actionFunction name="processqrcode" action="{!trackQRcodeUsage}" reRender="messages" status="status"/>
+                                     <apex:actionStatus id="status">
+                                    <apex:facet name="start">
+                                             <img src="/img/loading.gif" />
+                                                <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                         </apex:facet>
+                                </apex:actionStatus>
+                            </div>
+                           </div>
+                            <div class="form-group">
+                                
+                                <apex:outputPanel id="messages">
+                                    <apex:outputPanel rendered="{!isError =1}" layout="block">
+                                        
+                                        <div class="alert " style="background-color:{!styleAlert}; color:#ffffff;" role="alert">
+                                            <b>Warning Alert:&nbsp;</b>  <apex:outputText escape="" value="{!errorMsg}"></apex:outputText>
+                                        </div>
+                                    </apex:outputPanel>
+                                    
+                                    <apex:outputPanel rendered="{!isError = 2}">
+                                        <div class="alert alert-success" role="alert">
+                                            <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                        </div>
+                                    </apex:outputPanel>
+                                </apex:outputPanel>
+                            </div>
+                            
+                            
+                            
+                        </fieldset>
+                        <hr/>
+                        <!--<apex:commandButton styleClass="btn btn-primary btn-block" action="{!newStockIn}" value="Re-Stock In from PACKHOUSE" />
+<apex:commandButton styleClass="btn btn-primary btn-block" action="{!stockinSummary}" value="Stock In Summary" />-->
+                    </apex:form>
+                </div>
+            </div>
+        </apex:define>
+    </apex:composition>
+
+</apex:page>

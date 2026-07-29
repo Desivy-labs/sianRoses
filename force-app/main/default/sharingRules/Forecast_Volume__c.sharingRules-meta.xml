@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingCriteriaRules>
+        <fullName>Agriflora_Forecast</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Agriflora Forecast</label>
+        <sharedTo>
+            <group>Agriflora_Group</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>Farm__c</field>
+            <operation>equals</operation>
+            <value>Agriflora</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>false</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Equator_Forecast</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Equator Forecast</label>
+        <sharedTo>
+            <group>Equator_Group</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>Farm__c</field>
+            <operation>equals</operation>
+            <value>Equator</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>false</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Maasai_Forecast</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Maasai Forecast</label>
+        <sharedTo>
+            <group>Maasai_Group</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>Farm__c</field>
+            <operation>equals</operation>
+            <value>Maasai</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>false</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+</SharingRules>

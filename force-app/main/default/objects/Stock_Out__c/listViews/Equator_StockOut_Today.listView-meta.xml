@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Equator_StockOut_Today</fullName>
+    <columns>NAME</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>Equator</value>
+    </filters>
+    <label>Equator StockOut Today</label>
+</ListView>

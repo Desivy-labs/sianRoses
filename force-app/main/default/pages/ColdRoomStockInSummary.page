@@ -1,0 +1,102 @@
+<apex:page id="sianforce_home_hw" standardController="Stock_In__c" extensions="ColdRoomCheckInController" title="Stock Into ColdRoom" showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false">
+ 
+     <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            <div ui-content-for="title">
+                <span>Receving Cold Room</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    <apex:form html-ng-non-bindable="true" id="theForm">
+                        <apex:outputPanel id="messages">
+                            <apex:outputPanel rendered="{!isError =1}">
+                                <div class="alert alert-danger" role="alert">
+                                    <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!isError = 2}">
+                                <div class="alert alert-success" role="alert">
+                                    <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                        </apex:outputPanel>
+                        <div class="section">
+                            
+                            <h3>
+                                ColdRoom Stock In Summary
+                            </h3>
+                           
+                        </div>
+                        <div class="section ">
+                            
+						    <apex:outputPanel rendered="{!coldRoomStockInSummary.size = 0}">
+                                    <div class="alert alert-info" role="alert">
+                                        There are no stock ins so far today.
+                                    </div>
+                                </apex:outputPanel>
+                                <apex:outputPanel rendered="{!coldRoomStockInSummary.size > 0}">
+                                    
+                                    <apex:variable value="{!1}" var="rowNum"/>
+
+                            <table ui-scroll-viewport="true"  html-ng-non-bindable="true"  class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>GreenHouse</th>
+  										 <th>Variety</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                
+                                <apex:repeat value="{!coldRoomStockInSummary}" var="coldRoomsum" >
+                                    <tr ui-scroll="item in datasource">
+                                         <td>	  <apex:outputText value="{!FLOOR(rowNum)}"/>.	</td>
+                                        <td>{!coldRoomsum['greenhouse']}</td>
+                                          <td>{!coldRoomsum['variety']} </td>
+                                        <td>
+                                                <apex:outputText value="{0, number, 0}">
+                                                  <apex:param value="{!coldRoomsum['qty']}" />
+                                            </apex:outputText>
+                                     
+									  </td>
+                                    </tr>
+                                      <apex:variable var="rowNum" value="{!rowNum + 1}"/>
+
+                                </apex:repeat>     
+                                
+                            </table>
+                            <!-- contents -->  
+                            </apex:outputPanel>
+                        </div>
+                        
+                        
+                        
+                        <hr/>
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!scanAnother}" value="Scan Another" />
+                     </apex:form>
+                </div>
+            </div>
+        </apex:define>
+    </apex:composition>
+    <script type="text/javascript">
+    app.Router = Backbone.StackRouter.extend({
+        
+        initialize: function() {
+            
+            
+            
+        },
+        
+        
+    });
+    
+    
+    
+    //log out user
+    function handleLogout(e) {
+        
+        cordova.require("com.salesforce.plugin.sfaccountmanager").logout()
+        
+    }
+    </script>
+</apex:page>

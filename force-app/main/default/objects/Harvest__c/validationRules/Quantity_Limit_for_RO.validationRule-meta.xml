@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Quantity_Limit_for_RO</fullName>
+    <active>false</active>
+    <errorConditionFormula>AND(
+    BEGINS(UPPER( Variety__r.Product__r.ProductCode), &quot;RO&quot;),
+    Quantity__c &gt; 100
+)</errorConditionFormula>
+    <errorMessage>Maximum harvest quantity for Roses (RO) is 100 stems.</errorMessage>
+</ValidationRule>

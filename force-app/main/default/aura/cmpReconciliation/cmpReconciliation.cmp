@@ -1,0 +1,305 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" controller="getInventoryToday">
+    <aura:attribute name="Inventory" type="list"/>
+    <!--use boolean attribute for Store true/false value,
+    make default to "false" so modal box are not display on the load of component. 
+    --> 
+    <aura:attribute name="isOpen" type="boolean" default="false"/> 
+    <aura:attribute name="rejects" type="Reject_Analysis__c" default="{'sobjectType':'Reject_Analysis__c'}"/>
+    <aura:attribute name="inventoryObject" type="object" />
+    <aura:attribute name="actualvar" type="String"></aura:attribute> 
+    <aura:attribute name="flowerVarietyId" type="String" />
+    <aura:attribute name="difference" type="Integer"></aura:attribute> 
+    <aura:attribute name="searchDate" type="Date" default=""/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <aura:handler name="lookupFlowerVariety" event="c:customLookupEvent" action="{!c.flowerVaietyLookEvent}"/>
+    <div class="slds-page-header">
+        <div class="slds-media">
+            <div class="slds-media__figure">
+                <span class="slds-icon_container slds-icon-standard-opportunity" title="Description of icon when needed">
+                    
+                </span>
+            </div>
+            <div class="slds-media__body">
+                <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="RECONCILIATION PAGE">PACKHOUSE STEM RECONCILIATION</h1>
+                <p class="slds-text-body_small slds-line-height_reset"> Reconciles today's Orders from the PackHouse</p>
+            </div>
+        </div>
+    </div>
+    <div class="slds">
+        
+        <lightning:card >
+            
+            <aura:set attribute="title">
+                
+            </aura:set>
+            
+            
+            <p class="slds-p-horizontal--small">
+                
+                
+                
+                <div class="slds-form slds-form_stacked">
+                    <div class="slds-form-element__group ">
+                        <div class="slds-grid slds-gutters">
+                            
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="slds-form-element">
+                                    <label class="slds-form-element__label" for="input-unique-id">Date</label>
+                                    <div class="slds-form-element__control">
+                                        <ui:inputDate aura:id="expdate" value="{!v.searchDate}" displayDatePicker="true" />
+                                        
+                                    </div>
+                                </div>
+                            </div> 
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="slds-form-element">
+                                    <label class="slds-form-element__label" for="input-unique-id">Variety</label>
+                                    <div class="slds-form-element__control">
+                                        <c:FlowerVrtyPackHseLookUp searchDate="{!v.searchDate}" />
+                                        
+                                    </div>
+                                </div>
+                            </div> 
+                            
+                            
+                            <div class="slds-col slds-size_1-of-3">
+                                <div class="slds-form-element">
+                                    <label class="slds-form-element__label" for="input-unique-id"></label>
+                                    <div class="slds-form-element__control">
+                                        <lightning:button class="slds-button slds-button--brand" onclick="{!c.previewRecords}">Search </lightning:button>
+                                        
+                                    </div>
+                                </div>
+                            </div>  
+                            
+                        </div>
+                    </div>
+                    <br />
+                    
+                </div>
+                
+                <br />
+                
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered" >
+                    <thead>
+                        <tr class="slds-text-title_caps">
+                            <th scope="col">
+                                <div class="slds-truncate" title="Variety">Variety</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="Greenhouse">Greenhouse</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="Stock In">PackHouse Stock-In</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="Stock Out">Graded Stock</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="System Difference">System Variance</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="Actual Variance">Total Actual Variance</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="Edit"> </div>
+                            </th>
+                        </tr>
+                        
+                    </thead>
+                    <tbody>
+                        <aura:iteration items="{!v.Inventory}" var="inv">
+                            
+                            <tr>
+                                
+                                <th scope="row" data-label="Variety">
+                                    
+                                    <div class="slds-truncate" title="Variety">{!inv.inventory.FlowerName}</div>
+                                    
+                                </th>
+                                <th scope="row" data-label="Variety">
+                                    
+                                    <div class="slds-truncate" title="Variety">{!inv.inventory.greenhouse}</div>
+                                    
+                                </th>
+                                <td data-label="Stock In"> 
+                                    <div class="slds-truncate" title="Stock In"><lightning:formattedNumber value="{!inv.inventory.Quantity}"/> </div>
+                                </td>
+                                
+                                <td data-label="Stock In">
+                                    <div class="slds-truncate" title="Stock In"><lightning:formattedNumber value="{!inv.inventory.GradedQuantity}"/></div>
+                                </td>
+                                
+                                <td data-label="System Difference">
+                                    <div class="slds-truncate" title="System Difference"><lightning:formattedNumber value="{!inv.inventory.SystemDifference}"/></div>
+                                </td>
+                                <!-- <td data-label="Excess">
+            <div class="slds-truncate" title="Excess"><ui:inputNumber value="{!inv.excess}" /></div>
+            </td> 
+   -->
+                                
+                                <!-- <ui:inputNumber value="{!inv.rejects}" /> -->  
+                                
+                                
+                                
+                                <td>
+                                    <!-- -->
+                                    <lightning:button variant="brand" label="Diseases, Pests and Others" name="{!inv}" title="Diseases, Pests and Others" onclick="{!c.openModel}" />
+                                </td>  
+                            </tr>
+                            
+                            
+                        </aura:iteration>
+                        
+                    </tbody>
+                </table> 
+            </p>
+            <!--Use aura:if tag to display Model Box, on the bese of conditions. [isOpen boolean attribute] -->   
+            <aura:if isTrue="{!v.isOpen}">
+                
+                <!--###### MODAL BOX Start From Here ######--> 
+                <form id="myform" name="myform">
+                    <div role="dialog" tabindex="-1" aria-labelledby="header99" class="slds-modal slds-fade-in-open ">
+                        <div class="slds-modal__container">
+                            <!-- ###### MODAL BOX HEADER Part Start From Here ######-->
+                            <div class="slds-modal__header">
+                                <button class="slds-button slds-modal__close slds-button--icon-inverse" title="Close" onclick="{!c.close}">
+                                    X
+                                    <span class="slds-assistive-text">Close</span>
+                                </button>
+                                
+                                <h2 id="header99" class="slds-text-heading--medium">Edit Details</h2>
+                            </div>
+                            <!--###### MODAL BOX BODY Part Start From Here ######-->
+                            <div class="slds-modal__content slds-p-around--medium">
+                                <div id="error"></div>
+                                <p>
+                                    <article class="slds-card">
+                                        <div class="slds-card__header slds-grid">
+                                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                                <div class="slds-media__figure">
+                                                    
+                                                </div>
+                                                <div class="slds-media__body">
+                                                    <h2 class="slds-card__header-title">
+                                                        <span class="slds-text-heading_small"></span>
+                                                        
+                                                    </h2>
+                                                </div>
+                                            </header>
+                                        </div>
+                                        <div class="slds-card__body slds-card__body_inner">
+                                            
+                                            
+                                            
+                                        </div>
+                                        <footer class="slds-card__footer"></footer>
+                                    </article>
+                                    
+                                    
+                                    <!--Disease table starts here-->
+                                    
+                                    
+                                    
+                                    <table class="slds-table slds-table--bordered slds-table--striped slds-table--cell-buffer slds-table--fixed-layout" align="center">
+                                        <tr >
+                                            <th>DAMAGES</th><th>DISEASES</th><th>PESTS</th><th>OTHERS</th>
+                                            
+                                        </tr>
+                                        <tr>
+                                            <td>Bent Weak<br/><ui:inputNumber value="{!v.rejects.Bent_Weak__c}" /></td>
+                                            <td>Bot <br/><ui:inputNumber value="{!v.rejects.Bot__c}" /></td>
+                                            <td>Thrip<br/> <ui:inputNumber value="{!v.rejects.Thrip__c}"/></td>
+                                            <td>Gifts<br/> <ui:inputNumber value="{!v.rejects.Gifts__c}"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Broken<br/><ui:inputNumber value="{!v.rejects.Broken__c}" /></td>
+                                            <td>PM Fresh <br/><ui:inputNumber value="{!v.rejects.PM_Fresh__c}" /></td>
+                                            <td>Thrip Dam<br/> <ui:inputNumber value="{!v.rejects.Thrip_Dam__c}" /></td>
+                                            <td>Vase Life<br/> <ui:inputNumber value="{!v.rejects.Vase_Life__c}" /></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Bull Head<br/><ui:inputNumber value="{!v.rejects.Bull_Head__c}" /></td>
+                                            <td>PM Dry <br/><ui:inputNumber value="{!v.rejects.PM_Dry__c}" /></td>
+                                            <td>Caterpillar<br/> <ui:inputNumber value="{!v.rejects.Caterpillar__c}" /></td>
+                                            <td>Local Sales<br/> <ui:inputNumber value="{!v.rejects.Local_Sales__c}" /></td>
+                                            
+                                        </tr>
+                                        <tr>
+                                            <td>Damages<br/><ui:inputNumber value="{!v.rejects.Damages__c}" /></td>
+                                            <td>PM Neck <br/><ui:inputNumber value="{!v.rejects.PM_Neck__c}" /></td>  
+                                            <td>Mite<br/> <ui:inputNumber value="{!v.rejects.Mite__c}" /></td>
+                                        </tr>
+                                        
+                                        <tr>
+                                            
+                                            <td>Offtype<br/><ui:inputNumber value="{!v.rejects.Offtype__c}" /></td>
+                                            <td>DM <br/><ui:inputNumber value="{!v.rejects.DM__c}" /></td> 
+                                            <td>Aphid<br/> <ui:inputNumber value="{!v.rejects.Aphid__c}" /></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Opens<br/><ui:inputNumber value="{!v.rejects.Opens__c}" /></td>
+                                            <td>Leaf Burn <br/><ui:inputNumber value="{!v.rejects.Leaf_Burn__c}" /></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Peican<br/><ui:inputNumber value="{!v.rejects.Peican__c}" /></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Short<br/><ui:inputNumber value="{!v.rejects.Short__c}" /></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Wilt<br/><ui:inputNumber value="{!v.rejects.Wilt__c}" /></td>
+                                        </tr>
+                                        
+                                    </table>
+                                    
+                                    
+                                    <!--Disease Table Ends Here-->
+                                    
+                                </p>
+                            </div>
+                            
+                            <!--###### MODAL BOX FOOTER Part Start From Here ######-->
+                            <div class="slds-modal__footer">
+                                <button class="slds-button slds-button--neutral" onclick="{!c.close}" >Cancel</button>
+                                <button class="slds-button slds-button--brand" name="{!inv}" onclick="{!c.saveClose}">Save</button>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    <div class="slds-backdrop slds-backdrop--open"></div>
+                    <!--###### MODAL BOX Part END Here ######--> 
+                </form>
+            </aura:if>
+            <article class="slds-card">
+                <div class="slds-card__header slds-grid">
+                    <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                        <div class="slds-media__figure">
+                            <span class="slds-icon_container slds-icon-standard-account" title="account">
+                                
+                                <span class="slds-assistive-text">account</span>
+                            </span>
+                        </div>
+                        <div class="slds-media__body">
+                            <h2 class="slds-card__header-title">
+                                <a href="javascript:void(0);" class="slds-card__header-link slds-truncate" title="title">
+                                    <span class="slds-text-heading_small"> </span>
+                                </a>
+                            </h2>
+                        </div>
+                    </header>
+                </div>
+                <div class="slds-card__body slds-card__body_inner">
+                    <lightning:button variant="brand" label="Save All"  title="Save All" onclick="{!c.saveRecords}" />
+                    
+                </div>
+            </article>
+            
+            
+            
+            <br/>
+            
+            <!--<lightning:button variant="brand" label="Save All" name="{!inv.inventory}" title="Save All" onclick="{!c.save}" /> -->
+        </lightning:card>
+    </div>
+</aura:component>

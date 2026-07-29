@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sololo_Receiving_Cold_Store</fullName>
+    <columns>NAME</columns>
+    <columns>Inventory_Type__c</columns>
+    <columns>Available_Export_Stock__c</columns>
+    <columns>Flower_Variety__c</columns>
+    <columns>Created_Date__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>isStocked_In__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>Maasai</value>
+    </filters>
+    <filters>
+        <field>CREATED_DATE</field>
+        <operation>equals</operation>
+        <value>4/14/2026 12:00 AM</value>
+    </filters>
+    <filters>
+        <field>Inventory_Type__c</field>
+        <operation>equals</operation>
+        <value>Cold store</value>
+    </filters>
+    <label>Sololo Receiving Cold Store</label>
+</ListView>

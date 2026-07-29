@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mixed_Solid_Orders</fullName>
+    <columns>NAME</columns>
+    <columns>Amount__c</columns>
+    <columns>Delivery_Date__c</columns>
+    <columns>Processing_Progress__c</columns>
+    <columns>Processing_Status__c</columns>
+    <columns>Progression_Status__c</columns>
+    <columns>Status__c</columns>
+    <columns>Total_Quantity__c</columns>
+    <columns>CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Type__c</field>
+        <operation>equals</operation>
+        <value>Solid</value>
+    </filters>
+    <filters>
+        <field>CREATED_DATE</field>
+        <operation>equals</operation>
+        <value>THIS_YEAR</value>
+    </filters>
+    <label>Solid Orders</label>
+</ListView>

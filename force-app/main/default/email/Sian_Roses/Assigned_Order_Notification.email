@@ -1,0 +1,9 @@
+Dear Farm Manager,
+
+The following Order: {!Order.Name} has been assigned to your farm.
+
+Variety: {!Order_Product__c.Name} and Stem Quantity: {!Order_Product__c.Quantity__c}
+
+Click on the below link to confirm the order.
+
+Link: {!Order_Product__c.Link}

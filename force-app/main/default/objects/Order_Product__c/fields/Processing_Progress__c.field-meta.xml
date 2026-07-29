@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Processing_Progress__c</fullName>
+    <formula>if ( ISPICKVAL( Status__c ,&quot;Awaiting Confirmation&quot;) , 0.1,
+if ( OR(ISPICKVAL( Status__c  ,&quot;Confirmed&quot;),ISPICKVAL( Status__c  ,&quot;Partial&quot;)), 0.2,
+if ( ISPICKVAL( Processing_Status__c ,&quot;Awaiting Grading&quot;) , 0.3,
+if ( ISPICKVAL( Processing_Status__c ,&quot;In Grading&quot;) , 0.5,
+if ( ISPICKVAL( Processing_Status__c ,&quot;Packed&quot;) , 0.75,
+if ( ISPICKVAL( Processing_Status__c ,&quot;Awaiting Delivery&quot;) , 0.9,
+if ( ISPICKVAL( Processing_Status__c ,&quot;Dispatched&quot;) , 1,
+0	
+)))))))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Processing Progress</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

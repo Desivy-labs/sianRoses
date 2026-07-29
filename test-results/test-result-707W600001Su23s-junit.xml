@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+    <testsuite name="force.apex" timestamp="2025-12-31T19:41:50.000Z" hostname="https://sianroses.my.salesforce.com" tests="15" failures="0"  errors="0"  time="62.13">
+        <properties>
+            <property name="outcome" value="Successful"/>
+            <property name="testsRan" value="15"/>
+            <property name="passing" value="15"/>
+            <property name="failing" value="0"/>
+            <property name="skipped" value="0"/>
+            <property name="passRate" value="100%"/>
+            <property name="failRate" value="0%"/>
+            <property name="testStartTime" value="Wed Dec 31 2025 22:41:50"/>
+            <property name="testSetupTimeInMs" value="0"/>
+            <property name="testExecutionTime" value="62.13 s"/>
+            <property name="testTotalTime" value="62.13 s"/>
+            <property name="commandTime" value="0.19 s"/>
+            <property name="hostname" value="https://sianroses.my.salesforce.com"/>
+            <property name="orgId" value="00D0N000001MonoUAC"/>
+            <property name="username" value="kkerich@sianflowers.co.ke"/>
+            <property name="testRunId" value="707W600001Su23s"/>
+            <property name="userId" value="0050N0000082wkvQAA"/>
+            <property name="coveredLines" value="1512"/>
+            <property name="testRunCoverage" value="84%"/>
+            <property name="orgWideCoverage" value="77%"/>
+        </properties>
+        <testcase name="boxes" classname="ForecastSummary_UnitTest" time="0.25">
+        </testcase>
+        <testcase name="flowerFood" classname="ForecastSummary_UnitTest" time="0.13">
+        </testcase>
+        <testcase name="sleeve" classname="ForecastSummary_UnitTest" time="0.19">
+        </testcase>
+        <testcase name="testLoadData" classname="ForecastSummary_UnitTest" time="7.93">
+        </testcase>
+        <testcase name="testLoadData0" classname="ForecastSummary_UnitTest" time="5.99">
+        </testcase>
+        <testcase name="testLoadData01" classname="ForecastSummary_UnitTest" time="7.57">
+        </testcase>
+        <testcase name="testLoadData1" classname="ForecastSummary_UnitTest" time="6.07">
+        </testcase>
+        <testcase name="testLoadData2" classname="ForecastSummary_UnitTest" time="5.76">
+        </testcase>
+        <testcase name="testLoadData3" classname="ForecastSummary_UnitTest" time="5.87">
+        </testcase>
+        <testcase name="testLoadData4" classname="ForecastSummary_UnitTest" time="5.70">
+        </testcase>
+        <testcase name="testLoadData5" classname="ForecastSummary_UnitTest" time="2.57">
+        </testcase>
+        <testcase name="testLoadData6" classname="ForecastSummary_UnitTest" time="2.48">
+        </testcase>
+        <testcase name="testLoadData7" classname="ForecastSummary_UnitTest" time="2.44">
+        </testcase>
+        <testcase name="testLoadData8" classname="ForecastSummary_UnitTest" time="2.46">
+        </testcase>
+        <testcase name="testLoadDataOrdPrd" classname="ForecastSummary_UnitTest" time="6.74">
+        </testcase>
+    </testsuite>
+</testsuites>

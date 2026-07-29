@@ -1,0 +1,17 @@
+@page {
+	size: A4 landscape; /* A4 landscape (297mm×210mm) */
+	/* top and bottom margins are 2cm, left and right margins are 3cm */
+	margin-top: 2cm;
+	margin-bottom: 2cm;
+	margin-left: 3cm;
+	margin-right: 3cm;
+}
+.reconciliation {
+    border: 1px solid black;
+    border-collapse: collapse;
+}
+
+
+td {
+    white-space:nowrap
+}

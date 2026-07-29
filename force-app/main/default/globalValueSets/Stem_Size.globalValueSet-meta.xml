@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>35cm</fullName>
+        <default>false</default>
+        <label>35cm</label>
+    </customValue>
+    <customValue>
+        <fullName>40cm</fullName>
+        <default>false</default>
+        <label>40cm</label>
+    </customValue>
+    <customValue>
+        <fullName>50cm</fullName>
+        <default>false</default>
+        <label>50cm</label>
+    </customValue>
+    <customValue>
+        <fullName>60cm</fullName>
+        <default>false</default>
+        <label>60cm</label>
+    </customValue>
+    <customValue>
+        <fullName>70cm</fullName>
+        <default>false</default>
+        <label>70cm</label>
+    </customValue>
+    <customValue>
+        <fullName>80cm</fullName>
+        <default>false</default>
+        <label>80cm</label>
+    </customValue>
+    <masterLabel>Stem Size</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

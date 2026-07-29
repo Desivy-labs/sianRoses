@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates>
+        <fullName>Farm_Name</fullName>
+        <field>Farm__c</field>
+        <literalValue>Equator</literalValue>
+        <name>Farm Name</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Sololo_Farm</fullName>
+        <field>Farm__c</field>
+        <literalValue>Sololo</literalValue>
+        <name>Update Sololo Farm</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_Farm_Agriflora</fullName>
+        <field>Farm__c</field>
+        <literalValue>Agriflora</literalValue>
+        <name>update Farm Agriflora</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_Farm_Maasai</fullName>
+        <field>Farm__c</field>
+        <literalValue>Maasai</literalValue>
+        <name>update Farm Maasai</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_SAP_code</fullName>
+        <field>SAP_ID__c</field>
+        <formula>Warehouse_Code__c</formula>
+        <name>update SAP code</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>true</reevaluateOnChange>
+    </fieldUpdates>
+    <rules>
+        <fullName>Greenhouse map Agriflora Farm</fullName>
+        <actions>
+            <name>update_Farm_Agriflora</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Greenhouse__c.Farm__c</field>
+            <operation>equals</operation>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Greenhouse__c.Farm_Code__c</field>
+            <operation>equals</operation>
+            <value>AKL</value>
+        </criteriaItems>
+        <description>Greenhouse map Agriflora Farm</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Greenhouse map Equator Farm</fullName>
+        <actions>
+            <name>Farm_Name</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Greenhouse__c.Farm__c</field>
+            <operation>equals</operation>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Greenhouse__c.Farm_Code__c</field>
+            <operation>equals</operation>
+            <value>EFL</value>
+        </criteriaItems>
+        <description>Greenhouse map Equator Farm</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Greenhouse map Maasai Farm</fullName>
+        <actions>
+            <name>update_Farm_Maasai</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Greenhouse__c.Farm_Code__c</field>
+            <operation>equals</operation>
+            <value>MFKL</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Greenhouse__c.Farm__c</field>
+            <operation>equals</operation>
+        </criteriaItems>
+        <description>Greenhouse map Maasai Farm</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Greenhouse map Sololo Farm</fullName>
+        <actions>
+            <name>Update_Sololo_Farm</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Greenhouse__c.Farm_Code__c</field>
+            <operation>equals</operation>
+            <value>SAL</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Greenhouse__c.Farm__c</field>
+            <operation>equals</operation>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Map Warehouse Code To SAP Code</fullName>
+        <actions>
+            <name>update_SAP_code</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Greenhouse__c.Warehouse_Code__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <description>Map Warehouse Code To SAP Code</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+</Workflow>

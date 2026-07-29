@@ -1,0 +1,77 @@
+<apex:page controller="DisplayOrderProductForSheets" contentType="application/vnd.ms-excel#loadingSheet{!TODAY()}.xls" cache="true" >
+    
+    
+        
+
+    
+
+    <apex:pageBlock > 
+        <apex:outputLabel >
+            
+            
+            <apex:pageBlockTable value="{!aggOrderProduct}" var="Oprd"  border="1px solid black" align="left" width="100%" styleClass="styletable">
+                <apex:column style="text-align: left;">
+                    <apex:facet name="header">Customer</apex:facet>
+                    <apex:outputText >{!Oprd.AccountName}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;">
+                    <apex:facet name="header">Freight Agent</apex:facet>
+                    <apex:outputText >{!Oprd.agent}</apex:outputText>
+                </apex:column>
+              <apex:column style="text-align: center;">
+                    <apex:facet name="header">Boxes</apex:facet>
+                  	<apex:outputText value="{0, number}">
+                       <apex:param value="{!Oprd.boxes}" />
+                    </apex:outputText>
+                    <!--<apex:outputText >{!Oprd['boxes']}</apex:outputText>-->
+                </apex:column>
+               <apex:column style="text-align: center;">
+                    <apex:facet name="header">Security Count</apex:facet>
+                    <apex:outputText > </apex:outputText>
+                </apex:column>
+
+            </apex:pageBlockTable>
+        </apex:outputLabel>
+    </apex:pageBlock>
+
+
+    
+
+    <br/> <br/>
+    
+ <div class="sign" align="right" style="font-size:95%">
+     <table>
+         <tr><th>START LOADING: </th><th>____________________</th>
+         </tr>
+         <tr><th>FINISH LOADING: </th><th>____________________</th>
+         </tr>
+         <tr><th>LOADED BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>TURNBOY BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>SECURITY BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>DRIVER BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>TRUCK: </th><th>____________________<br/>   </th>
+         </tr>
+         <tr><th>TRUCK DEPATURE: </th><th>____________________</th>
+         </tr>
+         <tr><th>DISPATCH TEMP: </th><th>____________________</th>
+         </tr>
+         
+
+     
+     </table>
+     <table>
+                  <tr><th>REMARKS: </th><th>__________________________________________________________________</th>
+             
+         </tr>
+         
+    </table>
+ </div>
+      
+      
+    
+   
+</apex:page>

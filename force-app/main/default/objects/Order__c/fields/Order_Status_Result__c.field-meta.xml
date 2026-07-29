@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Order_Status_Result__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(Total_Orders_Confirmed__c &gt;= Total_Quantity__c ,&apos;Fully Confirmed&apos; , IF(Total_Orders_Unavailable__c == Total_Product_Count__c, &apos;Cancelled&apos;, IF(Total_Partial_Confirmed_Volumes__c &gt; 0 , &apos;Farm Confirmed - Partial Volume&apos; , IF(Total_awaiting_farm_confirmation__c == Total_Product_Count__c  , &apos;Awaiting Farm Confirmation&apos;,&apos;Partially Confirmed&apos;) ) ))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Order Status Result</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

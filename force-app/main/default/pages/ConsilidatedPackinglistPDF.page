@@ -1,0 +1,203 @@
+<apex:page standardController="Packing_List__c" extensions="PrintPackingListController"  docType="html-5.0" renderAs="PDF"  showHeader="false" >
+    
+<apex:includeLightning />
+     <apex:form >
+         
+        
+          <table width="100%">
+                        <tr >
+                            <td width="30%">
+                                <apex:image url="{!$Resource.sianLogo}"  /><br/>
+                                <span >Nairobi-Namanga Rd, Kitengela<br />
+                                P.O. Box 19169 - 00501<br />
+                                Tel: +254 20 2170 540<br />
+                                Nairobi,Kenya<br />
+                                Email: info@sianroses.co.ke<br />
+                                Website: www.sianroses.co.ke<br /></span>
+                            </td>
+                            <td  align="left" style="font-size:large;" valign="top"><h1>INVOICE/PACKING LIST</h1>  </td>
+                        </tr>
+                </table>
+         
+         <apex:pageBlock >
+              
+             
+             <div class="content" style="font-size:100%" >
+                
+                <br />
+                 <div class="slds-scope" >
+                     <table width="100%">
+                         
+                         <tr >
+                            <td width="33%"><b>Bill To: </b></td>
+                            <td width="33%"><b>Ship To: </b></td>
+                            <td width="33%">Page:</td>
+                        </tr>
+                        <tr >
+                            <td>{!accAddressInfo.Name}</td>
+                            <td>{!accAddressInfo.Name}</td>
+                            <td><apex:outputText value="Date: {0,date, MMMM dd yyyy}"> <apex:param value="{!conShippingInfo.Order__r.Delivery_Date__c}" /> </apex:outputText></td>
+                        </tr>
+                        <tr >
+                            <td>{!accAddressInfo.BillingState}</td>
+                            <td>{!accAddressInfo.ShippingState}</td>
+                            <td><b>Consignment: {!conShippingInfo.Consignment_No__c}</b></td>
+                        </tr>
+                        <tr >
+                            <td>{!accAddressInfo.BillingCity}</td>
+                            <td>{!accAddressInfo.ShippingCity}</td>
+                        </tr>
+                        <tr>
+                            <td>{!accAddressInfo.BillingCountry}</td>
+                            <td>{!accAddressInfo.ShippingCountry}</td>
+                        </tr>
+                     </table>
+                 </div>
+             </div>
+         </apex:pageBlock>
+         
+         <apex:pageBlock title="Shipment Information">
+             <div class="content" style="font-size:100%" >
+                <div class="slds-scope" >
+                    <table width="100%">
+                        
+                        <tr>
+                            <th>Contact Person</th>
+                            <td>{!conShippingInfo.Contact_Person__c}</td>
+                            <th>ACCOUNT</th>
+                            <td>{!conShippingInfo.Customer_Name__r.Name}</td>
+                        </tr>
+                        <tr>
+                            
+                            <th>Flight No</th>
+                            <td></td>
+                            <th>FOB Point</th>
+                            <td>{!conShippingInfo.Freight_Agent__r.Freight_Agent__c}</td>
+                        </tr>
+                        <tr>
+                             <th>Total Stems</th>
+                            <td>{!sumStems}</td>
+                            <th>Number of Boxes</th>
+                            <td>{!sumBoxes}</td>
+                        </tr>
+                        <tr>
+                            <th>Currency</th>
+                            <td>{!conShippingInfo.CurrencyIsoCode}</td>
+                           
+                        </tr>
+                    </table>
+                 </div>
+             </div>
+         </apex:pageBlock>
+         <apex:pageBlock title="Packing List Items">
+                 <apex:pageMessages ></apex:pageMessages>
+                <div class="content" style="font-size:100%" >
+                <div class="slds-scope" >
+                    <apex:pageBlockTable value="{!wrappedPackingList}" var="ordPr">
+                        <apex:column value="{!ordPr.variety}" headerValue="Variety"/>
+                        <apex:column value="{!ordPr.length}" headerValue="Length" style="text-align: center" />
+                        <apex:column value="{!ordPr.packitem.Bunching__c}" headerValue="Stems/Bunch" style="text-align: center"/>
+                        <apex:column value="{!ordPr.packitem.No_of_Boxes__c}" headerValue="No. of Boxes" style="text-align: center"/>
+                        <apex:column value="{!ordPr.packitem.Stems_per_Box__c}" headerValue="Stems per Box" style="text-align: center"/>
+                        <apex:column value="{!ordPr.packitem.Quantity__c}" headerValue="Total Stems"/>
+                        <apex:column headerValue="Price" >
+                           <apex:outputText value="{0, Number }">
+                                <apex:param value="{!ordPr.packitem.Sales_Price__c}" />
+                            </apex:outputText>
+                        </apex:column>
+                        <apex:column headerValue="Amount">
+                            <apex:outputText value="{0, Number }">
+                                 <apex:param value="{!ordPr.packitem.Amount__c}" />
+                            </apex:outputText>
+                        </apex:column>
+                        <apex:column value="{!ordPr.packitem.Farm__c}" headerValue="Farm"/>
+                    </apex:pageBlockTable>
+                </div>
+             </div>
+        </apex:pageBlock>
+         <apex:pageBlock title="Consumables">
+             <apex:pageMessages ></apex:pageMessages>
+             <div class="content" style="font-size:100%" >
+                 <div class="slds-scope" >
+                     <apex:pageBlockTable value="{!wrappedPackingListCons}" var="ordPr" >
+                         <apex:column value="{!ordPr.packitem.Flower_Name__c}" headerValue="Consumable"/>
+                         <apex:column value="{!ordPr.packitem.Quantity__c}" headerValue="Quantity"/>
+                         <apex:column headerValue="Price">
+                             <apex:outputText value="{0, Number}">
+                                <apex:param value="{!ordPr.packitem.Sales_Price__c}" />
+                            </apex:outputText>
+                         </apex:column>
+                         <apex:column headerValue="Amount">
+                            <apex:outputText value="{0, Number,###,###,##0.00 }">
+                                <apex:param value="{!ordPr.packitem.Amount__c}" />
+                            </apex:outputText>
+                         </apex:column>
+                         <apex:column value="{!ordPr.packitem.Farm__c}" headerValue="Farm"/>
+                     </apex:pageBlockTable>
+                 </div>
+             </div>
+         </apex:pageBlock>
+         <apex:pageBlock >
+             <div class="content" style="font-size:100%" >
+               <div class="slds-scope" >
+                    <apex:pageBlockTable value="{!calcPackedItems}" var="calPkL">
+                        <apex:column value="{!calPkL.Farm__c}" headerValue="Farm"/>
+                        <apex:column value="{!calPkL.No_of_Boxes__c}" headerValue="No. of Boxes"  style="text-align: center"/>
+                        <apex:column value="{!calPkL.Quantity__c}" headerValue="No. of Stems"  style="text-align: center"/>
+                        <apex:column headerValue="Total Amount" rendered="{!!fairTrade}">
+                             <apex:outputText value="{0, Number,###,###,##0.00 }">
+                                <apex:param value="{!calPkL.Invoice_Amount__c}" />
+                            </apex:outputText>
+                        </apex:column>
+                        <apex:column value="{!calPkL.Invoice_No__c}" headerValue="Invoice No."/>
+                        <apex:column headerValue="Invoice Amount" rendered="{!fairTrade}">
+                            <apex:outputText value="{0, number,###,###,##0.00 }" >
+                                <apex:param value="{!calPkL.Invoice_Amount__c}" />
+                            </apex:outputText>
+                        </apex:column>
+                       <apex:column headerValue="Premium %" rendered="{!fairTrade}">10%</apex:column>
+                       <apex:column headerValue="Total" rendered="{!fairTrade}">
+                            <apex:outputText value="{0, Number ,###,###,##0.00 }">
+                                <apex:param value="{!calPkL.Total__c}" />
+                            </apex:outputText>
+                        </apex:column>
+                    </apex:pageBlockTable>
+                </div>
+                 <!--<table width="100%">
+                     <thead>
+                        <tr>
+                            <th>Farm</th> 
+                            <th style="text-align: center">No. of Boxes</th> 
+                            <th style="text-align: center">No. of Stems</th> 
+                            <th style="text-align: center">Total Amount</th> 
+                            <th>Invoice No.</th>
+                            <th>Premium %</th>
+                            <th>Total</th>
+                           
+                        </tr>
+                     </thead>
+                     <tbody>
+                        <apex:repeat value="{!calcPackedItems}" var="calPkL">
+                            <tr>
+                                <td><apex:outputField value="{!calPkL.Farm__c}" /></td>
+                                <td style="text-align: center"><apex:outputField value="{!calPkL.No_of_Boxes__c}" /></td>
+                                <td style="text-align: center"><apex:outputField value="{!calPkL.Quantity__c}" /></td>
+                                <td style="text-align: center"><apex:outputField value="{!calPkL.Invoice_Amount__c}" /></td>
+                                <td><apex:outputField value="{!calPkL.Invoice_No__c}" /></td>
+                                <td rowspan="1">10%</td>
+                                <td>{!calPkL.Invoice_Amount__c * 0.1}</td>
+                            </tr>                         
+                        </apex:repeat>
+                     </tbody>
+                 </table>-->
+             </div>
+         </apex:pageBlock>
+         
+         <B>Prepared by: </B> <apex:outputText value="{!$User.FirstName&' '&$User.LastName}" ></apex:outputText>
+         
+         <br/><br/><br/><br/>
+             <center><apex:outputText style="font-style:bold; font size=10;" value="{!pkListNo}" ></apex:outputText></center>
+         
+    </apex:form>
+    
+</apex:page>

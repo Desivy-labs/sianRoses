@@ -1,0 +1,47 @@
+<apex:page controller="ForecastSummary" contentType="application/vnd.ms-excel#ForecastSummary{!TODAY()}.xls" cache="true">
+     
+    <apex:pageBlock >
+        <apex:pageBlockSection columns="2">
+        	<apex:pageBlockSectionItem >
+               <p style="text-transform: uppercase;font-weight: bold;">
+                   {!$User.FarmText__c +' Flowers LTD'}<br />
+                   Daily Forecast Summary<br />
+                   
+                </p>   
+                   
+            </apex:pageBlockSectionItem>
+            <apex:pageBlockSectionItem >
+                <p style="">
+                    Selected Week : {!$CurrentPage.parameters.searchDate}
+                </p>
+            </apex:pageBlockSectionItem>
+        </apex:pageBlockSection>
+    </apex:pageBlock>
+    
+   
+      
+   <apex:pageBlock >
+        <apex:pageBlockTable value="{!fetchForecastRecords}" var="fcast" border="1" align="center" width="100%" rendered="{!$CurrentPage.parameters.searchDate}">
+            
+            <apex:column >
+                <apex:facet name="header">VARIETY</apex:facet>
+                {!fcast.FlowerName}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">Farm Confirmed Quantity</apex:facet>
+                {!fcast.confirmedQuantity}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">Forecasted Stock Quantity</apex:facet>
+                {!fcast.ForecastedQuantity}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">Remaining Stock</apex:facet>
+                {!fcast.remainingForecast}
+            </apex:column>
+            
+            
+       </apex:pageBlockTable>
+    </apex:pageBlock>
+    
+</apex:page>

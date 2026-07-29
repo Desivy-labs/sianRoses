@@ -1,0 +1,132 @@
+<apex:page Controller="consolidatedAccountOrderProducts" contentType="application/vnd.ms-excel#consolidatedpackingSheet{!TODAY()}.xls" cache="true">
+
+    
+ 
+
+   
+    
+    <div class="content" style="font-size:65%">
+        
+        <apex:repeat value="{!mapToAccount}" var="mtA">
+            <b> 
+                <apex:outputText > 
+                    {!mtA}
+                    <!-- value="{!mapToAccount[mtA]" var="test" -->
+                </apex:outputText>
+            </b>
+            <apex:pageBlock >
+                <apex:pageBlockTable value="{!mapToAccount[mtA]}" var="Oprd" border="1" align="center" width="100%" >
+                    <apex:column styleClass="inBorder">
+                        <apex:facet name="header">Variety</apex:facet>
+                        <apex:outputText >{!Oprd.Name}</apex:outputText>
+                    </apex:column>  
+                    <apex:column style="text-align: center;" value="{!Oprd.Length__c}"/>
+                    <apex:column style="text-align: center;" value="{!Oprd.Farm_Quantity__c}"/>
+                    
+                    <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                    <apex:column style="text-align: center;" value="{!Oprd.Boxes__c}"/>
+                    
+                    <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                    <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                    <apex:column style="text-align: center;" value="{!Oprd.Sleeve_Type__c}"/>
+                    <apex:column style="text-align: center;" value="{!Oprd.Flower_Food__c}"/>
+                    <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                    
+                    
+                </apex:pageBlockTable>
+                
+            </apex:pageBlock>
+            
+            <br/><br/>
+        </apex:repeat>
+        <br/>
+        <apex:repeat value="{!mixedOrders}" var="oppName" rendered="{!NOT(ISNULL(mixedOrders))}">
+            <b> 
+                <apex:outputText > 
+                    Mixed Order <br />
+                    Opportunity: {!oppName}
+                </apex:outputText>
+            </b>
+            <br />
+            <apex:repeat value="{!mixedOrders[oppName]}" var="boxes">
+                <b> 
+                    <apex:outputText > 
+                        Boxes: {!boxes}
+                    </apex:outputText>
+                </b>
+                
+                <apex:pageBlock >
+                    <apex:pageBlockTable value="{!mixedOrders[oppName][boxes]}" var="Oprd" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                        
+                        <apex:column styleClass="inBorder">
+                            <apex:facet name="header">Variety</apex:facet>
+                            <apex:outputText >{!Oprd.Name}</apex:outputText>
+                        </apex:column>  
+                        <apex:column style="text-align: center;" value="{!Oprd.Length__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Farm_Quantity__c}"/>
+                        
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Boxes__c}"/>
+                        
+                        <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Sleeve_Type__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.Flower_Food__c}"/>
+                        <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                        
+                    </apex:pageBlockTable>
+                    
+                </apex:pageBlock>
+            </apex:repeat>
+            
+            
+        </apex:repeat>
+        <br />
+        <apex:repeat value="{!rainbowOrders}" var="oppName" rendered="{!NOT(ISNULL(mixedOrders))}">
+            <b> 
+                <apex:outputText > 
+                    Rainbow Order <br />
+                    Opportunity: {!oppName}
+                </apex:outputText>
+            </b>
+            <br />
+            <apex:repeat value="{!rainbowOrders[oppName]}" var="boxes">
+                <b> 
+                    <apex:outputText > 
+                        Boxes: {!boxes}
+                    </apex:outputText>
+                </b>
+                <br />
+                <apex:repeat value="{!rainbowOrders[oppName][boxes]}" var="bunches">
+                    <b> 
+                        <apex:outputText > 
+                            Bunches: {!bunches}
+                        </apex:outputText>
+                    </b>
+                    <apex:pageBlock >
+                        <apex:pageBlockTable value="{!rainbowOrders[oppName][boxes][bunches]}" var="Oprd" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                            <apex:column styleClass="inBorder">
+                                <apex:facet name="header">Variety</apex:facet>
+                                <apex:outputText >{!Oprd.Name}</apex:outputText>
+                            </apex:column>  
+                            <apex:column style="text-align: center;" value="{!Oprd.Length__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Farm_Quantity__c}"/>
+                            
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Boxes__c}"/>
+                            
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Sleeve_Type__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Flower_Food__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                        </apex:pageBlockTable>
+                        
+                    </apex:pageBlock>
+                </apex:repeat>
+            </apex:repeat>
+        </apex:repeat>
+        <br />
+    </div> 
+    
+</apex:page>

@@ -1,0 +1,125 @@
+<apex:component controller="AC_JSONCtrl">
+ <apex:attribute name="componentLabel" description="Label of Component" type="String" required="true"/>
+ <apex:attribute name="for" description="Id of input field" type="String" required="true"/>
+ <apex:attribute name="sObject" description="SObject to query" type="String" required="true"/>
+ <apex:attribute name="label" description="Label for autocomplete" type="String" required="true"/>
+ <apex:attribute name="value" description="Value for autocomplete" type="String" required="true"/>
+ <apex:attribute name="returnValue"  description="Return value for autocomplete" type="Object" required="true"/>
+ <apex:attribute name="labelStyleClass" description="Label CSS class" type="String" required="false"/>
+ <apex:attribute name="details" description="Details for autocomplete" type="String" required="false"/>
+ <apex:attribute name="whereClause" description="Additional where clause for query" type="String" required="false"/>
+ <!-- limit defaults to 10 -->
+ <apex:attribute name="limitClause" description="Limits the return number of records" type="String" required="false"/>
+ 
+ 
+  <!-- CSS -->
+    <apex:stylesheet value="{!URLFOR($Resource.jquery_ui_121, 'jquery-ui-1.12.1.custom/jquery-ui.min.css')}"/>
+ 
+  <!-- jQuery -->
+    <apex:includeScript value="{!URLFOR($Resource.jquery_ui_121, 'jquery-ui-1.12.1.custom/jquery-ui.min.js')}"/>
+  
+
+
+<style type="text/css">
+    .ui-autocomplete-loading { background: white url('{!URLFOR($Resource.AutoComplete, '/img/AjaxLoad.gif')}') right center no-repeat; }
+</style>
+
+<!-- START COMPONENT BODY -->
+<div id="{!for}_hiddenDiv">
+    <label class="{!LabelStyleClass}">{!ComponentLabel}</label>
+        <apex:inputHidden value="{!ReturnValue}"/>
+     </div>
+<apex:componentBody />
+
+<!-- END COMPONENT BODY -->
+
+
+
+<script type="text/javascript">
+
+function getLoadingImage()
+{
+    var loadImagURL = "{!URLFOR($Resource.AutoComplete, 'BigLoad.gif')}";
+    var retStr = ['<img src="', loadImagURL ,'" title="loading..." alt="loading..." class="middleAlign" />'];
+    return retStr.join("");
+}
+
+var sourcePage = '/apex/AC_JSON?core.apexpages.devmode.url=0';
+
+ $(function() {
+        var txtVal =  $('[id$="{!for}"]');
+        //This method returns the last character of String
+        function extractLast(term) {
+            return term.substr(term.length - 1);
+        }
+
+        $('[id$="{!for}"]').autocomplete({
+            source: function( request, response ) {
+
+                //Abort Ajax
+                var $this = $(this);
+                var $element = $(this.element);
+                var jqXHR = $element.data('jqXHR');
+                if(jqXHR)
+                    jqXHR.abort();
+
+                $('[id$="{!for}"]').addClass('ui-autocomplete-loading');
+                $element.data('jqXHR',$.ajax({
+                    url: sourcePage+'&q='+txtVal.val()+'&obj={!SObject}&label={!Label}&value={!Value}&detail={!Details}&wc={!URLENCODE(whereClause)}&lm={!limitClause}',
+                    dataType: "json",
+                    data: {
+                    },
+                    success: function( data ) {
+                        response( $.map( data , function( item ) {
+                            return {
+                                label: '<a>'+
+                                item.label+" - "+
+                                '<span style="font-size:0.9em;font-style:italic; ">'
+                                +item.detail+
+                                "</span></a>",
+                                value: item.label,
+                                id: item.value
+                            }
+                        }));
+                    },
+                    complete: function() {
+
+                        //This method is called either request completed or not
+                        $this.removeData('jqXHR');
+
+                        //remove the class responsible for loading image
+                        $('[id$="{!for}"]').removeClass('ui-autocomplete-loading');
+                    }
+                })
+                );
+            },
+
+            search: function() {
+                //If String contains at least 2 characters
+                if (this.value.length >= 2)
+                {
+                    $('[id$="{!for}"]').autocomplete('option', 'delay', 100);
+                    return true;
+                }
+                return false;
+            },
+            focus: function() {
+                // prevent value inserted on focus
+                return false;
+            },
+            select: function(event, ui) {
+                console.log('select');
+                var selectedObj = ui.item.label;
+    			$('[id$="{!for}_hiddenDiv"] input[type=hidden]').val(ui.item.id);
+                 return true;
+            }
+        }).data("ui-autocomplete")._renderItem = autoCompleteRender;
+
+    });
+
+function autoCompleteRender(ul, item) {
+    return $("<li style='background-color:#f2f2f2; padding:10px; font-size:140%;   font-weight: bold;'></li>").data("item.autocomplete", item).append(item.label).appendTo(ul);
+}
+</script>
+
+</apex:component>

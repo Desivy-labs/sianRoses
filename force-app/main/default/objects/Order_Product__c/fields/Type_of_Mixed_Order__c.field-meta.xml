@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type_of_Mixed_Order__c</fullName>
+    <label>Type of Mixed Order</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>MIXED ORDER</fullName>
+                <default>false</default>
+                <label>MIXED ORDER</label>
+            </value>
+            <value>
+                <fullName>SPRAY MIXED ORDER</fullName>
+                <default>false</default>
+                <label>SPRAY MIXED ORDER</label>
+            </value>
+            <value>
+                <fullName>STANDARD MIXED ORDER</fullName>
+                <default>false</default>
+                <label>STANDARD MIXED ORDER</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

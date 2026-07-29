@@ -1,0 +1,90 @@
+<apex:page id="sianforce_coldroomscan_hw" standardController="Stock_Out__c"  extensions="ColdRoomCheckOutController" title="Stock out of ColdRoom"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+ 
+     <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            <div ui-content-for="title">
+                <span>Cold Room Stock Out</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    <apex:form html-ng-non-bindable="true" id="theForm">
+                    
+                        <fieldset>
+                            <legend><small>EXPRESS Scan to Rejects Warehouse</small></legend>
+                                  <div class="form-group">
+                                <div style="min-height:40px;width:125px;">
+                                    <apex:actionFunction name="processqrcode" action="{!captureScan_Rejects_express}" reRender="pageDiv" status="status"/>
+                                     <apex:actionStatus id="status">
+                                    <apex:facet name="start">
+                                             <img src="/img/loading.gif" />
+                                                <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                         </apex:facet>
+                                </apex:actionStatus>
+                            </div>
+                           </div>
+						<apex:inputhidden id="bucketIdHidden" value="{!bucketId}" />                             
+                                <apex:outputPanel id="pageDiv">
+                                  <div class="form-group">
+
+
+                            <apex:outputPanel rendered="{!isError =1}">
+                                <div class="alert alert-danger" role="alert">
+                                    <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!isError = 2}">
+                                <div class="alert alert-success" role="alert">
+                                    <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                      
+                            </div>
+                             
+                         
+                 
+                        <hr/>
+                         <apex:outputPanel rendered="{!savedStockOut.Bucket_ID__c != ''}">
+                        <fieldset>
+                            <legend><small>Stock Out Details Summary</small></legend>
+                            
+                            
+                            
+                            <div class="form-group">
+                                <label>Bucket Number</label>  
+                                	
+                 					 <input class="form-control" type="text" id="bucketId" placeholder="{!savedStockOut.Bucket_ID__c}" disabled="disabled"   />
+                                
+                            </div>
+           				 
+                            <div class="form-group">
+                                <label>Quantity to Scan</label>  
+                                   <input class="form-control" type="text" placeholder="{!savedStockOut.Quantity__c}" readonly="true" />
+                              
+                            </div>
+                            
+ 						 <div class="form-group">
+                                <label>Flower Variety</label>  
+                                <input class="form-control" type="text" placeholder="{!product}" readonly="true" />
+                                
+                            </div>
+                              
+ 						 <div class="form-group">
+                                <label>Green House</label>  
+                                <input class="form-control" type="text" placeholder="{!greenhouse}" readonly="true" />
+                                
+                            </div>
+                            
+                            
+                        </fieldset>
+                        <hr/>
+ 				</apex:outputPanel>    
+                               </apex:outputPanel>
+                        <apex:commandButton styleClass="btn btn-primary btn-block"  action="{!newScan_HW}"  value="Back"/>
+                         </fieldset>
+                      </apex:form>
+                </div>
+            </div>
+        </apex:define>
+    </apex:composition>
+    
+</apex:page>

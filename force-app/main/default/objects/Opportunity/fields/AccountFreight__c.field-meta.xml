@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AccountFreight__c</fullName>
+    <label>Account Freight</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>AIRFLO</fullName>
+                <default>false</default>
+                <label>AIRFLO</label>
+            </value>
+            <value>
+                <fullName>DHL GLOBAL FORWARDING</fullName>
+                <default>false</default>
+                <label>DHL GLOBAL FORWARDING</label>
+            </value>
+            <value>
+                <fullName>EXPOLANKA</fullName>
+                <default>false</default>
+                <label>EXPOLANKA</label>
+            </value>
+            <value>
+                <fullName>FAIRWAYS CARGO</fullName>
+                <default>false</default>
+                <label>FAIRWAYS CARGO</label>
+            </value>
+            <value>
+                <fullName>FREIGHT WINGS</fullName>
+                <default>false</default>
+                <label>FREIGHT WINGS</label>
+            </value>
+            <value>
+                <fullName>FRESH HANDLING</fullName>
+                <default>false</default>
+                <label>FRESH HANDLING</label>
+            </value>
+            <value>
+                <fullName>GARDEN FREIGHT</fullName>
+                <default>false</default>
+                <label>GARDEN FREIGHT</label>
+            </value>
+            <value>
+                <fullName>GENERAL FREIGHTERS</fullName>
+                <default>false</default>
+                <label>GENERAL FREIGHTERS</label>
+            </value>
+            <value>
+                <fullName>HCD</fullName>
+                <default>false</default>
+                <label>HCD</label>
+            </value>
+            <value>
+                <fullName>JAAV CARGO</fullName>
+                <default>false</default>
+                <label>JAAV CARGO</label>
+            </value>
+            <value>
+                <fullName>K+N</fullName>
+                <default>false</default>
+                <label>K+N</label>
+            </value>
+            <value>
+                <fullName>KONZA FREIGHTERS</fullName>
+                <default>false</default>
+                <label>KONZA FREIGHTERS</label>
+            </value>
+            <value>
+                <fullName>LAFRIQUE</fullName>
+                <default>false</default>
+                <label>LAFRIQUE</label>
+            </value>
+            <value>
+                <fullName>LEAD CARGO</fullName>
+                <default>false</default>
+                <label>LEAD CARGO</label>
+            </value>
+            <value>
+                <fullName>LIFT CARGO</fullName>
+                <default>false</default>
+                <label>LIFT CARGO</label>
+            </value>
+            <value>
+                <fullName>MORGAN CARGO</fullName>
+                <default>false</default>
+                <label>MORGAN CARGO</label>
+            </value>
+            <value>
+                <fullName>ORAKO</fullName>
+                <default>false</default>
+                <label>ORAKO</label>
+            </value>
+            <value>
+                <fullName>SWISSPORT</fullName>
+                <default>false</default>
+                <label>SWISSPORT</label>
+            </value>
+            <value>
+                <fullName>TOTAL TOUCH</fullName>
+                <default>false</default>
+                <label>TOTAL TOUCH</label>
+            </value>
+            <value>
+                <fullName>TRADEWINDS</fullName>
+                <default>false</default>
+                <label>TRADEWINDS</label>
+            </value>
+            <value>
+                <fullName>WESTLIFE</fullName>
+                <default>false</default>
+                <label>WESTLIFE</label>
+            </value>
+            <value>
+                <fullName>MAYA FREIGHTS</fullName>
+                <default>false</default>
+                <label>MAYA FREIGHTS</label>
+            </value>
+            <value>
+                <fullName>MONSTERA</fullName>
+                <default>false</default>
+                <label>MONSTERA</label>
+            </value>
+            <value>
+                <fullName>FREIGHT IN TIME (FIT)</fullName>
+                <default>false</default>
+                <label>FREIGHT IN TIME (FIT)</label>
+            </value>
+            <value>
+                <fullName>DB SCHENCHER</fullName>
+                <default>false</default>
+                <label>DB SCHENCHER</label>
+            </value>
+            <value>
+                <fullName>MITCHELL COTTS</fullName>
+                <default>false</default>
+                <label>MITCHELL COTTS</label>
+            </value>
+            <value>
+                <fullName>MWEMA</fullName>
+                <default>false</default>
+                <label>MWEMA</label>
+            </value>
+            <value>
+                <fullName>AGROTRONICS</fullName>
+                <default>false</default>
+                <label>AGROTRONICS</label>
+            </value>
+            <value>
+                <fullName>FRESH FLOW LOGISTIC</fullName>
+                <default>false</default>
+                <label>FRESH FLOW LOGISTIC</label>
+            </value>
+            <value>
+                <fullName>ATLANTA CARGO</fullName>
+                <default>false</default>
+                <label>ATLANTA CARGO</label>
+            </value>
+            <value>
+                <fullName>FRIENDS CARGO LIMITED</fullName>
+                <default>false</default>
+                <label>FRIENDS CARGO LIMITED</label>
+            </value>
+            <value>
+                <fullName>KENROID GODOWN NO 5</fullName>
+                <default>false</default>
+                <label>KENROID GODOWN NO 5</label>
+            </value>
+            <value>
+                <fullName>KIMMAN LOGISTICS</fullName>
+                <default>false</default>
+                <label>KIMMAN LOGISTICS</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

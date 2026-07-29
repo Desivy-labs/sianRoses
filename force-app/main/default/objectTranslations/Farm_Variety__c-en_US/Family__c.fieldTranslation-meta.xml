@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Family --></label>
+    <name>Family__c</name>
+    <picklistValues>
+        <masterLabel>Boxes Lilies</masterLabel>
+        <translation><!-- Boxes Lilies --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Boxes Roses</masterLabel>
+        <translation><!-- Boxes Roses --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Flower Food</masterLabel>
+        <translation><!-- Flower Food --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>General</masterLabel>
+        <translation><!-- General --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Other Packing</masterLabel>
+        <translation><!-- Other Packing --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Premium</masterLabel>
+        <translation><!-- Premium --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>ROSES</masterLabel>
+        <translation><!-- ROSES --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Regular</masterLabel>
+        <translation><!-- Regular --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sleeve</masterLabel>
+        <translation><!-- Sleeve --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sleeve Type</masterLabel>
+        <translation><!-- Sleeve Type --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Tag</masterLabel>
+        <translation><!-- Tag --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,173 @@
+<apex:page Controller="consolidatedAccountOrderProducts" applyBodyTag="false" docType="html-5.0" lightningStylesheets="true"   standardStylesheets="true"
+           showHeader="false" sidebar="false" showQuickActionVfHeader="false" showChat="false">
+<apex:form >
+<apex:slds />
+    <br/> 
+    <apex:pageBlock >
+<div align="center" class="slds-scope"> 
+
+    <b>CONSOLIDATED PACKING SHEET</b>
+    
+        
+ </div> 
+    </apex:pageBlock>
+    <apex:pageBlock >
+  <div align="center" class="slds-scope"> 
+
+      <apex:commandButton Styleclass="slds-button slds-button_brand" value="CHANGE TO FARM VIEW"  action="{!RedirectToFarmView}" />
+      
+    </div>
+    </apex:pageBlock>
+<apex:pageBlock >
+  <div align="center" class="slds-scope"> 
+    <apex:input type="date" value="{!delDate}"/>
+
+    <apex:commandButton Styleclass="slds-button slds-button_brand" value="PREVIEW DETAILS"  action="{!selectedOrderProducts}"/>
+    <apex:commandButton Styleclass="slds-button slds-button_brand" value="CONVERT TO PDF"  action="{!GeneratePackingPDF}" /> 
+    <apex:commandButton Styleclass="slds-button slds-button_brand" value="DOWLOAD EXCEL SHEET"  action="{!GeneratePackingCSV}" /> 
+      
+    </div>
+    </apex:pageBlock>
+
+</apex:form>
+
+ <div class="content" style="font-size:65%">
+  <div class="slds-scope" align="center">   
+    <apex:repeat value="{!mapToAccount}" var="mtA">
+       <b> 
+          <apex:outputText > 
+            {!mtA}
+            <!-- value="{!mapToAccount[mtA]" var="test" -->
+           </apex:outputText>
+        </b>
+        <apex:pageBlock >
+         <apex:pageBlockTable value="{!mapToAccount[mtA]}" var="Oprd" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                <apex:column styleClass="inBorder">
+                    <apex:facet name="header">Variety</apex:facet>
+                    <apex:outputText >{!Oprd.Name}</apex:outputText>
+                </apex:column>  
+                <apex:column style="text-align: center;" value="{!Oprd.Length__c}"/>
+                <apex:column style="text-align: center;" value="{!Oprd.Farm_Quantity__c}"/>
+                
+                <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                <apex:column style="text-align: center;" value="{!Oprd.Boxes__c}"/>
+                
+                 <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                 <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                 <apex:column style="text-align: center;" value="{!Oprd.Sleeve_Type__c}"/>
+                 <apex:column style="text-align: center;" value="{!Oprd.Flower_Food__c}"/>
+                 <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+
+        </apex:pageBlockTable>
+        
+        </apex:pageBlock>
+
+    <br/><br/>
+    </apex:repeat>
+      <br/>
+   <br/>
+            <apex:repeat value="{!mixedOrders}" var="oppName" rendered="{!NOT(ISNULL(mixedOrders))}">
+                 <b> 
+                    <apex:outputText > 
+                        Mixed Order <br />
+                       Opportunity: {!oppName}
+                    </apex:outputText>
+                </b>
+                <br />
+                <apex:repeat value="{!mixedOrders[oppName]}" var="boxes">
+                    <b> 
+                        <apex:outputText > 
+                           Boxes: {!boxes}
+                        </apex:outputText>
+                    </b>
+                    
+                    <apex:pageBlock >
+                        <apex:pageBlockTable value="{!mixedOrders[oppName][boxes]}" var="Oprd" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                            
+                            <apex:column styleClass="inBorder">
+                                <apex:facet name="header">Variety</apex:facet>
+                                <apex:outputText >{!Oprd.Name}</apex:outputText>
+                            </apex:column>  
+                            <apex:column style="text-align: center;" value="{!Oprd.Length__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Farm_Quantity__c}"/>
+                            
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Boxes__c}"/>
+                            
+                            <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Sleeve_Type__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.Flower_Food__c}"/>
+                            <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                            
+                        </apex:pageBlockTable>
+                        
+                    </apex:pageBlock>
+                </apex:repeat>
+            	
+                
+            </apex:repeat>
+            <br />
+      <apex:repeat value="{!rainbowOrders}" var="oppName" rendered="{!NOT(ISNULL(mixedOrders))}">
+          <b> 
+              <apex:outputText > 
+                  Rainbow Order <br />
+                  Opportunity: {!oppName}
+              </apex:outputText>
+          </b>
+          <br />
+          <apex:repeat value="{!rainbowOrders[oppName]}" var="boxes">
+              <b> 
+                  <apex:outputText > 
+                      Boxes: {!boxes}
+                  </apex:outputText>
+              </b>
+              <br />
+              <apex:repeat value="{!rainbowOrders[oppName][boxes]}" var="bunches">
+                  <b> 
+                      <apex:outputText > 
+                          Bunches: {!bunches}
+                      </apex:outputText>
+                  </b>
+                  <apex:pageBlock >
+                      <apex:pageBlockTable value="{!rainbowOrders[oppName][boxes][bunches]}" var="Oprd" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped" >
+                          <apex:column styleClass="inBorder">
+                              <apex:facet name="header">Variety</apex:facet>
+                              <apex:outputText >{!Oprd.Name}</apex:outputText>
+                          </apex:column>  
+                          <apex:column style="text-align: center;" value="{!Oprd.Length__c}"/>
+                          <apex:column style="text-align: center;" value="{!Oprd.Farm_Quantity__c}"/>
+                          
+                          <apex:column style="text-align: center;" value="{!Oprd.Bunches__c}"/>
+                          <apex:column style="text-align: center;" value="{!Oprd.Boxes__c}"/>
+                          
+                          <apex:column style="text-align: center;" value="{!Oprd.Bunching__c}"/>
+                          <apex:column style="text-align: center;" value="{!Oprd.Pack_rates__c}"/>
+                          <apex:column style="text-align: center;" value="{!Oprd.Sleeve_Type__c}"/>
+                          <apex:column style="text-align: center;" value="{!Oprd.Flower_Food__c}"/>
+                          <apex:column style="text-align: center;" value="{!Oprd.order__r.Delivery_Date__c}"/>
+                      </apex:pageBlockTable>
+                      
+                  </apex:pageBlock>
+              </apex:repeat>
+          </apex:repeat>
+      </apex:repeat>
+      <br />
+      <apex:pageBlock >
+          
+          <b> 
+              <apex:outputText style="text-float:right" value="{0, date,EEEE, M'/'d'/'yyyy}">
+                  <apex:param value="{!delDate}" /> 
+      </apex:outputText>
+       <br/>
+    </b>
+    
+        Prepared by: 
+         <apex:outputText label="Account Owner" value="{!$User.FirstName&' '&$User.LastName}" ></apex:outputText> 
+       <br/>
+ 
+          </apex:pageBlock>
+     </div>
+    </div> 
+    
+</apex:page>

@@ -1,0 +1,87 @@
+<apex:page standardController="Stock_In__c" extensions="GeneratePackingListController" docType="html-5.0" lightningStylesheets="true">
+    <apex:includeLightning />
+    <apex:includeScript value="{!$Resource.jquery331}"/>
+    
+ 
+    <apex:form >
+         <apex:pageBlock title="Generate Packing List" mode="edit">
+                      
+            <apex:pageBlockSection title="Search Customer Name" columns="2">
+                <apex:pageBlockSectionItem id="accountDropDown">
+                    
+                    
+                    <apex:panelGroup >
+                        <c:AutoComplete returnValue="{!accId}" for="accName" 
+                                        componentLabel="Account Name" labelStyleClass="slds-form-element__label"
+                                        sObject="Account" label="Name" value="Id" 
+                                        details="" 
+                                        whereClause="" limitClause="15">
+                            <apex:inputText required="true" id="accName" value="{!accId}" />
+                               
+                        </c:AutoComplete>
+                        <apex:commandButton Id="btnSearch" action="{!fetchConsignmentNumber}" rerender="consignmnt" status="status" title="Get Consignment Number" value="Get Consignment Number" />
+
+                        
+                    </apex:panelGroup>
+
+                    
+                  </apex:pageBlockSectionItem>
+                
+                    <apex:pageBlockSectionItem >
+                      
+                        <span><br /></span>
+                        <apex:outputLabel value="Consignment Number"  id="consignmnt" >
+                            <apex:selectList value="{!consignmentNo}"   multiselect="false" size="1">
+                                
+                                <apex:selectOptions value="{!consignmentNumbers}"/>
+                                
+                            </apex:selectList>
+                            <!--<apex:inputText id="consNon" value="{!consignmentNo}" required="true" label="Consignment Number" />-->
+                        </apex:outputLabel>
+                </apex:pageBlockSectionItem>
+            </apex:pageBlockSection>
+            <apex:pageBlockSection columns="2" >
+                <Center><apex:commandButton action="{!searchAccountOrders}" value="Search"/></Center>
+            </apex:pageBlockSection>
+        </apex:pageBlock>
+         <apex:pageBlock title="Orders">
+                 <!--<apex:messages />-->
+                <apex:pageMessages ></apex:pageMessages>
+             <apex:pageBlockButtons location="bottom" >
+                  <Center><apex:commandButton action="{!savePackingList}" value="Generate Packing List"/></Center>
+             </apex:pageBlockButtons>
+            <div class="content" style="font-size:100%" >
+                <div class="slds-scope" align="center">
+                    <apex:pageBlockTable value="{!orderOlis}" var="ordPr">
+                        <apex:column value="{!ordPr.Name}" headerValue="Variety"/>
+                        <apex:column value="{!ordPr.Bunching__c}" headerValue="Stems/Bunch"/>
+                        <apex:column value="{!ordPr.Boxes__c}" headerValue="No. of Boxes"/>
+                        <apex:column value="{!ordPr.Quantity__c}" headerValue="Total Stems"/>
+                        <apex:column value="{!ordPr.UnitPrice__c}" headerValue="Price"/>
+                        <apex:column value="{!ordPr.Total_Price__c}" headerValue="Amount"/>
+                    </apex:pageBlockTable>
+                </div>
+             </div>
+             
+        </apex:pageBlock>
+        <apex:pageBlock title="Consumables">
+            <apex:pageMessages ></apex:pageMessages>
+            <div class="content" style="font-size:100%" >
+                <div class="slds-scope" align="center">
+                    
+                    <apex:pageBlockTable value="{!consumableRecord}" var="cons">
+                        <apex:column value="{!cons.Name}" headerValue="Consumable"/>
+                        <apex:column value="{!cons.quantity}" headerValue="Total"/>
+                        <apex:column headerValue="Price">
+                            <apex:input type="number" value="{!cons.price}"/>
+                        </apex:column>
+                        
+                    </apex:pageBlockTable>
+                    
+                </div>
+                
+            </div>
+            
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

@@ -1,0 +1,47 @@
+<apex:page controller="StockAvailabilitySummary" contentType="application/vnd.ms-excel#StockAvailabilitySummary{!TODAY()}.xls" cache="true">
+     
+    <apex:pageBlock >
+        <apex:pageBlockSection columns="2">
+        	<apex:pageBlockSectionItem >
+               <p style="text-transform: uppercase;font-weight: bold;">
+                   {!$User.FarmText__c +' Flowers LTD'}<br />
+                   Daily Stocks Summary<br />
+                   
+                </p>   
+                   
+            </apex:pageBlockSectionItem>
+            <apex:pageBlockSectionItem dataStyle="vertical-align: text-bottom;">
+            	<p style="">
+                    Date : {!$CurrentPage.parameters.searchDate}
+                </p>
+            </apex:pageBlockSectionItem>
+        </apex:pageBlockSection>
+    </apex:pageBlock>
+    
+   
+      
+   <apex:pageBlock >
+        <apex:pageBlockTable value="{!fetchStocksRecords}" var="fcast" border="1" align="center" width="100%" >
+            
+            <apex:column >
+                <apex:facet name="header">VARIETY</apex:facet>
+                {!fcast.FlowerName}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">Farm Confirmed Quantity</apex:facet>
+                {!fcast.confirmedQuantity}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">Available Stock Quantity</apex:facet>
+                {!fcast.StockQuantity}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">Remaining Stock</apex:facet>
+                {!fcast.remainingStocks}
+            </apex:column>
+            
+            
+       </apex:pageBlockTable>
+    </apex:pageBlock>
+    
+</apex:page>

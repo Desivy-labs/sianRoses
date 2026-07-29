@@ -1,0 +1,67 @@
+<apex:page controller="StockAvailabilitySummary" contentType="application/vnd.ms-excel#RemainingStockSummary{!TODAY()}.xls" cache="true">
+     
+    <apex:pageBlock >
+        <apex:pageBlockSection columns="2">
+        	<apex:pageBlockSectionItem >
+               <p style="text-transform: uppercase;font-weight: bold;">
+                   {!$User.FarmText__c +' Flowers LTD'}<br />
+                   Daily Stocks Summary<br />
+                   
+                </p>   
+                   
+            </apex:pageBlockSectionItem>
+            <apex:pageBlockSectionItem dataStyle="vertical-align: text-bottom;">
+            	<p style="">
+                    Date : {!$CurrentPage.parameters.searchDate}
+                </p>
+            </apex:pageBlockSectionItem>
+        </apex:pageBlockSection>
+    </apex:pageBlock>
+    
+   
+    <apex:repeat value="{!fetchRemStocksRecords}" var="classific"> 
+        <apex:pageBlock title="">
+            <span>
+                <strong>{!IF(CONTAINS(classific.classification, 'SPR'),'SPRAY',IF(CONTAINS(classific.classification, 'STD'),'STANDARD','No Classification'))}</strong>
+            </span>
+            <apex:pageBlockTable value="{!classific.stockDetails}" var="rem" border="1" align="center" width="100%" >
+                <apex:column >
+                    <apex:facet name="header">VARIETY</apex:facet>
+                    {!rem.FlowerName}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">Colour</apex:facet>
+                    {!rem.flowerColor}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">35 CM</apex:facet>
+                    {!IF(rem.length35!=null, rem.length35, 0)}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">40 CM</apex:facet>
+                    {!IF(rem.length40!=null, rem.length40, 0)}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">50 CM</apex:facet>
+                    {!IF(rem.length50!=null, rem.length50, 0)}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">60 CM</apex:facet>
+                    {!iF(rem.length60!=null, rem.length60, 0)}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">70 CM</apex:facet>
+                    {!IF(rem.length70!=null, rem.length70, 0)}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">80 CM</apex:facet>
+                    {!IF(rem.length80!=null, rem.length80, 0)}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">Total</apex:facet>
+                    {!rem.Total}
+                </apex:column>
+            </apex:pageBlockTable>
+        </apex:pageBlock>
+    </apex:repeat>    
+</apex:page>

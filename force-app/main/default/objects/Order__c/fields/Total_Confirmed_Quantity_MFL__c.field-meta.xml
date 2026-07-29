@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Confirmed_Quantity_MFL__c</fullName>
+    <label>Total Confirmed Quantity_MFL</label>
+    <summarizedField>Order_Product__c.Farm_Quantity__c</summarizedField>
+    <summaryFilterItems>
+        <field>Order_Product__c.Farm__c</field>
+        <operation>equals</operation>
+        <value>Maasai</value>
+    </summaryFilterItems>
+    <summaryFilterItems>
+        <field>Order_Product__c.Status__c</field>
+        <operation>equals</operation>
+        <value>Confirmed, Partial</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Order_Product__c.Order__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

@@ -1,0 +1,43 @@
+<apex:page id="sianforce_home" showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    
+    <apex:composition template="sianForce_Template_HW">
+        
+        
+        <apex:define name="body">
+            
+            
+            <div class="jumbotron"  style="background-image: url('https://localhost/material_kit/img/sian1.jpg')">
+                <h1>SIAN ROSES <BR/>HONEYWELL MOBILE APP</h1>
+                <p class="lead">Manage farm orders from Greenhouse to Delivery</p>
+            </div>
+            
+            
+        </apex:define>
+        
+    </apex:composition>
+    
+    
+    <script type="text/javascript">
+    
+    app.Router = Backbone.StackRouter.extend({
+        
+        initialize: function() {
+            
+            
+        },
+        
+    });
+    
+   
+    //log out user
+    function handleLogout(e){
+        
+        cordova.require("com.salesforce.plugin.sfaccountmanager").logout()
+        
+    }
+    
+    </script>
+    
+    
+</apex:page>

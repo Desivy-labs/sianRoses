@@ -1,0 +1,48 @@
+<apex:page standardController="Stock_In__c" docType="html-5.0" cache="false" standardStylesheets="true" 
+           extensions="ExportStoreController"  title="Stock in to Export Store" lightningStylesheets="true"  
+           showHeader="false" sidebar="false" showQuickActionVfHeader="false" showChat="false">
+    
+    
+    <apex:sectionHeader title="Stock In to Export Store" subtitle="Step 2 of 2"/>
+    
+    <apex:form >
+        <apex:pageMessages ></apex:pageMessages>  
+        
+        <apex:pageBlock title="Capture Stock In Details" mode="edit">
+            
+            <apex:pageBlockButtons location="bottom" >
+                <apex:commandButton action="{!newScanCheckIn}"  value="Cancel & New Scan"/>
+                <apex:commandButton action="{!saveStockIn}"  value="Save Stock In"/>
+                
+            </apex:pageBlockButtons>
+            
+            
+            <apex:pageBlockSection title="Customer Details" columns="2">
+                <apex:outputText label="Customer Name" value="{!accountName}" />
+                <apex:outputText label="Shipping Address" value="{!shippingAddress}"/>
+                <apex:outputText label="Delivery Date" value="{!deliverDate}"/>
+                 <apex:outputText label="Consignment Number" value="{!consignmentNumber}"/>
+                <apex:outputText label="Box Number">{!boxNumber} of {!totalBoxes}</apex:outputText>
+            </apex:pageBlockSection>
+            
+            
+            <apex:variable value="{!0}" var="index" />
+            
+     <apex:pageBlockSection title="Box Details" columns="1">
+         <apex:pageBlockTable value="{!products}"  var="prod">
+                <apex:column headerValue="No.">
+                    <apex:outputText >
+                        <apex:variable value="{!index + 1}" var="index" />
+                        {!index}
+                    </apex:outputText>
+                </apex:column> 
+                <apex:column headerValue="Variety" value="{!prod.variety}"/>
+                <apex:column headerValue="Bunching"   value="{!prod.bunching}"/>
+                <apex:column headerValue="Pack Rate" value="{!prod.packRate}"/>
+                
+            </apex:pageBlockTable>
+            
+            </apex:pageBlockSection>
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

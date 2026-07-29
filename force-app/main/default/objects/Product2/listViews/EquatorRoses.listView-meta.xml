@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>EquatorRoses</fullName>
+    <columns>PRODUCT2.NAME</columns>
+    <columns>PRODUCT2.CUSTOMER_PRODUCT_ID</columns>
+    <columns>PRODUCT2.DESCRIPTION</columns>
+    <columns>PRODUCT2.FAMILY</columns>
+    <columns>PRODUCT2.ACTIVE</columns>
+    <columns>Classification__c</columns>
+    <columns>Farms__c</columns>
+    <columns>Flower_Code__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Farms__c</field>
+        <operation>equals</operation>
+        <value>Equator</value>
+    </filters>
+    <filters>
+        <field>PRODUCT2.NAME</field>
+        <operation>equals</operation>
+        <value>Double Date</value>
+    </filters>
+    <label>Equator Roses</label>
+</ListView>

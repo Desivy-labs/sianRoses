@@ -1,0 +1,121 @@
+<aura:component controller="orderManagementController" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes" access="global" >
+    <aura:attribute name="selectedRecord" type="map" default="{}" description="Use,for store SELECTED sObject Record"/>
+    <aura:attribute name="listOfSearchRecords" type="list" description="Use,for store the list of search records which returns from apex class"/>
+    <aura:attribute name="SearchKeyWord" type="string"/>
+    <aura:attribute name="Message" type="String" default="Search Result.."/>
+    <aura:attribute name="labelName" type="string"/>
+    <aura:attribute name="controllerName" type="string"/>
+    <aura:attribute name="additionalDetails" type="map"/>
+    <aura:attribute name="existingRecord" type="map"/>
+    <aura:attribute name="additionalFilter" type="string" />
+    <aura:attribute name="additionalFilter2" type="string" />
+    <aura:attribute name="searchName" type="string" />
+    <aura:attribute name="recordIndex" type="integer" />
+    <aura:registerEvent name="customLookup" type="c:customLookupEvent"/>
+    <aura:handler event="aura:waiting" action="{!c.showSpinner}"/>
+    <aura:handler event="aura:doneWaiting" action="{!c.hideSpinner}"/>
+    <aura:attribute name="issearching"    type="Boolean" default="false"/>
+    <aura:attribute name="openProductModal" type="boolean" default="false"/>
+    <aura:handler name="init" value="{! this }" action="{!c.existingRecords}"/>
+    <!-- <aura:method name="childdoInit" action="{!c.getLoanRecords}" access="public" />-->
+    <div aura:id="searchRes" class="slds-form-element slds-lookup slds-is-close" data-select="single">
+        <div class="slds-form-element__control">
+            <div class="slds-input-has-icon slds-input-has-icon--right">
+                
+                <div aura:id="lookup-pill" class="slds-pill-container slds-hide">
+                    <aura:if isTrue="{!or(equals(v.existingRecord.Product__r.Type__c,'ROSES'),equals(v.existingRecord.Product__r.Type__c,'SUMMER FLOWERS'))}">
+                        <lightning:formattedText value="{!v.selectedRecord.Name}" />
+                        <aura:set attribute="else">
+                            <lightning:pill class="slds-pill-container pillStyle" label="{!v.selectedRecord.Name}" name="{!v.selectedRecord.Name}" onremove="{! c.clear }">
+                                <aura:set attribute="media">
+                                    <lightning:icon iconName="{!v.IconName}" size="x-small" alternativeText="{!v.IconName}"/>
+                                </aura:set>
+                            </lightning:pill>
+                        </aura:set>
+                    </aura:if>
+                </div>
+                <div aura:id="lookupField" class="slds-show slds-pill-container" >
+                    <div onkeyup="{! c.handleKeyUp }">
+                        <lightning:input
+                                         aura:id = "enter-search"
+                                         name = "enter-search"
+                                         variant="label-hidden"
+                                         isLoading = "{! v.issearching }"
+                                         value="{!v.SearchKeyWord}"
+                                         type = "search"
+                                         class="slds-lookup__search-input"
+                                         />
+                    </div>
+                    <!--<ui:inputText updateOn="keyup" keyup="{!c.keyPressController}" class="slds-lookup__search-input slds-input " value="{!v.SearchKeyWord}" placeholder="search.."/>-->
+                </div>   
+            </div>
+        </div>
+        <div class="">
+            <!--Use aura:if tag to display/hide popup based on isModalOpen value-->  
+            
+            <aura:if isTrue="{!v.openProductModal}">
+                <!-- Modal/Popup Box starts here-->
+                <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open product-popup">
+                    <div class="product-popup-container">
+                        <!-- Modal/Popup Box Header Starts here-->
+                        <header class="slds-modal__header">
+                            <lightning:buttonIcon iconName="utility:close"
+                                                  onclick="{! c.closeModel }"
+                                                  alternativeText="close"
+                                                  variant="bare-inverse"
+                                                  class="slds-modal__close"/>
+                            <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Search for Product</h2>
+                        </header>
+                        <!--Modal/Popup Box Body Starts here-->
+                        <div class="slds-modal__content slds-p-around_medium slds-scrollable" id="modal-content-id-1">
+                            
+                            
+                            <!--This part is for display search bar for lookup-->  
+                            <lightning:input
+                                             
+                                             name = "enter-search"
+                                             variant="label-hidden"
+                                             isLoading = "{! v.issearching }"
+                                             value="{!v.SearchKeyWord}"
+                                             type = "search"
+                                             class="slds-lookup__search-input"
+                                             onchange="{!c.enteredProduct}"
+                                             />
+                            <!--This part is for Display typehead lookup result List-->  
+                            <div class="slds-lookup__menu slds" id="lookup-348"  style="position:relative;">
+                                <div class="slds-lookup__item--label slds-text-body--small">{!v.Message}</div>
+                                <center> <ui:spinner aura:id="spinner"/> </center>
+                                <ul class="slds-lookup__list" role="listbox">
+                                    <aura:iteration items="{!v.listOfSearchRecords}" var="singleRec" indexVar="index">
+                                        <li role="presentation">
+                                            <span class="slds-lookup__item-action slds-media slds-media--center" id="lookup-option-350" role="option">
+                                                <div class="slds-media__body">
+                                                    <div class="slds-input-has-icon slds-input-has-icon--right">
+                                                        
+                                                        <div class="slds-lookup__result-text"><a onclick="{!c.selectedOption}" data-Index="{!index}"><lightning:icon iconName="standard:product" variant="product" size="small"/>{! '&nbsp;&nbsp;'+singleRec.Name}</a></div>
+                                                    </div>
+                                                </div>    
+                                            </span>
+                                        </li>
+                                    </aura:iteration>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!--Modal/Popup Box Footer Starts here-->
+                        <footer class="slds-modal__footer">
+                            <lightning:button variant="destructive"
+                                              label="Cancel"
+                                              title="Cancel"
+                                              onclick="{! c.closeModel }"/>
+                           
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+                
+            </aura:if>
+        </div>
+    </div>
+    
+</aura:component>

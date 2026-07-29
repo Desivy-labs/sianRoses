@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Validate_Account_is_Active_in_SAP</fullName>
+    <active>true</active>
+    <errorConditionFormula>OR(AND( ISPICKVAL( StageName , &apos;Ready for order&apos;),  Account.Active__c  = False ), AND( ISPICKVAL( StageName , &apos;	Closed Won&apos;),  Account.Active__c  = False ) )</errorConditionFormula>
+    <errorMessage>The Account is NOT Active, Contact your Finance Team.</errorMessage>
+</ValidationRule>

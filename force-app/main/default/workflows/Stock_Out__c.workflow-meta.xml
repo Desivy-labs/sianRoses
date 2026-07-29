@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates>
+        <fullName>Update_Cut_back_length</fullName>
+        <field>Cut_back_Length__c</field>
+        <formula>VALUE(Stock_In__r.Cut_back_Length__c)</formula>
+        <name>Update Cut back length</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Flower_Length</fullName>
+        <field>Flower_Length__c</field>
+        <formula>Text(Length__c)</formula>
+        <name>Update Flower Length</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_Flower_Name</fullName>
+        <field>Flower_Name__c</field>
+        <formula>Variety_Name__c</formula>
+        <name>update Flower Name</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <rules>
+        <fullName>Stock Out Flower Length</fullName>
+        <actions>
+            <name>Update_Flower_Length</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Stock_Out__c.Length__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Stock Out Variety Name</fullName>
+        <actions>
+            <name>update_Flower_Name</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Stock_Out__c.Variety_Name__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>populate cut back length</fullName>
+        <actions>
+            <name>Update_Cut_back_length</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Stock_In__c.Cut_back_Length__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <description>Cut back length in Stock out</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+</Workflow>

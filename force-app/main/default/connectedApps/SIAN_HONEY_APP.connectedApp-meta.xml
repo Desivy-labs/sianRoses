@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ConnectedApp xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>lsadalla@blueconsulting.co.ke</contactEmail>
+    <contactPhone>+25471146150</contactPhone>
+    <label>SIAN_HONEY_APP</label>
+    <oauthConfig>
+        <callbackUrl>https://127.0.0.1/services/oauth2/callback</callbackUrl>
+        <consumerKey>3MVG9TSaZ8P6zP1r_s4DTlqn4g1.QFcZqauRLGhkGxPOXZwMpJ8YUdh5bbRf.20QmglZnR12ijWwekR.DaAzm</consumerKey>
+        <isAdminApproved>true</isAdminApproved>
+        <isClientCredentialEnabled>false</isClientCredentialEnabled>
+        <isCodeCredentialEnabled>false</isCodeCredentialEnabled>
+        <isCodeCredentialPostOnly>false</isCodeCredentialPostOnly>
+        <isConsumerSecretOptional>false</isConsumerSecretOptional>
+        <isIntrospectAllTokens>false</isIntrospectAllTokens>
+        <isNamedUserJwtEnabled>false</isNamedUserJwtEnabled>
+        <isPkceRequired>true</isPkceRequired>
+        <isRefreshTokenRotationEnabled>false</isRefreshTokenRotationEnabled>
+        <isSecretRequiredForRefreshToken>true</isSecretRequiredForRefreshToken>
+        <isSecretRequiredForTokenExchange>false</isSecretRequiredForTokenExchange>
+        <isTokenExchangeEnabled>false</isTokenExchangeEnabled>
+        <scopes>Basic</scopes>
+        <scopes>Api</scopes>
+        <scopes>Web</scopes>
+        <scopes>CustomApplications</scopes>
+        <scopes>OpenID</scopes>
+        <scopes>Lightning</scopes>
+        <scopes>Content</scopes>
+        <scopes>SFAP</scopes>
+        <scopes>CDP</scopes>
+    </oauthConfig>
+    <oauthPolicy>
+        <ipRelaxation>ENFORCE</ipRelaxation>
+        <isTokenExchangeFlowEnabled>false</isTokenExchangeFlowEnabled>
+        <refreshTokenPolicy>infinite</refreshTokenPolicy>
+    </oauthPolicy>
+    <profileName>Standard Platform User</profileName>
+    <profileName>Farm Marketing</profileName>
+    <profileName>Buncher</profileName>
+    <profileName>Farm Orders</profileName>
+    <profileName>Farm Orders Receiving</profileName>
+    <profileName>Custom Platform User</profileName>
+    <profileName>Director</profileName>
+    <profileName>System Administrator</profileName>
+    <profileName>Harvesting</profileName>
+    <profileName>Farm Marketing AKL</profileName>
+    <profileName>Farm Orders AKL</profileName>
+    <profileName>Harvesting AKL</profileName>
+    <startUrl>testsfdc:///mobilesdk/detect/oauth/done</startUrl>
+</ConnectedApp>

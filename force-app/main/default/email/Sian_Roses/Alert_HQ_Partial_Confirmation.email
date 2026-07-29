@@ -1,0 +1,13 @@
+Dear {!Order_Product__c.CreatedBy},
+
+The following order has been partially confirmed:
+Variety name :{!Order_Product__c.Name}
+Farm :{!Order_Product__c.Farm__c}
+HQ assigned quantity: {!Order_Product__c.Quantity__c}
+Farm confirmed quantity: {!Order_Product__c.Farm_Quantity__c}
+Order Product {!Order_Product__c.Link}
+
+
+Regard
+
+Sian Roses

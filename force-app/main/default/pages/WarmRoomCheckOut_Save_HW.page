@@ -1,0 +1,101 @@
+<apex:page id="sianforce_home_hw" standardController="Stock_Out__c"  extensions="ColdRoomCheckOutController" title="Capture Farm Harvest"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            
+            <div ui-content-for="title">
+                <span>Cold Store Stock Out</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    
+                    <apex:form html-ng-non-bindable="true"  id="theForm" >
+                        
+                          <fieldset>
+                            <legend><small>Scan Out to Pack Warehouse</small></legend> 
+                          
+                                  <div class="form-group">
+
+                                   <apex:outputPanel id="messages">
+                            <apex:outputPanel rendered="{!isError =1}">
+                                <div class="alert alert-danger" role="alert">
+                                    <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!isError = 2}">
+                                <div class="alert alert-success" role="alert">
+                                    <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                            </apex:outputPanel>
+                        </apex:outputPanel>
+                            </div>
+                             
+                               
+                                 <label>Scanning Progress:  <b>{!orderProduct.Scanned_Allocated_Quantity__c}</b>  out of  <b>{!orderProduct.Allocated_Quantity__c}</b> stems.</label>  
+                                     <div class="progress progress-line-primary">
+                                    <div class="progress-bar progress-bar-primary" role="progressbar" aria-valuenow="{!orderProduct.Scanned_Allocated_Quantity__c }" aria-valuemin="0" aria-valuemax="{!orderProduct.Allocated_Quantity__c }" style="width: {!IF (orderProduct.Scanned_Allocated_Quantity__c = 0, 0, (orderProduct.Scanned_Allocated_Quantity__c/ orderProduct.Allocated_Quantity__c * 100))}%;">
+                                        <span class="sr-only">{!IF (orderProduct.Scanned_Allocated_Quantity__c = 0, 0, (orderProduct.Scanned_Allocated_Quantity__c/ orderProduct.Allocated_Quantity__c * 100)) }% Complete</span>
+                                  </div>
+                                </div>
+                               
+                              
+                            
+                        </fieldset>
+                   
+                        
+                  
+                  
+                        <fieldset>
+                            <legend><small>Stock Out Details</small></legend>
+                            
+                            
+                            
+                            <div class="form-group">
+                                <label>Bucket Number</label>  
+                                       <input class="form-control" type="text" id="bucketId" placeholder="Barcode QR Code"   disabled="disabled"  />
+                           				 <apex:inputhidden id="bucketIdHidden" value="{!bucketId}" />
+    						 <div style="min-height:40px;width:125px;">
+                                    <apex:actionFunction name="processqrcode" action="{!scanToPackHouse}" reRender="messages" status="status"/>
+                                     <apex:actionStatus id="status">
+                                    <apex:facet name="start">
+                                             <img src="/img/loading.gif" />
+                                                <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                         </apex:facet>
+                                </apex:actionStatus>
+                           </div>
+                            </div>
+           			             <apex:outputPanel rendered="{!stockOut.Bucket_ID__c != null}">       
+                            <div class="form-group">
+                                <label>Quantity to Scan</label>  
+                                <apex:inputField styleClass="form-control" type="number"  id="qtyScan"   value="{!stockOut.Quantity__c }"/>
+                                
+                            </div>
+                            
+ 						 <div class="form-group">
+                                <label>Flower Variety</label>  
+                                <input class="form-control" type="text" placeholder="{!product}" readonly="true" />
+                                
+                            </div>
+                              
+ 						 <div class="form-group">
+                                <label>Green House</label>  
+                                <input class="form-control" type="text" placeholder="{!greenhouse}" readonly="true" />
+                            </div>
+                            </apex:outputPanel>
+                        </fieldset>
+                         <hr/>
+                        
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!warmroom_captureScan_PackHouse_express}"  value="Save Stock Out"/>
+                        <apex:commandButton styleClass="btn btn-error btn-block"  action="{!warmRoomselectOrder}"  value="Back"/>
+                        <apex:commandButton styleClass="btn btn-error btn-block"  action="{!warmRoomnewScan_HW}"  value="Cancel & New Scan"/>
+                        
+                    </apex:form>
+                    
+                </div>
+            </div>       
+        </apex:define>
+        
+    </apex:composition>
+         
+    
+</apex:page>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Invoice Type --></label>
+    <name>Invoice_Type__c</name>
+    <picklistValues>
+        <masterLabel>A/R Invoice</masterLabel>
+        <translation><!-- A/R Invoice --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>A/R Reserve</masterLabel>
+        <translation><!-- A/R Reserve --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

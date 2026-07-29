@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Red</fullName>
+        <default>false</default>
+        <label>Red</label>
+    </customValue>
+    <customValue>
+        <fullName>White</fullName>
+        <default>false</default>
+        <label>White</label>
+    </customValue>
+    <customValue>
+        <fullName>Yellow</fullName>
+        <default>false</default>
+        <label>Yellow</label>
+    </customValue>
+    <customValue>
+        <fullName>Pink</fullName>
+        <default>false</default>
+        <label>Pink</label>
+    </customValue>
+    <customValue>
+        <fullName>Orange</fullName>
+        <default>false</default>
+        <label>Orange</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi color</fullName>
+        <default>false</default>
+        <label>Bi color</label>
+    </customValue>
+    <customValue>
+        <fullName>Pink Green</fullName>
+        <default>false</default>
+        <label>Pink Green</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-color orange</fullName>
+        <default>false</default>
+        <label>Bi-color orange</label>
+    </customValue>
+    <customValue>
+        <fullName>Cream</fullName>
+        <default>false</default>
+        <label>Cream</label>
+    </customValue>
+    <customValue>
+        <fullName>Cerise</fullName>
+        <default>false</default>
+        <label>Cerise</label>
+    </customValue>
+    <customValue>
+        <fullName>Peach</fullName>
+        <default>false</default>
+        <label>Peach</label>
+    </customValue>
+    <customValue>
+        <fullName>Light pink</fullName>
+        <default>false</default>
+        <label>Light pink</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-Color red/yellow</fullName>
+        <default>false</default>
+        <label>Bi-Color red/yellow</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-Color dark red/white</fullName>
+        <default>false</default>
+        <label>Bi-Color dark red/white</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-color Pink/White</fullName>
+        <default>false</default>
+        <label>Bi-color Pink/White</label>
+    </customValue>
+    <customValue>
+        <fullName>Lilac</fullName>
+        <default>false</default>
+        <label>Lilac</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-Color Pink Green</fullName>
+        <default>false</default>
+        <label>Bi-Color Pink Green</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-color Pink Cream</fullName>
+        <default>false</default>
+        <label>Bi-color Pink Cream</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-color Yellow Orange</fullName>
+        <default>false</default>
+        <label>Bi-color Yellow Orange</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-color Cream/Pink</fullName>
+        <default>false</default>
+        <label>Bi-color Cream/Pink</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-color Red Yellow</fullName>
+        <default>false</default>
+        <label>Bi-color Red Yellow</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-color White Pink</fullName>
+        <default>false</default>
+        <label>Bi-color White Pink</label>
+    </customValue>
+    <customValue>
+        <fullName>Bicolor</fullName>
+        <default>false</default>
+        <label>Bicolor</label>
+    </customValue>
+    <customValue>
+        <fullName>Lilac Light Purple</fullName>
+        <default>false</default>
+        <label>Lilac Light Purple</label>
+    </customValue>
+    <customValue>
+        <fullName>Bi-Color Pink White</fullName>
+        <default>false</default>
+        <label>Bi-Color Pink White</label>
+    </customValue>
+    <customValue>
+        <fullName>Cream Green</fullName>
+        <default>false</default>
+        <label>Cream Green</label>
+    </customValue>
+    <masterLabel>Flower Color</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

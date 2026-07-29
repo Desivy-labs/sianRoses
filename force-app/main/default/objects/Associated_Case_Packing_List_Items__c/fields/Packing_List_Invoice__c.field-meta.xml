@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Packing_List_Invoice__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Packing List/Invoice</label>
+    <referenceTo>Packing_List__c</referenceTo>
+    <relationshipLabel>Associated Cases &amp; Packing List Items</relationshipLabel>
+    <relationshipName>Associated_Cases_Packing_List_Items</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

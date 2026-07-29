@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OverStockOut</fullName>
+    <active>false</active>
+    <errorConditionFormula>Quantity__c &gt;  Stock_In__r.Allocated_Quantity__c</errorConditionFormula>
+    <errorDisplayField>Quantity__c</errorDisplayField>
+    <errorMessage>You cannot stock out more than what has been allocated to this customer.</errorMessage>
+</ValidationRule>

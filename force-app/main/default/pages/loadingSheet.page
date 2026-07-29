@@ -1,0 +1,110 @@
+<apex:page controller="DisplayOrderProductForSheets" applyBodyTag="false" docType="html-5.0" lightningStylesheets="true"   standardStylesheets="true"
+           showHeader="false" sidebar="false" showQuickActionVfHeader="false" showChat="false" >
+    
+    
+<apex:form >
+<apex:slds />
+<br/> 
+<div align="center" class="slds-scope"> 
+<apex:pageBlock >
+
+   <b> LOADING SHEET</b>
+    </apex:pageBlock>       
+ </div>  
+<div align="center" class="slds-scope">     
+<apex:pageBlock >
+  
+    
+    <apex:input type="date" value="{!delDate}"/>
+    
+ 
+ 
+    <apex:commandButton styleClass="slds-button slds-button_brand" value="PREVIEW DETAILS"  action="{!selectedOrderProducts}" /> <!-- style="background-color: rgba(140, 49, 89, 1.0); color: rgb(255, 255, 255)"-->
+    <apex:commandButton styleClass="slds-button slds-button_brand" value="CONVERT TO PDF"  action="{!GenerateLoadingPDF}"  /> 
+    <apex:commandButton styleClass="slds-button slds-button_brand" value="DOWLOAD EXCEL SHEET"  action="{!GenerateLoadingCSV}"/> 
+  <!-- <apex:commandButton  value="CONVERT TO PDF" action="/apex/gradingSheet?isPdf=true" onclick="window.open('{!$Page.gradingSheet}','gradingSheetPDF');" /> -->
+
+
+    </apex:pageBlock>
+ 
+</div>
+</apex:form>
+
+ <div class="slds-scope" align="center">
+     <div styleclass="slds-align_absolute-center">
+       
+    <apex:pageBlock > 
+        <apex:outputLabel >
+            <apex:pageBlockTable value="{!aggOrderProduct}" var="Oprd"  styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped">
+                <apex:column style="text-align: left;">
+                    <apex:facet name="header">Customer</apex:facet>
+                    <apex:outputText >{!Oprd.AccountName}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;">
+                    <apex:facet name="header">Freight Agent</apex:facet>
+                    <apex:outputText >{!Oprd.agent}</apex:outputText>
+                </apex:column>
+              <apex:column style="text-align: center;">
+                    <apex:facet name="header">Boxes</apex:facet>
+                    <apex:outputText >{!Floor(Oprd.boxes)}</apex:outputText>
+                </apex:column>
+               <!-- <apex:column style="text-align: center;">
+                    <apex:facet name="header">Security Count</apex:facet>
+                    <apex:outputText > </apex:outputText>
+                </apex:column>
+-->
+
+            </apex:pageBlockTable>
+            
+            
+        </apex:outputLabel>
+    </apex:pageBlock>
+     </div> 
+
+</div> 
+    
+
+    <br/> <br/>
+ <!--   
+ <div class="slds-scope" align="right" style="font-size:95%">
+     <table>
+         <tr><th>LOADED BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>TURNBOY BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>SECURITY BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>DRIVER BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>TRUCK: </th><th>____________________<br/>   </th>
+           
+         </tr>
+         
+
+     
+     </table>
+     <table>
+                  <tr><th>REMARKS: </th><th>__________________________________________________________________</th>
+             
+         </tr>
+         
+    </table>
+ </div> -->
+    
+     <div class="slds-scope" align="center">
+      <apex:pageBlock >
+        <b>  <apex:outputText style="text-float:right" value="{0, date,EEEE, d'/'M'/'yyyy}">
+                        <apex:param value="{!delDate}" /> 
+      </apex:outputText>
+        </b>
+        <br/>
+        Prepared by: 
+         <apex:outputText label="Account Owner" value="{!$User.FirstName&' '&$User.LastName}" ></apex:outputText> 
+       <br/>
+    
+     Farm:{!$User.FarmText__c}  
+       </apex:pageBlock>  
+    </div>
+    
+   
+</apex:page>

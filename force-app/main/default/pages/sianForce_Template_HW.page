@@ -1,0 +1,108 @@
+<apex:page docType="html-5.0" showHeader="false" sidebar="false" standardStylesheets="false" >
+    
+    <head>
+        <title>SianForce APP</title>
+        <!-- Required meta tags -->
+        <meta charset="utf-8"/>
+        <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+        <!--     Fonts and icons     -->
+        <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:400,700|Material+Icons" />
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/latest/css/font-awesome.min.css"/>
+        <!-- Material Kit CSS -->
+        <link href="https://localhost/material_kit/css/material-kit.css?v=2.0.4" rel="stylesheet" />
+        
+        
+        
+    </head>
+    <apex:includeScript value="{!$Resource.jquery331}"/>
+    <script  type="text/javascript"  src="https://localhost/js/underscore-min.js"></script>
+    <script  type="text/javascript"  src="https://localhost/js/backbone-min.js"></script>
+    <script  type="text/javascript"  src="https://localhost/cordova.js"></script>
+    <script  type="text/javascript"  src="https://localhost/js/force.js"></script>
+    <script  type="text/javascript"  src="https://localhost/js/force+files.js"></script>
+    <script  type="text/javascript"  src="https://localhost/js/force+promise.js"></script>
+    <script  type="text/javascript"  src="https://localhost/js/smartsync.js"></script>
+    <script  type="text/javascript"  src="https://localhost/js/fastclick.js"></script>
+    <script  type="text/javascript"  src="https://localhost/js/stackrouter.js"></script>
+    <script  type="text/javascript"  src="https://localhost/js/auth.js"></script>
+    
+    <!-- MATERIALKIT  Core JS Files   -->
+    
+    <script  type="text/javascript"  src="https://localhost/material_kit/js/core/popper.min.js"></script>
+    <script  type="text/javascript"  src="https://localhost/material_kit/js/core/bootstrap-material-design.min.js"></script>
+    <script  type="text/javascript"  src="https://localhost/material_kit/js/plugins/moment.min.js"></script>
+    <script  type="text/javascript"  src="https://localhost/material_kit/js/material-kit.js?v=2.0.4"></script>
+    
+    
+    <body class="login-page sidebar-collapse">
+        <nav class="navbar navbar-transparent navbar-color-on-scroll fixed-top navbar-expand-lg" color-on-scroll="100" id="sectionsNav">
+            <div class="container">
+                <div class="navbar-translate">
+                    <a class="navbar-brand" href="/apex/sianForce_Home_HW">  </a>
+                    <button class="navbar-toggler" type="button" data-toggle="collapse" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="sr-only">Toggle navigation</span>
+                        <span class="navbar-toggler-icon"></span>
+                        <span class="navbar-toggler-icon"></span>
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+                <div class="collapse navbar-collapse">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/apex/sianForce_Home_HW">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/apex/CaptureHarvest_HW">Capture Harvest</a>
+                        </li>
+                      
+                        <li class="nav-item">
+                            <a class="nav-link" href="/apex/ColdRoomCheckIn_scan_HW">Receiving Store Stock IN</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/apex/ColdRoomCheckOut_scan_HW">Receiving Store Stock OUT</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/apex/BuncherScanner_HW">Buncher Scanning</a>
+                        </li>            
+                        <li class="nav-item">
+                            <a class="nav-link" href="/apex/ExportStoreCheckIn_Scan_HW">Export Store Store IN</a>
+                        </li>            
+                        <li class="nav-item">
+                            <a class="nav-link" href="/apex/ExportStoreCheckOut_Scan_HW">Export Store Store OUT</a>
+                        </li>  
+                        <li class="nav-item">
+                            <a class="nav-link" href="/apex/QRCodeTracker_Scan_HW">QR Code Tracker</a>
+                        </li>  
+                        <li class="nav-item">
+                            <a class="nav-link" onClick="handleLogout();" href="#">Log Out</a>
+                        </li>            
+                        
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        
+        
+        <apex:insert name="header"/>
+        
+        
+        <apex:insert name="body"/>
+        
+        
+        <footer class="footer footer-default">
+            <div class="container">
+                
+                <div class="copyright float-right">
+                    &copy;
+                    <script>
+                    document.write(new Date().getFullYear())
+                    </script>, made with <i class="material-icons">favorite</i> by Blue Consulting KE
+                </div>
+            </div>
+        </footer>
+    </body>
+    
+
+    
+</apex:page>

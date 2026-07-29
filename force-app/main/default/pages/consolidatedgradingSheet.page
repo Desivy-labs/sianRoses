@@ -1,0 +1,138 @@
+<apex:page controller="consolidatedOrderProductForSheets" applyBodyTag="false" docType="html-5.0"  standardStylesheets="true" showHeader="false" lightningStylesheets="true" >
+   
+<apex:form >
+
+<apex:slds />
+    <br/> 
+<div align="center" class="slds-scope"> 
+    <apex:pageBlock >
+       <b> CONSOLIDATED GRADING SHEET</b>
+    </apex:pageBlock>
+</div> 
+    
+<div align="center" class="slds-scope"> 
+<apex:pageBlock >
+ 
+<apex:input type="date" value="{!delDate}" />  
+    
+    <apex:commandButton value="PREVIEW DETAILS" Styleclass="slds-button slds-button_brand" action="{!selectedOrderProducts}" />
+   <apex:commandButton styleClass="slds-button slds-button_brand" value="CONVERT TO PDF"  action="{!GenerateGradingPDF}"/>
+     <apex:commandButton styleClass="slds-button slds-button_brand" value="CONVERT TO CSV" action="{!GenerateGradingCSV}" /> 
+ 
+    </apex:pageBlock>
+ </div>
+</apex:form>
+  
+ <head>
+     
+    
+</head>
+ 
+<apex:form > 
+
+ <apex:pageBlock >      
+<div class="content" style="font-size:65%" >
+
+    
+   <div class="slds-scope" align="center">
+       
+   
+        <apex:outputLabel >
+            <apex:pageBlockTable value="{!orderProduct}" var="Oprd"  width="100%" styleClass="slds-table slds-table_bordered slds-table_col-bordered slds-table_striped">
+               
+                <apex:column style="text-align: center;">
+                    <apex:facet name="header">Variety</apex:facet>
+                    <apex:outputText >{!Oprd.Name}</apex:outputText>
+                </apex:column>  
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Length</apex:facet>
+                    <apex:outputText >{!Oprd.Length__c}</apex:outputText>
+                </apex:column> 
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Farm Quantity</apex:facet>
+                    <apex:outputText >{!Oprd.Farm_Quantity__c}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Buckets Allocated</apex:facet>
+                    <apex:outputText >{!Oprd.Buckets_Allocated__c}</apex:outputText>
+                </apex:column>
+               <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Bunches</apex:facet>
+                    <apex:outputText >{!Oprd.Bunches__c}</apex:outputText>
+                </apex:column>
+              <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Boxes</apex:facet>
+                    <apex:outputText >{!Oprd.Boxes__c}</apex:outputText>
+                </apex:column>
+                 <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Bunching</apex:facet>
+                    <apex:outputText >{!Oprd.Bunching__c}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Pack Rates</apex:facet>
+                    <apex:outputText >{!Oprd.Pack_rates__c}</apex:outputText>
+                </apex:column>
+               <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Sleeve Type</apex:facet>
+                    <apex:outputText >{!Oprd.Sleeve_Type__r.Name}</apex:outputText>
+                </apex:column>
+                <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Flower Food</apex:facet>
+                    <apex:outputText >{!Oprd.Flower_Food__r.Name}</apex:outputText>
+                </apex:column>
+                 <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Farm</apex:facet>
+                    <apex:outputText >{!Oprd.Farm__c}</apex:outputText>
+                </apex:column>
+                 <apex:column style="text-align: center;" >
+                    <apex:facet name="header">Delivery Date</apex:facet>
+                    <apex:outputText style="text-float:right;" value="{0, date, M'/'d'/'yyyy}">
+                        <apex:param value="{!delDate}" /> 
+      </apex:outputText>
+                </apex:column>
+        
+                                 <apex:column styleClass="inBorder">
+                    <apex:facet name="header">Customer</apex:facet>
+                    <apex:outputText >{!Oprd.order__r.Account__r.Name}</apex:outputText>
+                </apex:column>  
+
+                
+                
+            </apex:pageBlockTable>
+            
+            
+        </apex:outputLabel>
+   </div>
+  
+ </div>    
+  </apex:pageBlock>
+</apex:form>
+    <br/>
+ <apex:pageBlock >
+<div class="slds-scope" align="center">
+    
+   <b> <apex:outputText style="text-float:right;" value="{0, date,EEEE, M'/'d'/'yyyy}">
+                        <apex:param value="{!delDate}" /> 
+      </apex:outputText>
+
+       <br/>
+       
+    </b>
+
+   
+      
+        Prepared by: 
+         <apex:outputText label="Account Owner" value="{!$User.FirstName&' '&$User.LastName}" ></apex:outputText> 
+       <br/>
+      
+   
+    
+</div>
+
+    </apex:pageBlock>
+ 
+      
+      
+    
+   
+</apex:page>

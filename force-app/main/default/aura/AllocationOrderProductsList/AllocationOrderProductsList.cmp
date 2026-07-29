@@ -1,0 +1,713 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes" controller="AllocationController" >
+    <aura:attribute name="orderProductsListMap" type="List" />
+    <aura:attribute name="allocatedOrderProductsListMap" type="List" />
+    <aura:attribute name="stockInList" type="List" />
+    <aura:attribute name="myDate" type="Date" />
+    <aura:attribute access="private" name="error" type="String" default=""/>
+    <aura:attribute access="private" name="information" type="String" default=""/>
+    <aura:attribute access="private" name="modalInformation" type="String" default=""/>
+    <aura:attribute access="private" name="modalError" type="String" default=""/>
+    <aura:attribute name="farmOptions" type="String[]" />
+    <aura:attribute name="selectedFarm" type="String" />
+    <aura:attribute name="selectedOrderAccountname" type="String" /> 
+    <aura:attribute name="selectedOrdername" type="String" />
+    <aura:attribute name="runningUser" type="User" />
+    <aura:attribute name="currentOrderProduct" type="Order_Product__c" />
+    <aura:attribute name="showStockInList" type="Boolean" default="false" />
+    
+    <aura:attribute name="requiredQuantity" type="Integer" default="0" />
+    <aura:attribute name="totalAllocatedQuantity" type="Integer" default="0" />
+    <aura:attribute name="totalRemainingAllocatedQuantity" type="Integer" default="0" />
+     <aura:attribute name="orderteam" type="string"  />
+    <aura:attribute name="OrderTeamRecordUpdate" type="Order__c"  default="{ 'sobjectType': 'Order__c'}"/>
+    <aura:attribute name="isAddTeamOption" type="Boolean" default="false" />
+    <aura:attribute name="loadingSpinner" type="Boolean" default="false" />
+    
+    <!-- Cut stage -->
+    <aura:attribute name="stockins" type="list" />
+    <aura:attribute name="showCutback" type="Boolean" default="false" />
+    <aura:attribute name="unallocatedqty" type="String" /> 
+    <aura:attribute name="allocatedQty" type="integer" default="0"/> 
+    <aura:attribute name="orderproductCutback" type="object" /> 
+    <aura:attribute name="cutbackLoadingSpin" type="Boolean" default="false" />
+    <!--End Cut Stage -->
+    <!--Roll Over-->
+    <aura:attribute name="showRollOver" type="Boolean" default="false" />
+    <aura:attribute name="rollovermessage" type="string" default="" />
+    <aura:attribute name="deliverydate" type="date" />
+    <aura:attribute name="stemqty" type="integer" />
+    <aura:attribute name="shortfallqty" type="integer" />
+    <!--End Rollover -->
+    
+    <!--Shortfall-->
+    <aura:attribute name="showShortfall" type="Boolean" default="false" />
+    <aura:attribute name="shortfallmessage" type="string" default="" />
+    <aura:attribute name="orderproductshortfall" type="object" />
+    <!--End Shortfall-->
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    
+    <center><h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Orders Allocation:</h2></center><br/>
+
+    
+    <!-- ADD HEADER -->       
+    
+    <div  class="slds-grid">        
+        <div class="slds-col">
+            <ui:inputSelect aura:id="farmId"  value="{!v.selectedFarm}">
+                <aura:iteration items="{!v.farmOptions}" var="farm">
+                    <ui:inputSelectOption text="{!farm}" label="{!farm}" />
+                </aura:iteration>
+            </ui:inputSelect>
+        </div>
+        <div class="slds-col"> &nbsp; <!--
+            -->
+        </div>
+        <div class="slds-col">
+            <ui:inputDate aura:id="mySelectedDate" displayDatePicker="true" value="{!v.myDate}"  />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;               
+        </div>
+        <div class="slds-col">&nbsp;</div>
+        <div class="slds-col">
+            <ui:button buttonTitle="Fetch Orders" class="button slds-button_brand" label="Fetch Orders" press="{!c.getInput}"/>
+        </div>
+    </div> 
+    
+    <div>
+        <aura:if isTrue="{! !empty(v.error)}">
+            <ui:message title="Error" severity="error">
+                {!v.error}
+            </ui:message>
+        </aura:if> 
+        <aura:if isTrue="{! !empty(v.information)}">
+            <ui:message title="Information" severity="info" >
+                {!v.information}
+            </ui:message>
+        </aura:if>
+    </div>
+    <lightning:tabset variant="scoped">
+        <lightning:tab label="Unallocated Orders" onactive="{!c.getInput}">
+            <aura:if isTrue="{!not(empty(v.orderProductsListMap))}">
+                <center>
+                    <div class="slds-form-element"> 
+                        <div class="slds-clearfix">
+                            <div class="">
+                                
+                                <lightning:button class="slds-button slds-button--brand" onclick="{!c.selectedOrderProducts}">Allocate</lightning:button>
+                                
+                            </div>
+                        </div>
+                        
+                    </div>
+                </center>
+            </aura:if>
+            <aura:iteration items="{!v.orderProductsListMap}" var="orderMap" indexVar="key"> 
+                
+                <div class="slds-form-element"> 
+                     <div class="slds-clearfix">
+                        <div class="slds-float_right">
+                            <lightning:button class="slds-button slds-button--brand" name="{!orderMap.value}" onclick="{!c.addTeamPopup}">Add Team</lightning:button>
+                        </div>
+                    </div>
+                    <div class="slds-clearfix">
+                        <div class="slds-float_lef">
+                            <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate"> {!orderMap.accountName} </h2>  
+                        </div>
+                    </div>
+                   
+                </div>
+                <br />    
+                
+                <table class="slds-table slds-table--bordered slds-table--striped slds-table--cell-buffer slds-table--fixed-layout">
+                    <thead>
+                        <tr class="slds-text-heading--label">
+                            <th scope="col" style="width:5%;"></th>
+                            <th scope="col"><div class="slds-truncate" title="Variety">Variety</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Issued Qty">Ordered Qty</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Farm Confrimed Qty">Farm Confirmed Qty</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Balance">Balance</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Balance">Available Stock</div></th>
+                            <!--  <th scope="col"><div class="slds-truncate" title="Buckets Allocated">Buckets Allocated</div></th> -->
+                            <!--<th scope="col"><div class="slds-truncate" title="Allocate">Allocate</div></th>-->
+                            <th scope="col"><div class="slds-truncate" title="Allocate">Cut Back</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Rollover">Roll Over</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Email Shortfalls">Email Shortfalls</div></th> 
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Use the Apex model and controller to fetch server side data -->
+                        <aura:iteration items="{!orderMap.value}" var="order">
+                            <tr>
+                                <th>
+                                    <label class="slds-checkbox">
+                                        
+                                        <ui:inputCheckbox text="{!order.orderproducts}" name="{!order}" aura:id="boxPack" value="" change="{!c.checkboxSelect}"/>
+                                        <span class="slds-checkbox--faux" />
+                                        <span class="slds-form-element__label"></span>
+                                    </label>
+                                </th>
+                                <td><div class="slds-truncate" title="{!order.orderproducts.Name}">{!order.orderproducts.Name}</div></td>
+                                <td><div class="slds-truncate" title="{!order.orderproducts.Allocated_Quantity__c}"><lightning:formattedNumber value="{!order.orderproducts.Allocated_Quantity__c}"/></div></td>
+                                <td><div class="slds-truncate" title="{!order.orderproducts.Farm_Quantity__c}"><lightning:formattedNumber value="{!order.orderproducts.Farm_Quantity__c}"/> </div></td>
+                                
+                                <td><div class="slds-truncate" title="{!order.orderproducts.Allocation_Remaining_Qty__c}"><lightning:formattedNumber value="{!order.orderproducts.Allocation_Remaining_Qty__c}"/></div></td>
+                                <td><div class="slds-truncate" title="{!order.availableStock - order.orderproducts.Allocated_Quantity__c}"><lightning:formattedNumber value="{!order.availableStock }"/></div></td>
+                                <!--<td><div class="slds-truncate" title="{!order.orderproducts.Buckets_Allocated__c}">{!order.orderproducts.Buckets_Allocated__c}</div></td>-->
+                                <!--<td>
+                            <div onclick="{!c.allocateBuckets}" data-value="{!order.orderproducts.Id}">
+                                <lightning:button label="Allocate" iconName="" iconPosition="left"  variant="brand" value="{!order.orderproducts.Id}"/>
+                            </div>
+                        </td>-->
+                                <td>
+                                    <!--<aura:if isTrue="{!order.orderproducts.Allocation_Remaining_Qty__c > 0}">-->
+                                        <lightning:button label="Cut Back" value="{!order.orderproducts}" iconName="" iconPosition="left"  variant="brand" onclick="{!c.cutbackVariety}" />
+                                    <!--</aura:if>-->
+                                </td>
+                                <td>
+                                    
+                                    <lightning:button label="Rollover" value="{!order.orderproducts}" iconName="" iconPosition="left"  variant="brand" onclick="{!c.rollOverVariety}" />
+                                    
+                                </td>
+                                <td>
+                                    
+                                    <lightning:button label="Email Shortfall" value="{!order.orderproducts}" iconName="" iconPosition="left"  variant="destructive" onclick="{!c.emailShortfall}" />
+                                    
+                                </td>
+                                
+                                
+                            </tr>
+                        </aura:iteration>
+                    </tbody>
+                </table><br/>
+            </aura:iteration>  
+            <br />
+            <aura:if isTrue="{!not(empty(v.orderProductsListMap))}">
+                <center>
+                    <div class="slds-form-element"> 
+                        <div class="slds-clearfix">
+                            <div class="">
+                                
+                                <lightning:button class="slds-button slds-button--brand" onclick="{!c.selectedOrderProducts}">Allocate</lightning:button>
+                                
+                            </div>
+                        </div>
+                        
+                    </div>
+                </center>
+            </aura:if>
+        </lightning:tab>
+        <lightning:tab label="Allocated Orders" onactive="{!c.getInput}">
+             <aura:if isTrue="{!not(empty(v.allocatedOrderProductsListMap))}">
+                <center>
+                    <div class="slds-form-element"> 
+                        <div class="slds-clearfix">
+                            <div class="">
+                                
+                                <lightning:button class="slds-button slds-button--brand" onclick="{!c.selectedOrderProductsAllocated}">Allocate</lightning:button>
+                                
+                            </div>
+                        </div>
+                        
+                    </div>
+                </center>
+            </aura:if>
+            <aura:iteration items="{!v.allocatedOrderProductsListMap}" var="orderMap" indexVar="key"> 
+                
+                <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate"> {!orderMap.accountName} </h2>      
+                
+                <table class="slds-table slds-table--bordered slds-table--striped slds-table--cell-buffer slds-table--fixed-layout">
+                    <thead>
+                        <tr class="slds-text-heading--label">
+                            <th scope="col" style="width:5%;"></th>
+                            <th scope="col"><div class="slds-truncate" title="Variety">Variety</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Farm Confrimed Qty">Farm Confirmed Qty</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Issued Qty">Issued Qty</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Balance">Balance</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Balance">Available Stock</div></th>
+                            <!--  <th scope="col"><div class="slds-truncate" title="Buckets Allocated">Buckets Allocated</div></th> -->
+                            <!--<th scope="col"><div class="slds-truncate" title="Allocate">Allocate</div></th>-->
+                            <th scope="col"><div class="slds-truncate" title="Allocate">Cut Back</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Rollover">Roll Over</div></th>
+                            <th scope="col"><div class="slds-truncate" title="Email Shortfalls">Email Shortfalls</div></th> 
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Use the Apex model and controller to fetch server side data -->
+                        <aura:iteration items="{!orderMap.value}" var="order">
+                            <tr>
+                                <th>
+                                    <label class="slds-checkbox">
+                                        
+                                        <ui:inputCheckbox text="{!order.orderproducts}" name="{!order}" aura:id="boxPackAllocated" value="" change="{!c.checkboxSelectAllocated}"/>
+                                        <span class="slds-checkbox--faux" />
+                                        <span class="slds-form-element__label"></span>
+                                    </label>
+                                </th>
+                                <td><div class="slds-truncate" title="{!order.orderproducts.Name}">{!order.orderproducts.Name}</div></td>
+                                <td><div class="slds-truncate" title="{!order.orderproducts.Farm_Quantity__c}"><lightning:formattedNumber value="{!order.orderproducts.Farm_Quantity__c}"/> </div></td>
+                                <td><div class="slds-truncate" title="{!order.orderproducts.Allocated_Quantity__c}"><lightning:formattedNumber value="{!order.orderproducts.Allocated_Quantity__c}"/></div></td>
+                                <td><div class="slds-truncate" title="{!order.orderproducts.Allocation_Remaining_Qty__c}"><lightning:formattedNumber value="{!order.orderproducts.Allocation_Remaining_Qty__c}"/></div></td>
+                                <td><div class="slds-truncate" title="{!order.availableStock - order.orderproducts.Allocated_Quantity__c}"><lightning:formattedNumber value="{!order.availableStock }"/></div></td>
+                                <!--<td><div class="slds-truncate" title="{!order.orderproducts.Buckets_Allocated__c}">{!order.orderproducts.Buckets_Allocated__c}</div></td>-->
+                                <!--<td>
+                            <div onclick="{!c.allocateBuckets}" data-value="{!order.orderproducts.Id}">
+                                <lightning:button label="Allocate" iconName="" iconPosition="left"  variant="brand" value="{!order.orderproducts.Id}"/>
+                            </div>
+                        </td>-->
+                                <td>
+                                    <!--<aura:if isTrue="{!order.orderproducts.Allocation_Remaining_Qty__c>0}">-->
+                                        <lightning:button label="Cut Back" value="{!order.orderproducts}" iconName="" iconPosition="left"  variant="brand" onclick="{!c.cutbackVariety}" />
+                                    <!--</aura:if>-->
+                                </td>
+                                <td>
+                                    
+                                    <lightning:button label="Rollover" value="{!order.orderproducts}" iconName="" iconPosition="left"  variant="brand" onclick="{!c.rollOverVariety}" />
+                                    
+                                </td>
+                                <td>
+                                    
+                                    <lightning:button label="Email Shortfall" value="{!order.orderproducts}" iconName="" iconPosition="left"  variant="destructive" onclick="{!c.emailShortfall}" />
+                                    
+                                </td>
+                                
+                                
+                            </tr>
+                        </aura:iteration>
+                    </tbody>
+                </table><br/>
+            </aura:iteration>  
+            <br />
+            <aura:if isTrue="{!not(empty(v.allocatedOrderProductsListMap))}">
+                <center>
+                    <div class="slds-form-element"> 
+                        <div class="slds-clearfix">
+                            <div class="">
+                                
+                                <lightning:button class="slds-button slds-button--brand" onclick="{!c.selectedOrderProductsAllocated}">Allocate</lightning:button>
+                                
+                            </div>
+                        </div>
+                        
+                    </div>
+                </center>
+            </aura:if>
+        </lightning:tab>
+        
+    </lightning:tabset>
+    <aura:if isTrue="{!v.loadingSpinner}">
+        <lightning:spinner alternativeText="Loading" size="large" />
+    </aura:if>
+
+    <!-- ********************************************************************************************** -->
+    
+    
+    <aura:renderIf isTrue="{!v.showStockInList}"> 
+        
+        <div>
+            <aura:if isTrue="{! !empty(v.error)}">
+                <ui:message title="Error" severity="error">
+                    {!v.error}
+                </ui:message>
+            </aura:if> 
+            <aura:if isTrue="{! !empty(v.information)}">
+                <ui:message title="Information" severity="info" >
+                    {!v.information}
+                </ui:message>
+            </aura:if>
+        </div>
+        
+        <div class="">
+            <section role="dialog" tabindex="-1" aria-hidden="true" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container" style="max-width: 70rem; width: 100%">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close"><!--
+                        <svg class="slds-button__icon slds-button__icon_large" aria-hidden="true">
+                            <use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#close" />
+                        </svg> -->
+                            <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Allocate Stock: {!v.selectedOrderAccountname} - {!v.selectedOrdername}</h2>
+                        <p class="slds-m-top_x-small">
+                            Qty to be Allocated: {!v.requiredQuantity}  &nbsp; &nbsp;&nbsp; |&nbsp; &nbsp;&nbsp; Allocated Qty: {!v.totalAllocatedQuantity} &nbsp; &nbsp;&nbsp; | &nbsp; &nbsp;&nbsp; Qty not Allocated: {!v.requiredQuantity - v.totalAllocatedQuantity} <br/>
+                            <aura:if isTrue="{! !empty(v.modalError)}">
+                                <ui:message title="Error" severity="error">
+                                    {!v.modalError}
+                                </ui:message>
+                            </aura:if> 
+                            <aura:if isTrue="{! !empty(v.modalInformation)}">
+                                <ui:message title="Information" severity="info">
+                                    {!v.modalInformation}
+                                </ui:message>
+                            </aura:if> 
+                        </p>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                         <aura:iteration items="{!v.stockInList}" var="stock" indexVar="key">
+                             <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">        {!stock.key} </h2>
+                        <table class="slds-table slds-table--bordered slds-table--striped slds-table--cell-buffer slds-table--fixed-layout">
+                            <thead>
+                                <tr class="slds-text-heading--label">
+                                    <th scope="col"><div class="slds-truncate" title="Stock Age">Stock Age (Hrs)</div></th>
+                                    <th scope="col"><div class="slds-truncate" title="Current Qty">Available Qty</div></th>
+                                    <th scope="col"><div class="slds-truncate" title="Allocate Qty">Allocate Qty</div></th>
+                                    <th scope="col"><div class="slds-truncate" title="Remaining Qty">Remaining Qty</div></th>
+                                     <!--<th scope="col"><div class="slds-truncate" title="Bucket">Bucket</div></th>
+                                   <th scope="col"><div class="slds-truncate" title="Allocate All ">Allocate All</div></th> -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Use the Apex model and controller to fetch server side data -->
+                                <aura:iteration items="{!stock.value}" var="currentStock">
+                                    <tr>
+                                        <td><div class="slds-truncate" title="{!currentStock.Stock_Age__c}">{!currentStock.Flower_Age__c}</div></td>
+                                        <td><div class="slds-truncate" title="{!currentStock.Remaining_Allocated_Quantity__c}"><lightning:formattedNumber value="{!currentStock.Remaining_Allocated_Quantity__c}"/> </div></td>
+                                        <td><div class="slds-truncate" >
+                                            <ui:inputNumber aura:id="currentStockid"   labelClass="{!currentStock.Id}" value="{!currentStock.New_Allocation__c}" change="{!c.calculateTotal}" />
+                                            </div></td>
+                                        <td><div class="slds-truncate" title="{!currentStock.Remaining_Allocated_Quantity__c}"> <lightning:formattedNumber value="{!currentStock.Remaining_Allocated_Quantity__c  - (currentStock.New_Allocation__c !=null ? currentStock.New_Allocation__c : 0  )}"/></div></td>
+                                        <!-- <td><div class="slds-truncate" title="{!currentStock.Bucket_Id__c}">{!currentStock.Bucket_Id__c}</div></td>
+                                       <td><div class="slds-truncate" >
+                                            <ui:inputCheckbox aura:id="checkbox" value="" name="{!currentStock}" change="{!c.onCheck}"/>
+                                            </div>
+                                        </td>  -->
+                                    </tr>
+                                    </aura:iteration>
+                            </tbody>
+                             </table><br/>
+                        </aura:iteration>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <ui:button class="button slds-button_neutral" label="Cancel" press="{!c.cancelPopup}"/>   
+                        <!-- <ui:button buttonTitle="Auto Allocate" aura:id="autoAllocationButton" class="button slds-button_brand" label="Auto Allocate" /> 
+                        <ui:button buttonTitle="Auto Allocate" aura:id="autoAllocationButton" class="button slds-button_brand" label="Auto Allocate" press="{!c.autoAllocateBuckets}"/>     -->                  
+                        <ui:button buttonTitle="Finish Allocation" aura:id="finishAllocationButton" class="button slds-button_brand" label="Finish Allocation" press="{!c.finishAllocatingBuckets}"/>
+                        
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </div>
+        
+    </aura:renderIf> 
+    <aura:renderIf isTrue="{!v.showCutback}">
+        <!-- MODAL BOX Start From Here --> 
+        <div role="dialog" tabindex="-1" aria-labelledby="header99" class="slds-modal slds-fade-in-open ">
+            <div class="slds-modal__container  slds-p-top_xx-large"  style="max-width: 60rem !important; width:60% !important;">
+                <!--  MODAL BOX HEADER Part Start From Here -->
+                <div class="slds-modal__header">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse" title="Close" onclick="{!c.closeModel}">
+                        X
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="header99" class="slds-text-heading--medium">Cut Back</h2>
+                </div>
+                <!-- MODAL BOX BODY Part Start From Here -->
+                <div class="slds-modal__content slds-p-around--medium">
+                    <article class="slds-card">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <span class="slds-icon_container slds-icon-standard-contact" title="description of icon when needed">
+                                        
+                                    </span>
+                                </div>
+                                <div class="slds-media__body">
+                                    
+                                    <div class="slds-grid slds-gutters slds-size_12-of-12">
+                                        <div class="slds-col slds-size_1-of-4">
+                                            <span>
+                                                <a href="javascript:void(0);" class="slds-card__header-link slds-truncate" title="[object Object]">
+                                                    <span class="slds-text-heading_small">Quantity to be Allocated {!v.unallocatedqty} </span>
+                                                </a>
+                                            </span>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-4">
+                                            <span>
+                                                <a href="javascript:void(0);" class="slds-card__header-link slds-truncate" title="[object Object]">
+                                                    <span class="slds-text-heading_small" style="margin-left:10em ">Quantity Allocated {!v.allocatedQty} </span>
+                                                </a>
+                                            </span>
+                                        </div>
+                                        <div class="slds-col slds-size_1-of-4">
+                                            <span>
+                                                <a href="javascript:void(0);" class="slds-card__header-link slds-truncate" title="[object Object]">
+                                                    <span class="slds-text-heading_small" style="margin-left:10em ">Unallocated Quantity {! v.unallocatedqty - v.allocatedQty} </span>
+                                                </a>
+                                            </span>
+                                            
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                            </header>
+                            
+                        </div>
+                        
+                        
+                    </article>
+                    <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                            <table class="slds-table slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped " role="grid" style="width:100%;">
+                                <thead>
+                                    <tr class="slds-line-height--reset">
+                                        
+                                        
+                                        <th scope="col"  class="slds-text-title--caps">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Type of Order">Variety</span>
+                                                
+                                                <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Flower Age">Flower Age</span>
+                                                
+                                                <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                            </a>
+                                            
+                                        </th>
+                                        <th scope="col"   class="slds-is-sortable slds-text-title--caps">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Available Quantity">Available Quantity</span>
+                                                
+                                                <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                            </a>
+                                        </th>
+                                        
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Allocate Quantity">Allocate Quantity</span>
+                                                
+                                                <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                            </a>
+                                        </th>
+                                        <th  class="slds-text-title--caps" scope="col">
+                                            <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                                <span class="slds-truncate" title="Remaining Quantity">Remaining Quantity</span>
+                                                
+                                                <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                            </a>
+                                        </th>
+                                        
+                                        
+                                        
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <aura:iteration items="{!v.stockins}" var="stckins"> 
+                                        <tr class="slds-hint-parent">
+                                            
+                                            <td role="gridcell" >
+                                                
+                                                <span class="slds-grid slds-grid--align-spread">
+                                                    <span class="slds-truncate" title="{!stckins.Flower_Variety__r.Name}">{!stckins.Flower_Variety__r.Name}</span>
+                                                </span>
+                                            </td>
+                                            <td role="gridcell" >
+                                                
+                                                <span class="slds-grid slds-grid--align-spread">
+                                                    <span class="slds-truncate" title="{!stckins.Flower_Age__c}">{!stckins.Flower_Age__c}</span>
+                                                </span>
+                                            </td>
+                                            <td role="gridcell" >
+                                                
+                                                <span class="slds-grid slds-grid--align-spread">
+                                                    <span class="slds-truncate" title="{!stckins.Quantity__c}">{!stckins.Quantity__c}</span>
+                                                </span>
+                                            </td>
+                                            
+                                            
+                                            <td role="gridcell" >
+                                                
+                                                <span class="slds-grid slds-grid--align-spread">
+                                                    <span class="slds-truncate" title="{!stckins.Id}">
+                                                        
+                                                        <lightning:input onblur="{!c.updateCutbackQty}" aura:id="cutbackqty"   value="{!stckins.New_Allocation__c}" variant="label-hidden" />
+                                                    </span>
+                                                    
+                                                </span> 
+                                            </td>
+                                            <td role="gridcell" >
+                                                
+                                                <span class="slds-grid slds-grid--align-spread">
+                                                    <span class="slds-truncate" title="{!stckins.Remaining_Allocated_Quantity__ce}">{!stckins.Remaining_Allocated_Quantity__c}</span>
+                                                </span>
+                                            </td>
+                                            
+                                        </tr>
+                                        
+                                    </aura:iteration>
+                                    <aura:if isTrue="{!empty(v.stockins)}">
+                                        
+                                        <tr class="slds-hint-parent " aura:id="showRecords">
+                                            <td role="gridcell" >
+                                                
+                                                <span class="slds-grid slds-grid--align-spread">
+                                                    <span class="slds-truncate" title="No record to be displayed">No record to be displayed</span>
+                                                    
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        
+                                    </aura:if>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    
+                    
+                </div>
+                <!-- MODAL BOX FOOTER Part Start From Here -->
+                <div class="slds-modal__footer">
+                    <lightning:button class="slds-button slds-button_destructive"  onclick="{!c.closeModel}">Cancel</lightning:button>
+                    <lightning:button variant="brand" class="" onclick="{!c.submitCutBack}">Save </lightning:button>
+                </div>
+                <aura:if isTrue="{!v.cutbackLoadingSpin}">
+                	<lightning:spinner alternativeText="Loading" size="large" />
+                </aura:if>
+            </div>
+        </div>
+        <div class="slds-backdrop slds-backdrop--open"></div>
+        <!-- MODAL BOX Part END Here -->
+        
+    </aura:renderIf>
+    <aura:renderIf isTrue="{!v.showRollOver}">
+        <!-- MODAL BOX Start From Here --> 
+        <div role="dialog" tabindex="-1" aria-labelledby="header99" class="slds-modal slds-fade-in-open ">
+            <div class="slds-modal__container  slds-p-top_xx-large"  style="max-width: 60rem !important; width:60% !important;">
+                <!--  MODAL BOX HEADER Part Start From Here -->
+                <div class="slds-modal__header">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse" title="Close" onclick="{!c.closeModel}">
+                        X
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="header99" class="slds-text-heading--medium">Rollover</h2>
+                </div>
+                <!-- MODAL BOX BODY Part Start From Here -->
+                <div class="slds-modal__content slds-p-around--medium">
+                    <div class="slds-form slds-form_stacked">
+                        <div class="slds-form-element__group ">
+                            <div class="slds-grid slds-gutters">
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        <label class="slds-form-element__label" for="input-unique-id">Delivery Start Date</label>
+                                        <div class="slds-form-element__control">
+                                            <ui:inputDate displayDatePicker="true" value="{!v.deliverydate}" class="slds-input" format="DD/MM/YYYY"  />
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <div class="slds-form-element">
+                                        
+                                        <div class="slds-form-element__control">
+                                            <lightning:input type="number"  value="{!v.stemqty}" name="input1" label="Stem Quantity"  />
+                                        </div>
+                                    </div>
+                                </div>                                
+                            </div>
+                            <br />
+                            <lightning:inputRichText value="{!v.rollovermessage}" placeholder="Type comment for rollover" />
+                        </div>
+                    </div>
+                   
+                </div>
+                <!-- MODAL BOX FOOTER Part Start From Here -->
+                <div class="slds-modal__footer">
+                    <lightning:button class="slds-button slds-button_destructive"  onclick="{!c.closeModel}">Cancel</lightning:button>
+                    <lightning:button variant="brand" class="" onclick="{!c.submitRollOver}">Save </lightning:button>
+                </div>
+            </div>
+        </div>
+        <div class="slds-backdrop slds-backdrop--open"></div>
+            <!-- MODAL BOX Part END Here -->
+    
+    </aura:renderIf>
+    <aura:renderIf isTrue="{!v.showShortfall}">
+        <!-- MODAL BOX Start From Here --> 
+        <div role="dialog" tabindex="-1" aria-labelledby="header99" class="slds-modal slds-fade-in-open ">
+            <div class="slds-modal__container  slds-p-top_xx-large"  style="max-width: 60rem !important; width:60% !important;">
+                <!--  MODAL BOX HEADER Part Start From Here -->
+                <div class="slds-modal__header">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse" title="Close" onclick="{!c.closeModel}">
+                        X
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="header99" class="slds-text-heading--medium">Email Shortfall</h2>
+                </div>
+                <!-- MODAL BOX BODY Part Start From Here -->
+                <div class="slds-modal__content slds-p-around--medium">
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <div class="slds-form-element">
+                                
+                                <div class="slds-form-element__control">
+                                    <lightning:input type="number"  value="{!v.shortfallqty}" name="input1" label="Shortfall Quantity"  />
+                                </div>
+                            </div>
+                        </div>                                
+                    </div>
+                    <br />
+                    <div class="slds-grid slds-wrap">
+                        <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                            <lightning:inputRichText value="{!v.shortfallmessage}" placeholder="Type reason for shortfall"/>
+                        </div>
+                    </div>
+                    
+                    
+                    
+                </div>
+                <!-- MODAL BOX FOOTER Part Start From Here -->
+                <div class="slds-modal__footer">
+                    <lightning:button class="slds-button slds-button_destructive"  onclick="{!c.closeModel}">Cancel</lightning:button>
+                    <lightning:button variant="brand" class="" onclick="{!c.submitEmail}">Send</lightning:button>
+                </div>
+            </div>
+        </div>
+        <div class="slds-backdrop slds-backdrop--open"></div>
+        <!-- MODAL BOX Part END Here -->
+        
+    </aura:renderIf>
+    <aura:if isTrue="{!v.isAddTeamOption}">
+        <!-- MODAL BOX Start From Here --> 
+        <div role="dialog" tabindex="-1" aria-labelledby="header99" class="slds-modal slds-fade-in-open ">
+            <div class="slds-modal__container  slds-p-top_xx-large"  style="max-width: 60rem !important; width:60% !important;">
+                <!--  MODAL BOX HEADER Part Start From Here -->
+                <div class="slds-modal__header">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse" title="Close" onclick="{!c.closeAddTeam}">
+                        X
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="header99" class="slds-text-heading--medium">Add Team </h2>
+                </div>
+                <!-- MODAL BOX BODY Part Start From Here -->
+                <div class="slds-modal__content slds-p-around--medium">
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <div class="slds-form-element">
+                                
+                                <div class="slds-form-element__control">
+                                    <lightning:input type="text"  value="{!v.orderteam}" name="input1" label="Team"  />
+                                </div>
+                            </div>
+                        </div>                                
+                    </div>
+                    <br />
+                    
+                </div>
+                <!-- MODAL BOX FOOTER Part Start From Here -->
+                <div class="slds-modal__footer">
+                    <lightning:button class="slds-button slds-button_destructive"  onclick="{!c.closeAddTeam}">Cancel</lightning:button>
+                    <lightning:button variant="brand" class="" onclick="{!c.addOrderTeam}">Submit</lightning:button>
+                </div>
+            </div>
+        </div>
+        <div class="slds-backdrop slds-backdrop--open"></div>
+        <!-- MODAL BOX Part END Here -->
+        
+    </aura:if>
+    
+</aura:component>

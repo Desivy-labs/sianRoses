@@ -1,0 +1,109 @@
+<apex:page standardController="Reject_Analysis__c" extensions="RejectAnalysisController"  sidebar="false" showheader="false"  lightningStylesheets="true">
+    <apex:slds /> 
+    <apex:form id="theForm">
+      <apex:includeScript value="{!$Resource.jquery331}"/>
+        
+      <apex:pageBlock title="CAPTURE FIELD REJECTS" >
+           
+          <apex:pageBlockButtons location="bottom" >
+              <apex:commandButton value="Save" action="{!saveRejectAnalysis}"  rerender="theForm"/> 
+          </apex:pageBlockButtons>
+                  <apex:pageMessages id="messages"></apex:pageMessages> 
+
+         <apex:actionFunction name="fetchVariety" action="{!fetchVariety}" reRender="flower">
+         </apex:actionFunction>
+        <apex:pageBlock title="Greenhouse Information">
+            <apex:pageBlockSection columns="3">
+                <apex:pageBlockSectionItem > 
+                <c:AutoComplete returnValue="{!RejectAnalysis.Greenhouse__c}" for="greenhouse" 
+                                    componentLabel="GreenHouse" labelStyleClass="slds-form-element__label"
+                                    sObject="Greenhouse__c" label="name" value="Id" 
+                                    details="Farm__c" 
+                                    whereClause="Farm__c ='{!userFarm}'" limitClause="15">
+                        <apex:inputText required="true" id="greenhouse"   />
+                        
+                    </c:AutoComplete>  
+                </apex:pageBlockSectionItem>
+                   <apex:pageBlockSectionItem > 
+                 <apex:commandButton rerender="flower,messages" status="status" action="{!fetchVariety}" value="Fetch Variety" />
+                    <apex:actionStatus id="status">
+                        <apex:facet name="start">
+                            <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; opacity: 0.25; z-index: 1000; background-color: black;">
+                                &nbsp;
+                            </div>
+                            <div style="position: fixed; left: 0; top: 0; bottom: 0; right: 0; z-index: 1001; margin: 15% 50%">
+                                <div style="display: inline-block; padding: 2px; background-color: #fff; width: 125px;">
+                                    <img src="/img/loading.gif" style="float: left; margin: 8px;" />
+                                    <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                </div>
+                            </div>
+                        </apex:facet>
+                    </apex:actionStatus>
+             
+                </apex:pageBlockSectionItem>
+                
+                   <apex:pageBlockSectionItem > 
+            
+                <apex:selectList value="{!selectedVariety}" size="1" label="Flower Variety" id="flower">
+                    	<apex:selectOptions value="{!ghVarieties}"/>
+               </apex:selectList>
+                
+                </apex:pageBlockSectionItem>
+                
+             </apex:pageBlockSection>
+        </apex:pageBlock>
+               
+        <apex:pageBlock title="Diseases">
+            <apex:pageBlockSection >
+                <apex:inputField value="{!RejectAnalysis.Bot__c}"/>
+                <apex:inputField value="{!RejectAnalysis.PM_Dry__c}"/>
+                <apex:inputField value="{!RejectAnalysis.DM__c}"/>
+                <apex:inputField value="{!RejectAnalysis.PM_Fresh__c}"/>
+                
+                <apex:inputField value="{!RejectAnalysis.Leaf_Burn__c}"/>
+                <apex:inputField value="{!RejectAnalysis.PM_Neck__c}"/>
+                <apex:inputField value="{!RejectAnalysis.SM__c}"/>
+                <apex:inputField value="{!RejectAnalysis.PM__c}"/>
+                
+                
+                
+            </apex:pageBlockSection>
+            
+        </apex:pageBlock>
+        <apex:pageBlock title="Pests">
+            <apex:pageBlockSection >
+                <apex:inputField value="{!RejectAnalysis.Aphid__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Thrip__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Caterpillar__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Thrip_Dam__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Mite__c}"/>
+                
+            </apex:pageBlockSection>   
+        </apex:pageBlock>
+        
+        <apex:pageBlock title="Damages">
+            <apex:pageBlockSection >
+                <apex:inputField value="{!RejectAnalysis.Bent_Weak__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Opens__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Broken__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Peican__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Bull_Head__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Short__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Damages__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Wilt__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Offtype__c}"/>
+                
+            </apex:pageBlockSection> 
+        </apex:pageBlock>
+        
+       <apex:pageBlock title="Other">
+            <apex:pageBlockSection >
+                <apex:inputField value="{!RejectAnalysis.Bud_Wood__c}"/>
+                <apex:inputField value="{!RejectAnalysis.Market_Rejects__c}"/>
+            </apex:pageBlockSection>   
+        </apex:pageBlock>
+        
+      </apex:pageBlock>  
+    </apex:form>
+ 
+</apex:page>

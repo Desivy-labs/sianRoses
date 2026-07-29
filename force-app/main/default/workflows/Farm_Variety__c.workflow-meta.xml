@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates>
+        <fullName>update_Farm_Agriflora</fullName>
+        <field>Farm_Name__c</field>
+        <literalValue>Agriflora</literalValue>
+        <name>update Farm Agriflora</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_Farm_Equator</fullName>
+        <field>Farm_Name__c</field>
+        <literalValue>Equator</literalValue>
+        <name>update Farm Equator</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_Farm_Maasai</fullName>
+        <field>Farm_Name__c</field>
+        <literalValue>Maasai</literalValue>
+        <name>update Farm Maasai</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <rules>
+        <fullName>Farm Variety Update Agriflora Name</fullName>
+        <actions>
+            <name>update_Farm_Agriflora</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Farm_Variety__c.Farm__c</field>
+            <operation>equals</operation>
+            <value>AKL</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Farm_Variety__c.Farm_Name__c</field>
+            <operation>equals</operation>
+        </criteriaItems>
+        <description>Farm Variety Update Agriflora Name</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Farm Variety Update Equator Name</fullName>
+        <actions>
+            <name>update_Farm_Equator</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Farm_Variety__c.Farm__c</field>
+            <operation>equals</operation>
+            <value>EFL</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Farm_Variety__c.Farm_Name__c</field>
+            <operation>equals</operation>
+        </criteriaItems>
+        <description>Farm Variety Update Equator Name</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Farm Variety Update Maasai Name</fullName>
+        <actions>
+            <name>update_Farm_Maasai</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Farm_Variety__c.Farm__c</field>
+            <operation>equals</operation>
+            <value>MFKL</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Farm_Variety__c.Farm_Name__c</field>
+            <operation>equals</operation>
+        </criteriaItems>
+        <description>Farm Variety Update Maasai Name</description>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+</Workflow>

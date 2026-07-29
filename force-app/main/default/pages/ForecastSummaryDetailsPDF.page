@@ -1,0 +1,106 @@
+<apex:page controller="ForecastSummary" renderAs="PDF"  applyBodyTag="true" standardStylesheets="true">
+  <apex:stylesheet value="{!URLFOR($Resource.pdfStyle, 'pdfStyle.css')}"/>
+
+    
+  <apex:pageBlock >
+      <table  width="100%">
+          <tr>
+              
+              <td> <p style="text-transform: uppercase;font-weight: bold;">
+                   {!$User.FarmText__c +' Flowers LTD'}<br />
+                   Daily Forecast Summary<br />
+                </p>   
+              </td>
+              <td>
+                  <p style="">
+                      Selected Week : {!$CurrentPage.parameters.selectWeek}
+                  </p>
+              </td>
+          </tr> 
+      </table>
+        
+    </apex:pageBlock>
+    <apex:pageBlock >
+        <apex:repeat value="{!fetchDetailsForecastRecord.classifications}" var="clas">
+            <h2>
+                {!IF(contains(clas, "STD"), "STANDARD", "SPRAY")}
+            </h2>
+            <table border="1" align="center" width="100%" class="reconciliation" cellpadding="5">
+                <thead>
+                    <tr>
+                        <th class="reconciliation">VARIETY</th>
+                        <th class="reconciliation"> 
+                            <apex:outputText value="{0,date,dd/MM/yyyy}">
+                                <apex:param value="{!fetchDetailsForecastRecord.weekDates.mondayDate}" /> 
+                            </apex:outputText>
+                        </th>
+                        <th class="reconciliation">
+                            <apex:outputText value="{0,date,dd/MM/yyyy}">
+                                <apex:param value="{!fetchDetailsForecastRecord.weekDates.tuesdayDate}" /> 
+                            </apex:outputText>
+                        </th>
+                        <th class="reconciliation">
+                            <apex:outputText value="{0,date,dd/MM/yyyy}">
+                                <apex:param value="{!fetchDetailsForecastRecord.weekDates.wednesdayDate}" /> 
+                            </apex:outputText>
+                            
+                        </th>
+                        <th class="reconciliation">
+                            <apex:outputText value="{0,date,dd/MM/yyyy}">
+                                <apex:param value="{!fetchDetailsForecastRecord.weekDates.thursdayDate}" /> 
+                            </apex:outputText>
+                            
+                        </th>
+                        <th class="reconciliation">
+                            <apex:outputText value="{0,date,dd/MM/yyyy}">
+                                <apex:param value="{!fetchDetailsForecastRecord.weekDates.fridayDate}" /> 
+                            </apex:outputText>
+                            
+                        </th>
+                        <th class="reconciliation">
+                            <apex:outputText value="{0,date,dd/MM/yyyy}">
+                                <apex:param value="{!fetchDetailsForecastRecord.weekDates.saturdayDate}" /> 
+                            </apex:outputText>
+                        </th>
+                        <th class="reconciliation">
+                            <apex:outputText value="{0,date,dd/MM/yyyy}">
+                                <apex:param value="{!fetchDetailsForecastRecord.weekDates.sundayDate}" /> 
+                            </apex:outputText>
+                        </th>
+                        <th class="reconciliation">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <apex:repeat value="{!fetchDetailsForecastRecord.mapForecastClass[clas]}" var="fcast">
+                        <tr>
+                            <td nowrap="nowrap" class="reconciliation">{!fcast.FlowerName}</td>
+                            <td class="reconciliation">{!fcast.mondayQty}</td>
+                            <td class="reconciliation">{!fcast.tuesdayQty}</td>
+                            <td class="reconciliation">{!fcast.wednesdayQty}</td>
+                            <td class="reconciliation">{!fcast.thursdayQty}</td>
+                            <td class="reconciliation">{!fcast.fridayQty}</td>
+                            <td class="reconciliation">{!fcast.saturdayQty}</td>
+                            <td class="reconciliation">{!fcast.sundayQty}</td>
+                            <td class="reconciliation">{!fcast.TotalForecast}</td>
+                            
+                        </tr>
+                    </apex:repeat>
+                    <tr>
+                    	<th class="reconciliation" >Total</th>
+                        <td>{!fetchDetailsForecastRecord.forecastTotals[clas].mondayTotal}</td>
+                        <td>{!fetchDetailsForecastRecord.forecastTotals[clas].tuesdayTotal}</td>
+                        <td>{!fetchDetailsForecastRecord.forecastTotals[clas].wednesdayTotal}</td>
+                        <td>{!fetchDetailsForecastRecord.forecastTotals[clas].thurdayTotal}</td>
+                        <td>{!fetchDetailsForecastRecord.forecastTotals[clas].fridayTotal}</td>
+                        <td>{!fetchDetailsForecastRecord.forecastTotals[clas].saturdayTotal}</td>
+                        <td>{!fetchDetailsForecastRecord.forecastTotals[clas].sundayTotal}</td>
+                        
+                    </tr>
+                </tbody>
+            </table>
+        </apex:repeat>
+    </apex:pageBlock>
+   
+
+  
+</apex:page>

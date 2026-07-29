@@ -1,0 +1,179 @@
+<apex:page standardController="Stock_In__c" docType="html-5.0" applyHtmlTag="false" showHeader="false"  extensions="ExportStoreController" standardStylesheets="true"  title="Stock in to Export Store" renderAs="pdf">
+ 
+    <head>
+        
+   
+  <style>
+      @page 
+      {
+        size: 182mm 230mm;
+        
+      }
+       div.header 
+      {
+          padding: 10px;
+          position: running(header);
+      }
+      div.footer 
+      {
+          display: block;
+          padding: 5px;
+          position: running(footer);
+      }
+      table, th, td 
+      {
+            border-collapse: collapse;
+      }
+     
+      th
+      {
+          
+          text-align: left;
+      }
+      td
+      {
+          font-weight: bold;font-size: 1.8em;
+      }
+      table#detailsBox 
+      {
+          border: 0px;
+          
+          
+      }
+      .center 
+      {
+          margin: auto;
+          width: 100%;
+          text-align: center;    
+      }
+       .left 
+      {
+          margin: auto;
+          width: 100%;
+          text-align: left;    
+      }
+      .page-break 
+      {
+        display:block;
+        page-break-after:always;
+      }
+      .fontsize
+      {
+        font-size: 16px;
+      }
+      .headerName
+      {
+          word-break: break-all;
+          
+      }
+      .content
+      {
+          height: 100%;
+      }
+    </style>
+    
+     </head>
+    
+
+    
+  <!-- CONTENT -->  
+    
+   
+ <apex:repeat value="{!totalBoxesList}" var="box" > 
+     
+     
+<div class="content">  
+     <div class=" content center page-break " >
+          <table   id="detailsBox" border="1" width="100%">
+               <tr>
+                   <td  colspan="2"  style="text-align: center;font-size: 1.2em;font-weight: bold;padding:0px;text-transform: uppercase;line-height: 1.45;" class="headerName">
+                       <strong> <h1>{!accountName}</h1>
+                       {!IF(NOT(ISBLANK(subAccount)),'<h2>'+subAccount+'</h2>','')}
+                       </strong> 
+                   </td>
+               </tr>
+              <apex:variable var="del" value="{!deliveryDetails}"  rendered="{!deliveryDetails != null}">
+                   <tr>
+                       <td  colspan="2"  nowrap="false" class="fontsize" style="text-align: center;font-weight: bold;font-size: 1.8em; padding-bottom: 15px; padding-top: 15px;">{!deliveryDetails}</td>
+                  </tr>
+              </apex:variable>
+         <apex:variable var="c" value="{!orderType}"  rendered="{!orderType == 'Rainbow'}">
+             <tr><td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 1.8em; padding-bottom: 15px; padding-top: 15px;"><strong>  RAINBOW BOX </Strong></td></tr>
+             <tr><td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 1.8em; padding-bottom: 15px; padding-top: 15px;"><strong> {!totalPackrate} STEMS</strong> </td></tr>
+             <tr>
+                 <td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 1.8em; padding-bottom: 15px; padding-top: 15px;">
+                    <strong>
+                      <apex:repeat value="{!mixedRainboxLength}" var="leng" > 
+                         LENGTH:   {!leng} 
+                     </apex:repeat>
+                     </strong>
+                 </td>
+             </tr> 
+            <tr>
+                <td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 2em; padding-bottom: 15px; padding-top: 15px; text-transform: uppercase;"><strong> {!deliveryDate}</strong></td>
+            </tr> 
+         </apex:variable>
+         
+         <apex:variable var="c" value="{!orderType}"  rendered="{!orderType == 'Mixed boxes'}"> 
+             <tr>
+                 <td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 1.8em; padding-bottom: 10px; padding-top: 10px;">
+                 <strong>  {!IF(NOT(ISBLANK(typeoforder)),typeoforder,'MIXED BOX')}  </strong>
+                 </td>
+             </tr>
+             <tr>
+                    <td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 1.8em; padding-bottom: 10px; padding-top: 10px;">
+                    <strong> {!totalPackrate} STEMS</strong> 
+                    </td>
+             </tr>
+             <tr>
+                 <td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 1.8em; padding-bottom: 10px; padding-top: 10px;">
+                  <strong>
+                      <apex:repeat value="{!mixedRainboxLength}" var="leng" > 
+                         LENGTH: {!leng}
+                     </apex:repeat>
+                  </strong>
+                 </td>
+             </tr>
+            <tr>
+                <td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 2em; padding-bottom: 5px; padding-top: 5px; text-transform: uppercase;"><strong> {!deliveryDate}</strong></td>
+            </tr>
+         </apex:variable>
+         
+          <apex:variable var="c" value="{!orderType}"  rendered="{!orderType != 'Mixed boxes' && orderType != 'Rainbow'}">
+            
+                  <apex:repeat value="{!products}" var="prod">
+                      <tr>
+                          <td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 2em; padding-bottom: 10px; padding-top: 10px; text-transform: uppercase;"><strong> {!prod.variety} cm </strong></td>
+                      </tr>
+                      <tr>
+                          <td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 2em; padding-bottom: 10px; padding-top: 10px; text-transform: uppercase;"><strong> {!prod.packRate} Stems</strong></td>
+                       </tr>
+                       <tr>
+                          <td class="fontsize" colspan="2" style="text-align: center;font-weight: bold;font-size: 2em; padding-bottom: 10px; padding-top: 10px; text-transform: uppercase;"><strong> {!deliveryDate}</strong></td>
+                      </tr>
+                  </apex:repeat>
+                     
+                            
+
+         </apex:variable>  
+
+                <tr > 
+                  <td style="padding-bottom: 1px; padding-top: 4px;"> 
+                  <apex:image url="{!boxToQRCode[box]}" width="200px" rendered="{!boxToQRCode[box]!=null}"/>
+                  </td> 
+                  <td style="padding-bottom: 5px; padding-top: 5px;"> <img src="{!$Resource.plainLogo}" width="200px"  /> </td>
+                </tr>
+                <tr style="text-align: center;font-weight: bold;font-size: 1.3em;">
+                    <td>{!boxLabelFarm} </td>
+                    <td class="fontsize">Box  {!box} of {!totalBoxes}</td>
+                </tr>
+                <tr>
+                    <td colspan="2"><apex:outputText style="font-style:bold; font-size: 0.5em;" value="{!expBox}" ></apex:outputText></td>
+                </tr>
+         </table>
+        
+    </div>
+   
+</div>
+ </apex:repeat>
+</apex:page>

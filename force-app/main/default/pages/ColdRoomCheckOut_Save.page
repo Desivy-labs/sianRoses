@@ -1,0 +1,38 @@
+<apex:page standardController="Stock_Out__c" docType="html-5.0" cache="false" standardStylesheets="true" 
+            extensions="ColdRoomCheckOutController"  title="Stock out Of the ColdRoom" lightningStylesheets="true"  
+            showHeader="false" sidebar="false" showQuickActionVfHeader="false" showChat="false">
+    
+    
+<apex:sectionHeader title="Stock Out of the ColdRoom" subtitle="Step 2 of 2"/>
+  
+      <apex:form >
+          <apex:pageMessages ></apex:pageMessages>  
+              
+        <apex:pageBlock title="Capture Stock Out Details" mode="edit">
+ 
+              <apex:pageBlockButtons location="bottom" >
+                 <apex:commandButton action="{!newScan}"  value="Cancel & New Scan"/>
+                  <apex:commandButton action="{!saveStockOut}"  value="Save Stock Out"/>
+        
+            </apex:pageBlockButtons> 
+             
+                    
+             <apex:pageBlockSection title="Enter Stock Out Quantity" columns="1">
+                 <apex:inputField value="{!stockOut.Quantity__c}" />
+                 
+            </apex:pageBlockSection>
+            
+            <apex:pageBlockSection title="Stock Out Details" columns="2">
+                
+                 <apex:outputField value="{!stockOut.Bucket_ID__c}"/>
+                  <apex:outputField value="{!stockOut.Inventory__c}"/>
+                 <apex:outputField value="{!stockOut.Product__c}"/>
+                 <apex:outputField value="{!stockOut.Farm__c }"/>
+                 <apex:outputField value="{!stockOut.Greenhouse__c }"/>
+            </apex:pageBlockSection>     
+                 
+               
+            
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

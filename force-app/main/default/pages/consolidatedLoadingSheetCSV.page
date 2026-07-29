@@ -1,0 +1,61 @@
+<apex:page controller="consolidatedOrderProductForSheets" contentType="application/vnd.ms-excel#loadingSheet{!TODAY()}.xls" cache="true" >
+    
+    
+        
+
+    
+
+    <apex:pageBlock > 
+        <apex:outputLabel >
+            <apex:pageBlockTable value="{!orderProduct}" var="Oprd" border="1px solid black" align="center" width="100%" styleClass="styletable">
+                <apex:column styleClass="inBorder">
+                    <apex:facet name="header">Customer</apex:facet>
+                    <apex:outputText >{!Oprd.order__r.Account__r.Name}</apex:outputText>
+                </apex:column>
+
+                
+                <apex:column style="text-align: center;"  value="{!Oprd.order__r.Drop_Point__c}"/>
+                <apex:column style="text-align: center;"  value="{!Oprd.Boxes__c}"/>
+                
+                
+      
+            </apex:pageBlockTable>
+            
+            
+        </apex:outputLabel>
+    </apex:pageBlock>
+
+
+    
+
+    <br/> <br/>
+    
+ <div class="sign" align="right" style="font-size:95%">
+     <table>
+         <tr><th>LOADED BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>TURNBOY BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>SECURITY BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>DRIVER BY: </th><th>____________________</th>
+         </tr>
+         <tr><th>TRUCK: </th><th>____________________<br/>   </th>
+           
+         </tr>
+         
+
+     
+     </table>
+     <table>
+                  <tr><th>REMARKS: </th><th>__________________________________________________________________</th>
+             
+         </tr>
+         
+    </table>
+ </div>
+      
+      
+    
+   
+</apex:page>

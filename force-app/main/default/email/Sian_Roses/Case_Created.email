@@ -1,0 +1,9 @@
+Dear {!Case.Contact},
+
+We have received your ticket and we are working on it.
+
+Ticket Number: {!Case.CaseNumber}
+
+
+Regards,
+Sian Roses.

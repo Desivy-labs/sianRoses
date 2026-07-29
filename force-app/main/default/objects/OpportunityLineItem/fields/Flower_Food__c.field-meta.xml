@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Flower_Food__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Flower Food</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>Product2.RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Consumables</value>
+        </filterItems>
+        <filterItems>
+            <field>Product2.Family</field>
+            <operation>equals</operation>
+            <value>Flower Food</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Product2</referenceTo>
+    <relationshipLabel>Opportunity Product (Flower Food)</relationshipLabel>
+    <relationshipName>Opportunity_Product1</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

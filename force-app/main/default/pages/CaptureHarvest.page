@@ -1,0 +1,53 @@
+<apex:page standardController="Harvest__c" docType="html-5.0" cache="false"  
+           extensions="CaptureHarvestController"  title="Capture Farm Harvest" lightningStylesheets="true"   standardStylesheets="true"
+           showHeader="false" sidebar="false" showQuickActionVfHeader="false" showChat="false">
+    <apex:includeLightning />
+    
+    <apex:includeScript value="{!$Resource.jquery331}"/>
+    
+    
+    
+    <apex:sectionHeader title="Capture Harvest Details" subtitle="Step 1 of 2"/>
+    
+    <apex:form >
+        <apex:pageMessages id="messages"></apex:pageMessages> 
+        
+        <apex:pageBlock title="Capture Farm Harvest Details" mode="edit"> 
+            <apex:pageBlockButtons location="bottom">
+                <apex:commandButton action="{!scanQR}" value="Next"/>
+                  <apex:commandButton styleClass="btn btn-primary btn-block" action="{!harvestSummary}" value="Harvest Summary" />
+            </apex:pageBlockButtons>
+            
+            <apex:pageBlockSection title="Enter Harvest Details" columns="1">
+                
+                <apex:pageBlockSectionItem >
+                    
+                    <c:AutoComplete returnValue="{!harvest.Greenhouse__c}" for="greenhouse" 
+                                    componentLabel="GreenHouse" labelStyleClass="slds-form-element__label"
+                                    sObject="Greenhouse__c" label="name" value="Id" 
+                                    details="Variety_Name__c" 
+                                    whereClause="Farm__c ='{!userFarm}'" limitClause="15">
+                        <input type="text"     required="true"  id="greenhouse"   />
+                        
+                    </c:AutoComplete> 
+                </apex:pageBlockSectionItem>
+                
+                
+                <apex:pageBlockSectionItem >
+                    
+                    <c:AutoComplete returnValue="{!harvest.Harvester_Name__c}" for="harvester" 
+                                    componentLabel="Harvester Payroll" labelStyleClass="slds-form-element__label"
+                                    sObject="Harvester_Detail__c" label="Payroll_No__c" value="Id" 
+                                    details="Name" 
+                                    whereClause="" limitClause="15">
+                        <input type="text"  pattern="[0-9]*" required="true"   id="harvester"  />
+                        
+                    </c:AutoComplete> 
+                </apex:pageBlockSectionItem>
+                
+                
+                
+            </apex:pageBlockSection>
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

@@ -1,0 +1,9 @@
+Dear Finance,
+
+The following account: {!Account.Name} has surpassed the allowed {!Account.Account_Payment_Terms__c} amount and requires your approval.
+
+Link: {!Opportunity.Link}
+
+Regards,
+
+Sian Roses.

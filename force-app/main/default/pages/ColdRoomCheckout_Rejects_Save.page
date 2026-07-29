@@ -1,0 +1,101 @@
+<apex:page id="sianforce_home_hw" standardController="Stock_Out__c"  extensions="ColdRoomCheckOutController" title="Capture Farm Harvest"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            
+            <div ui-content-for="title">
+                <span>Cold Store Stock Out to Rejects</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    
+                    <apex:form html-ng-non-bindable="true"  id="theForm" >
+                        
+                        <apex:outputPanel id="messages">
+                            <apex:outputPanel rendered="{!isError =1}">
+                                <div class="alert alert-danger"  role="alert">
+                                    
+                                    <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                    
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!isError = 2}">                 
+                                <div class="alert alert-success"  role="alert">
+                                    <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                                
+                            </apex:outputPanel>
+                        </apex:outputPanel>   
+                        
+                        
+                        <fieldset>
+                            <legend><small>Stock Out Details</small></legend>
+                            
+                            
+                            
+                            <div class="form-group">
+                                <label>Bucket Number</label>  
+                                
+                                <input class="form-control" type="text" id="bucketId" placeholder="{!stockOut.Bucket_ID__c}" readonly="true" />
+                                <apex:inputhidden id="bucketIdHidden" value="{!stockOut.Bucket_ID__c }" />
+                                
+                                
+                            </div>
+           				 
+                            <div class="form-group">
+                                <label>Quantity to Scan</label>  
+                                <apex:inputField styleClass="form-control" type="number"  id="qtyScan"   value="{!stockOut.Quantity__c }"/>
+                                
+                            </div>
+                            
+ 						 <div class="form-group">
+                                <label>Flower Variety</label>  
+                                <input class="form-control" type="text" placeholder="{!product}" readonly="true" />
+                                
+                            </div>
+                              
+ 						 <div class="form-group">
+                                <label>Green House</label>  
+                                <input class="form-control" type="text" placeholder="{!greenhouse}" readonly="true" />
+                                
+                            </div>
+                            
+                            
+                        </fieldset>
+                        <hr/>
+                        
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!saveStockOut_Rejects}"  value="Save Stock Out"/>
+                        <apex:commandButton styleClass="btn btn-danger btn-block"  action="{!newScan_HW}"  value="Cancel & New Scan"/>
+                        
+                    </apex:form>
+                    
+                </div>
+            </div>       
+        </apex:define>
+        
+    </apex:composition>
+    
+    <script type="text/javascript">
+    
+    app.Router = Backbone.StackRouter.extend({
+        
+        initialize: function() {
+            
+            
+        },
+        
+    });
+    
+    
+    //log out user
+    function handleLogout(e){
+        
+        cordova.require("com.salesforce.plugin.sfaccountmanager").logout()
+        
+    }
+    
+    </script>
+    
+    
+    
+</apex:page>

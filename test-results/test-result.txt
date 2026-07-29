@@ -1,0 +1,74 @@
+=== Test Results
+TEST NAME                                    OUTCOME  MESSAGE  RUNTIME (MS)
+───────────────────────────────────────────  ───────  ───────  ────────────
+ForecastSummary_UnitTest.boxes               Pass              249         
+ForecastSummary_UnitTest.flowerFood          Pass              129         
+ForecastSummary_UnitTest.sleeve              Pass              189         
+ForecastSummary_UnitTest.testLoadData        Pass              7928        
+ForecastSummary_UnitTest.testLoadData0       Pass              5989        
+ForecastSummary_UnitTest.testLoadData01      Pass              7565        
+ForecastSummary_UnitTest.testLoadData1       Pass              6069        
+ForecastSummary_UnitTest.testLoadData2       Pass              5761        
+ForecastSummary_UnitTest.testLoadData3       Pass              5868        
+ForecastSummary_UnitTest.testLoadData4       Pass              5696        
+ForecastSummary_UnitTest.testLoadData5       Pass              2569        
+ForecastSummary_UnitTest.testLoadData6       Pass              2478        
+ForecastSummary_UnitTest.testLoadData7       Pass              2445        
+ForecastSummary_UnitTest.testLoadData8       Pass              2462        
+ForecastSummary_UnitTest.testLoadDataOrdPrd  Pass              6735        
+
+
+=== Apex Code Coverage by Class
+CLASSES                                 PERCENT  UNCOVERED LINES       
+──────────────────────────────────────  ───────  ──────────────────────
+MapSAPContactAccountTriggerController   100%                           
+MapSAPAccountContactTriggerController   92%      52,53,59              
+MapSAPContactAccountTrigger             100%                           
+MapSAPAccountContactTrigger             100%                           
+UpdateOppProductWithConfirmedQty        100%                           
+SynOrderAndOpportunity                  100%                           
+OpportunityConsigmentController         86%      54,56,57,58,66,...    
+updateOrderProdInventory                100%                           
+updateOrderProdInvTrigger               100%                           
+ForecastSummary                         73%      20,21,50,67,130,...   
+UpdateOppProductWithConfirmedQty        100%                           
+createFlowerVarietyController           96%      28,36                 
+AllOrderTrigger                         93%      23,56                 
+OpportunityTrigger                      67%      9,14,19               
+OpportunityConsignmentNumber            100%                           
+CreateFlowerVarietyTrigger              100%                           
+MapSAPPricelistWithPricebookController  90%      25,117,127,128,130,...
+MapFlowerFarmVarietyController          93%      90,96,98,138,144,...  
+productRecordTypeMappingController      79%      34,40,42,46,54        
+GreenhouseChangeController              92%      24,40,42,43,45,...    
+productRecordTypeMappingTrigger         100%                           
+MapFlowerFarmVarietyTrigger             100%                           
+MapSAPPricelistWithPricebookTrigger     100%                           
+MapFarmFlowerVarietyTrigger             100%                           
+createStandardPriceBookTrigger          100%                           
+GreenhouseChangeNameTrigger             100%                           
+StockInTrigger                          100%                           
+StockOutTrigger                         100%                           
+CreateOpportunityFromOrderTrigger       100%                           
+createOppProdFromMixRainbwTrigger       100%                           
+checkRecursion                          100%                           
+UtilityClass                            100%                           
+
+
+
+
+=== Test Summary
+NAME                 VALUE                    
+───────────────────  ─────────────────────────
+Outcome              Passed                   
+Tests Ran            15                       
+Pass Rate            100%                     
+Fail Rate            0%                       
+Skip Rate            0%                       
+Test Run Id          707W600001Su23s          
+Test Setup Time      0 ms                     
+Test Execution Time  62132 ms                 
+Test Total Time      62132 ms                 
+Org Id               00D0N000001MonoUAC       
+Username             kkerich@sianflowers.co.ke
+Org Wide Coverage    77%                      

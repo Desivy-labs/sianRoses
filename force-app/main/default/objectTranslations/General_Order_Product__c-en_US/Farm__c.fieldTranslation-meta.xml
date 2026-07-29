@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Farm --></label>
+    <name>Farm__c</name>
+    <picklistValues>
+        <masterLabel>Agriflora</masterLabel>
+        <translation><!-- Agriflora --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Equator</masterLabel>
+        <translation><!-- Equator --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Maasai</masterLabel>
+        <translation><!-- Maasai --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sololo</masterLabel>
+        <translation><!-- Sololo --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

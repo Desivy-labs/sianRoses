@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type_of_Rejects__c</fullName>
+    <label>Type of Rejects</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Greenhouse</fullName>
+                <default>false</default>
+                <label>Greenhouse</label>
+            </value>
+            <value>
+                <fullName>Cold Store</fullName>
+                <default>false</default>
+                <label>Cold Store</label>
+            </value>
+            <value>
+                <fullName>Pack House</fullName>
+                <default>false</default>
+                <label>Pack House</label>
+            </value>
+            <value>
+                <fullName>Export Store</fullName>
+                <default>false</default>
+                <label>Export Store</label>
+            </value>
+            <value>
+                <fullName>Warm Room</fullName>
+                <default>false</default>
+                <label>Warm Room</label>
+            </value>
+            <value>
+                <fullName>Grading Floor</fullName>
+                <default>false</default>
+                <label>Grading Floor</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

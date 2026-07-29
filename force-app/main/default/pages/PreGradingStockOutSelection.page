@@ -1,0 +1,40 @@
+<apex:page id="sianforce_home_hw" standardController="Stock_In__c" extensions="ColdRoomCheckInController" title="Stock Into warmRoom" showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            <div ui-content-for="title">
+                <span>Pre-Grading Room</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    <apex:form html-ng-non-bindable="true" id="theForm">
+                        
+                        <fieldset>
+                            <legend><small>Pre-Grading Room Stock Out Selection</small></legend>
+                         
+                            <div class="form-group">
+                                
+                                <apex:outputPanel id="messages">
+                                 
+                                    <apex:outputPanel > 
+                                        <div class="alert alert-success" role="alert">
+                                            Please select where to stock out the pre-grading stocks to.
+                                        </div>
+                                    </apex:outputPanel>
+                                </apex:outputPanel>
+                            </div>
+                            
+                            
+                        </fieldset>
+                        <hr/>
+                        <!--<apex:commandButton styleClass="btn btn-primary btn-block" action="{!QRCodeTracker_HW}" value="QR Code Tracker" />-->
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!pregradingTocoldroomStockIn}" value="Pre-Grade Stock Into COLDROOM" />
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!pregradingTowarmroomStockIn}" value="Pre-Grade Stock Into WARMROOM" />
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!stockinSummary}" value="Stock In Summary" />
+                    </apex:form>
+                </div>
+            </div>
+        </apex:define>
+    </apex:composition>
+    
+</apex:page>

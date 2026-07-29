@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Equator_Export</fullName>
+    <columns>NAME</columns>
+    <columns>Export_Quantity__c</columns>
+    <columns>Farm__c</columns>
+    <columns>Consignment_No__c</columns>
+    <columns>Customer__c</columns>
+    <columns>Created_Date__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Type__c</field>
+        <operation>equals</operation>
+        <value>Export Box</value>
+    </filters>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>Equator</value>
+    </filters>
+    <label>Equator Export</label>
+</ListView>

@@ -1,0 +1,246 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes"  controller="PrintingLabelsController" >
+    
+    <aura:attribute name="orderProductsListMap" type="List" />
+    <aura:attribute name="orderProductsList" type="list" />
+    <aura:attribute name="selectedProds" type="Order_Product__c[]" />
+    <aura:attribute name="selectedAccount" type="sObject" default="{}"/>
+    <aura:attribute name="myDate" type="Date" />
+    <aura:attribute access="private" name="error" type="String" default=""/>
+    <aura:attribute access="private" name="information" type="String" default=""/>
+    <aura:attribute access="private" name="modalInformation" type="String" default=""/>
+    <aura:attribute access="private" name="modalError" type="String" default=""/>
+    <aura:attribute name="farmOptions" type="String[]" />
+    <aura:attribute name="selectedFarm" type="String" />
+    <aura:attribute name="selectedOrderAccountname" type="String" /> 
+    <aura:attribute name="selectedOrdername" type="String" />
+    <aura:attribute name="runningUser" type="User" />
+    <aura:attribute name="currentOrderProduct" type="Order_Product__c" />
+    <aura:attribute name="pdfUrl" type="String" default="" />
+    <aura:attribute name="isAdditionalDetails" type="Boolean" default="false" />
+    <aura:attribute name="selectedOrderProductsList" type="list" />
+    <aura:attribute name="subaccountname" type="string" />
+    <aura:attribute name="typeofmixedorder" type="string" />
+    
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    
+    <div class="slds-box slds-theme_shade">
+        <p>
+            <center><h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Print Labels:</h2></center><br/>
+            
+            
+            
+            
+            <!-- ADD HEADER -->       
+            
+            <div  class="slds-grid slds-gutters">        
+                <div class="slds-col">
+                    <ui:inputSelect aura:id="farmId"  value="{!v.selectedFarm}">
+                        <aura:iteration items="{!v.farmOptions}" var="farm">
+                            <ui:inputSelectOption text="{!farm}" label="{!farm}" />
+                        </aura:iteration>
+                    </ui:inputSelect>
+                </div>
+                <div class="slds-col">
+                    <ui:inputDate aura:id="mySelectedDate" displayDatePicker="true" value="{!v.myDate}"/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;               
+                </div>
+                <div class="slds-col">
+                    <c:customLookup objectAPIName="account" IconName="" selectedRecord="{!v.selectedAccount}" label="" SearchPlaceholder="Search Account.."/>
+                </div>
+                <div class="slds-col">
+                    <ui:button buttonTitle="Fetch Orders" class="button slds-button_brand" label="Fetch Orders" press="{!c.getInput}"/>
+                </div>
+            </div> 
+            
+            <div>
+                <aura:if isTrue="{! !empty(v.error)}">
+                    <ui:message title="Error" severity="error">
+                        {!v.error}
+                    </ui:message>
+                </aura:if> 
+                <aura:if isTrue="{! !empty(v.information)}">
+                    <ui:message title="Information" severity="info" >
+                        {!v.information}
+                    </ui:message>
+                </aura:if>
+            </div>
+            
+            
+            <aura:iteration items="{!v.orderProductsList}" var="acc" indexVar="key">
+                <h2 id="modal-heading-01" class="slds-text-heading_large slds-hyphenate">Customer Name:  {!acc.Customer} </h2>  <br/> 
+                <aura:iteration items="{!acc.Details}" var="records" indexVar="key2">
+                    <h3 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate"><aura:unescapedHtml value="{!records.UniqueDetails}" /></h3>
+                    <aura:if isTrue="{!records.OrderType == 'Mixed'}">
+                        <div class="slds-clearfix">
+                            <div class="slds-float_right">
+                                <lightning:button class="slds-button slds-button--brand" name="{!records.OrderProduct}" onclick="{!c.openDetailPopup}">Additional Details</lightning:button>
+                            </div>
+                        </div>
+                    </aura:if>
+                    <aura:if isTrue="{!records.OrderType == 'Solid'}">
+                        <table class="slds-table slds-table--bordered slds-table--striped slds-table--cell-buffer slds-table--fixed-layout">
+                            <thead>
+                                <tr class="slds-text-heading--label">
+                                    <th scope="col"><div class="slds-truncate" title="Variety">Variety</div></th>
+                                    <th scope="col"><div class="slds-truncate" title="Length">Length </div></th>
+                                    <th scope="col"><div class="slds-truncate" title="Bunching">Bunches</div></th>
+                                    <th scope="col"><div class="slds-truncate" title="Pack Rates">Pack Rates</div></th>
+                                    <th scope="col"><div class="slds-truncate" title="Balance">Total No. of Stems</div></th>
+                                    <th scope="col"><div class="slds-truncate" title="Balance">Box No.</div></th> 
+                                    <th scope="col"><div class="slds-truncate" title="Balance">No.of Boxes</div></th>
+                                    <th scope="col"><div class="slds-truncate" title="Allocate">Print</div></th> 
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <aura:iteration items="{!records.OrderProduct}" var="orderprod" indexVar="key3">
+                                    <tr>
+                                        <td><div class="slds-truncate" >{!orderprod.Name}</div></td>
+                                        <td><div class="slds-truncate">{!orderprod.Length__c}</div></td>
+                                        <td><div class="slds-truncate" >{!orderprod.Bunches__c}</div></td>
+                                        <td><div class="slds-truncate">{!orderprod.Pack_rates__c}</div></td>
+                                        <td><div class="slds-truncate">{!orderprod.Quantity__c}</div></td>
+                                        <td><div class="slds-truncate">{!orderprod.Mix_Box_No__c}</div></td>
+                                        <td><div class="slds-truncate">{!orderprod.Boxes__c}</div></td>
+                                        <td>
+                                            <div  data-value="{!orderprod.Id}">
+                                                <lightning:button label="Print Label" iconName="" iconPosition="left" onclick="{!c.printOrderLabelNormal}" name="{!orderprod}" variant="brand" value="{!orderprod.Id}"/>
+                                            </div>
+                                        </td> 
+                                    </tr>             
+                                </aura:iteration>
+                            </tbody>
+                        </table>
+                        <br />
+                        <aura:set attribute="else">
+                            <table class="slds-table">
+                                <tr>
+                                    <td>
+                                        <table class="slds-table slds-table--bordered slds-table--striped slds-table--cell-buffer slds-table--fixed-layout">
+                                            <thead>
+                                                <tr class="slds-text-heading--label">
+                                                    <th scope="col"><div class="slds-truncate" title="Variety">Variety</div></th>
+                                                    <th scope="col"><div class="slds-truncate" title="Length">Length </div></th>
+                                                    <th scope="col"><div class="slds-truncate" title="Bunching">Bunches</div></th>
+                                                    <th scope="col"><div class="slds-truncate" title="Pack Rates">Pack Rates</div></th>
+                                                    <th scope="col"><div class="slds-truncate" title="Balance">Total No. of Stems</div></th>
+                                                    <th scope="col"><div class="slds-truncate" title="Balance">Box No.</div></th> 
+                                                    <th scope="col"><div class="slds-truncate" title="Balance">No.of Boxes</div></th>
+                                                    
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <aura:iteration items="{!records.OrderProduct}" var="orderprod" indexVar="key3">
+                                                    <tr>
+                                                        <td><div class="slds-truncate" >{!orderprod.Name}</div></td>
+                                                        <td><div class="slds-truncate">{!orderprod.Length__c}</div></td>
+                                                        <td><div class="slds-truncate" >{!orderprod.Bunches__c}</div></td>
+                                                        <td><div class="slds-truncate">{!orderprod.Pack_rates__c}</div></td>
+                                                        <td><div class="slds-truncate">{!orderprod.Quantity__c}</div></td>
+                                                        <td><div class="slds-truncate">{!orderprod.Mix_Box_No__c}</div></td>
+                                                        <td><div class="slds-truncate">{!orderprod.Boxes__c}</div></td>
+                                                        
+                                                    </tr>
+                                                </aura:iteration>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                    <td rowspan="{!records.OrderProduct.length}" >
+                                        <div >
+                                            <lightning:button label="Print Label" iconName="" iconPosition="left" name="{!records.OrderProduct}" variant="brand" value="{!records.OrderProduct}" onclick="{!c.printOrderLabelMerged}"/>
+                                        </div>
+                                    </td> 
+                                </tr>
+                            </table>
+                            <br />
+                        </aura:set>
+                    </aura:if>
+                    
+                </aura:iteration>
+            </aura:iteration>
+        </p>
+    </div>
+    
+    
+    
+    
+    <!-- *********************************************************   --> 
+    
+    <aura:if isTrue="{!v.pdfUrl != ''}">    
+        <div class="">
+            <section role="dialog" tabindex="-1" aria-hidden="true" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container" style="max-width: 70rem; width: 100%">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close"><!--
+                        <svg class="slds-button__icon slds-button__icon_large" aria-hidden="true">
+                            <use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#close" />
+                        </svg> -->
+                            <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Print Label</h2>                      
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                        <iframe src="{!v.pdfUrl}" width="1000px" height="500px" />
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <ui:button class="button slds-button_neutral" label="Cancel" press="{!c.cancelPopup}"/>                        
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </div>
+    </aura:if>
+    
+    <aura:if isTrue="{!v.isAdditionalDetails}">
+        <!-- MODAL BOX Start From Here --> 
+        <div role="dialog" tabindex="-1" aria-labelledby="header99" class="slds-modal slds-fade-in-open ">
+            <div class="slds-modal__container  slds-p-top_xx-large"  style="max-width: 60rem !important; width:60% !important;">
+                <!--  MODAL BOX HEADER Part Start From Here -->
+                <div class="slds-modal__header">
+                    <button class="slds-button slds-modal__close slds-button--icon-inverse" title="Close" onclick="{!c.closeDetails}">
+                        X
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 id="header99" class="slds-text-heading--medium">Additional Details </h2>
+                </div>
+                <!-- MODAL BOX BODY Part Start From Here -->
+                <div class="slds-modal__content slds-p-around--medium">
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <div class="slds-form-element">
+                                
+                                <div class="slds-form-element__control">
+                                    <lightning:input type="text"  value="{!v.subaccountname}" name="input1" label="Sub Account"  />
+                                </div>
+                            </div>
+                        </div>   
+                        <div class="slds-col slds-size_1-of-2">
+                            <div class="slds-form-element">
+                                
+                                <div class="slds-form-element__control">
+                                    <lightning:select name="select1" label="Type of Mix" required="true" value="{!v.typeofmixedorder}">
+                                        <option value="">Select Mix Option</option>
+                                        <option value="MIXED ORDER">MIXED ORDER</option>
+                                        <option value="SPRAY MIXED ORDER">SPRAY MIXED ORDER</option>
+                                        <option value="STANDARD MIXED ORDER">STANDARD MIXED ORDER</option>
+                                        
+                                    </lightning:select>
+                                </div>
+                            </div>
+                        </div>                   
+                    </div>
+                    <br />
+                    
+                </div>
+                <!-- MODAL BOX FOOTER Part Start From Here -->
+                <div class="slds-modal__footer">
+                    <lightning:button class="slds-button slds-button_destructive"  onclick="{!c.closeDetails}">Cancel</lightning:button>
+                    <lightning:button variant="brand" class="" onclick="{!c.addDetails}">Submit</lightning:button>
+                </div>
+            </div>
+        </div>
+        <div class="slds-backdrop slds-backdrop--open"></div>
+        <!-- MODAL BOX Part END Here -->
+        
+    </aura:if>
+    
+</aura:component>

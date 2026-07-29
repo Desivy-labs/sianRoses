@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+    <testsuite name="force.apex" timestamp="2026-06-07T17:53:39.958Z" hostname="https://sianroses.my.salesforce.com" tests="23" failures="0"  errors="0"  time="135.61">
+        <properties>
+            <property name="outcome" value="Successful"/>
+            <property name="testsRan" value="23"/>
+            <property name="passing" value="23"/>
+            <property name="failing" value="0"/>
+            <property name="skipped" value="0"/>
+            <property name="passRate" value="100%"/>
+            <property name="failRate" value="0%"/>
+            <property name="testStartTime" value="Sun Jun 07 2026 20:53:39"/>
+            <property name="testExecutionTime" value="135.61 s"/>
+            <property name="testTotalTime" value="135.61 s"/>
+            <property name="commandTime" value="0.00 s"/>
+            <property name="hostname" value="https://sianroses.my.salesforce.com"/>
+            <property name="orgId" value="00D0N000001MonoUAC"/>
+            <property name="username" value="kkerich@sianflowers.co.ke"/>
+            <property name="coveredLines" value="1607"/>
+            <property name="testRunCoverage" value="76%"/>
+            <property name="orgWideCoverage" value="75%"/>
+        </properties>
+        <testcase name="boxes" classname="ForecastSummary_UnitTest" time="0.86">
+        </testcase>
+        <testcase name="flowerFood" classname="ForecastSummary_UnitTest" time="2.46">
+        </testcase>
+        <testcase name="sleeve" classname="ForecastSummary_UnitTest" time="0.43">
+        </testcase>
+        <testcase name="testCoverOrderProductStockMatch" classname="ForecastSummary_UnitTest" time="2.36">
+        </testcase>
+        <testcase name="testGetConfirmedOrders" classname="ForecastSummary_UnitTest" time="3.77">
+        </testcase>
+        <testcase name="testGetConfirmedOrdersGroupFarm" classname="ForecastSummary_UnitTest" time="3.40">
+        </testcase>
+        <testcase name="testGetConfirmedOrdersWithVarietyFilter" classname="ForecastSummary_UnitTest" time="2.95">
+        </testcase>
+        <testcase name="testGetForecastForLast30Days" classname="ForecastSummary_UnitTest" time="1.44">
+        </testcase>
+        <testcase name="testGroupAndFarmPaths" classname="ForecastSummary_UnitTest" time="1.37">
+        </testcase>
+        <testcase name="testLoadData" classname="ForecastSummary_UnitTest" time="13.70">
+        </testcase>
+        <testcase name="testLoadData0" classname="ForecastSummary_UnitTest" time="10.15">
+        </testcase>
+        <testcase name="testLoadData01" classname="ForecastSummary_UnitTest" time="11.57">
+        </testcase>
+        <testcase name="testLoadData1" classname="ForecastSummary_UnitTest" time="9.58">
+        </testcase>
+        <testcase name="testLoadData2" classname="ForecastSummary_UnitTest" time="9.15">
+        </testcase>
+        <testcase name="testLoadData3" classname="ForecastSummary_UnitTest" time="8.89">
+        </testcase>
+        <testcase name="testLoadData4" classname="ForecastSummary_UnitTest" time="8.89">
+        </testcase>
+        <testcase name="testLoadData5" classname="ForecastSummary_UnitTest" time="4.30">
+        </testcase>
+        <testcase name="testLoadData6" classname="ForecastSummary_UnitTest" time="4.27">
+        </testcase>
+        <testcase name="testLoadData7" classname="ForecastSummary_UnitTest" time="4.49">
+        </testcase>
+        <testcase name="testLoadData8" classname="ForecastSummary_UnitTest" time="4.26">
+        </testcase>
+        <testcase name="testLoadDataOrdPrd" classname="ForecastSummary_UnitTest" time="10.50">
+        </testcase>
+        <testcase name="testTwoDaysPriorAndExtraDays" classname="ForecastSummary_UnitTest" time="2.15">
+        </testcase>
+        <testcase name="testWrapperClasses" classname="ForecastSummary_UnitTest" time="0.15">
+        </testcase>
+    </testsuite>
+</testsuites>

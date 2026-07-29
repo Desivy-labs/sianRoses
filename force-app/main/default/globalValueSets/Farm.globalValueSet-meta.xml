@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Agriflora</fullName>
+        <default>false</default>
+        <label>Agriflora</label>
+    </customValue>
+    <customValue>
+        <fullName>Equator</fullName>
+        <default>false</default>
+        <label>Equator</label>
+    </customValue>
+    <customValue>
+        <fullName>Maasai</fullName>
+        <default>false</default>
+        <label>Maasai</label>
+    </customValue>
+    <customValue>
+        <fullName>Sololo</fullName>
+        <default>false</default>
+        <label>Sololo</label>
+    </customValue>
+    <masterLabel>Farm</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

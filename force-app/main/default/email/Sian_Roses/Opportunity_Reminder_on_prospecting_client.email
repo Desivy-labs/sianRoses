@@ -1,0 +1,11 @@
+Dear {!Opportunity.OwnerFirstName},
+
+
+Please remember to follow up with the following opportunity:
+Name: {!Opportunity.Name}
+Account: {!Opportunity.Account}
+Details: {!Opportunity.Link}
+
+Regards 
+
+Sian Roses

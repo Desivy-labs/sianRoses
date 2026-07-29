@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Validate_reason_for_lost_opportunity</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(ISPICKVAL(StageName  , &apos;Closed Lost&apos;),ISPICKVAL(Loss_Reason__c , &apos;&apos;))</errorConditionFormula>
+    <errorDisplayField>Loss_Reason__c</errorDisplayField>
+    <errorMessage>Please make sure you capture the reason for losing opportunity</errorMessage>
+</ValidationRule>

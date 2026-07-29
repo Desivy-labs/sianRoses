@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bucket_Day_Color__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF( Restock__c , &quot;Red (Re-stock)&quot;,  
+     CASE(
+           MOD( DATEVALUE(CreatedDate ) - DATE( 1900, 1, 7 ), 7 ),
+  0, &quot;Purple (Sunday)&quot;,
+  1, &quot;Black (Monday)&quot;,
+  2, &quot;White (Tuesday)&quot;,
+  3, &quot;Yellow (Wednesday)&quot;,
+  4, &quot;Green (Thursday)&quot;,
+  5, &quot;Orange (Friday)&quot;, 
+  &quot;Grey (Saturday)&quot; ) )</formula>
+    <label>Bucket Day Color</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

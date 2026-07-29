@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Family__c</fullName>
+    <label>Family</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Premium</fullName>
+                <default>false</default>
+                <label>Premium</label>
+            </value>
+            <value>
+                <fullName>Regular</fullName>
+                <default>false</default>
+                <label>Regular</label>
+            </value>
+            <value>
+                <fullName>Sleeve Type</fullName>
+                <default>false</default>
+                <label>Sleeve Type</label>
+            </value>
+            <value>
+                <fullName>Tag</fullName>
+                <default>false</default>
+                <label>Tag</label>
+            </value>
+            <value>
+                <fullName>Sleeve</fullName>
+                <default>false</default>
+                <label>Sleeve</label>
+            </value>
+            <value>
+                <fullName>Flower Food</fullName>
+                <default>false</default>
+                <label>Flower Food</label>
+            </value>
+            <value>
+                <fullName>ROSES</fullName>
+                <default>false</default>
+                <label>ROSES</label>
+            </value>
+            <value>
+                <fullName>Other Packing</fullName>
+                <default>false</default>
+                <label>Other Packing</label>
+            </value>
+            <value>
+                <fullName>Boxes Roses</fullName>
+                <default>false</default>
+                <label>Boxes Roses</label>
+            </value>
+            <value>
+                <fullName>Boxes Lilies</fullName>
+                <default>false</default>
+                <label>Boxes Lilies</label>
+            </value>
+            <value>
+                <fullName>General</fullName>
+                <default>false</default>
+                <label>General</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

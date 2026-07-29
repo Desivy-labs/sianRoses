@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Farm_Name__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(Farm_Code__c = &apos;EFL&apos;,&apos;Equator&apos;,IF(Farm_Code__c = &apos;AKL&apos;, &apos;Agriflora&apos;, IF( Farm_Code__c = &apos;MFKL&apos;,&apos;Maasai&apos;,&apos;&apos; )))</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Farm Name</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

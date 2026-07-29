@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>Stock_In__c.Stock_Out__r$Flower_Variety__c</field>
+    </columns>
+    <columns>
+        <field>Stock_In__c.Stock_Out__r$Greenhouse__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Stock_In__c$Quantity__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Stock_In__c$Available_Qauntity__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Stock_In__c.Stock_Out__r$Quantity__c</field>
+    </columns>
+    <columns>
+        <field>Stock_In__c.Stock_Out__r$Bucket_ID__c</field>
+    </columns>
+    <currency>EUR</currency>
+    <filter>
+        <criteriaItems>
+            <column>Stock_In__c$Farm__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Sololo</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Stock_In__c$Inventory_Type__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Pre-Order Grading</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>Pre-Grading Stocks Outs</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>Stock_In_with_Stock_Out__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>Stock_In__c.Stock_Out__r$CreatedDate</dateColumn>
+        <interval>INTERVAL_TODAY</interval>
+    </timeFrameFilter>
+</Report>

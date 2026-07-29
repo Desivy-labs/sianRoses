@@ -1,0 +1,178 @@
+<apex:page standardController="Packing_List__c" extensions="PrintPackingListController" lightningStylesheets="true" docType="html-5.0">
+    
+   <apex:includeLightning />
+    
+    <apex:includeScript value="{!$Resource.jquery331}"/>
+    
+
+    
+     <apex:form >
+         <apex:pageBlock title="Packing List" mode="edit">
+             <apex:pageBlockButtons location="bottom">
+                 <apex:commandButton action="{!searchFarmPackList}" value="SEARCH"/>
+             </apex:pageBlockButtons>  
+             <apex:pageBlockButtons location="bottom">
+                 <apex:commandButton action="{!GeneratePackListPDF}" value="Generate PDF"/>
+             </apex:pageBlockButtons> 
+            <apex:pageBlockSection title="Search With Customer Name, Consignment Number and Farm" columns="3">
+                <apex:pageBlockSectionItem >
+                    <apex:panelGroup >
+                        <c:AutoComplete returnValue="{!accId}" for="accName" 
+                                         componentLabel="Account Name" labelStyleClass="slds-form-element__label"
+                                         sObject="Account" label="Name" value="Id" 
+                                         details="" 
+                                         whereClause="" limitClause="15">
+                             <apex:inputText required="true" id="accName" value="{!accId}"/>
+                             
+                         </c:AutoComplete>
+                        <apex:commandButton Id="btnSearch" action="{!fetchConsignmentNumber}" rerender="consignmnt" status="status" title="Get Consignment Number" value="Get Consignment Number" />
+                    </apex:panelGroup>
+                  </apex:pageBlockSectionItem>
+                <apex:pageBlockSectionItem >
+                    <apex:outputLabel value="Consignment Number" id="consignmnt">
+                        <br />
+                        <apex:selectList value="{!consignmentNo}"   multiselect="false" size="1">
+                             
+                             <apex:selectOptions value="{!consignmentNumbers}"/>
+                             
+                         </apex:selectList>
+                        <!--<apex:inputText id="consNon" value="{!consignmentNo}" required="false" label="Consignment Number" />-->
+                    </apex:outputLabel>
+                </apex:pageBlockSectionItem>
+                <apex:pageBlockSectionItem >
+                    <apex:outputLabel value="Farm" >
+                        <apex:inputField value="{!pList.Farm__c}" required="true" label="Farm"/>
+                    </apex:outputLabel>
+                </apex:pageBlockSectionItem>
+                                           
+            </apex:pageBlockSection>
+         </apex:pageBlock>
+         
+         <apex:pageBlock >
+         	<div class="content" style="font-size:100%" >
+                <div class="slds-scope" align="left">
+                    <table width="100%">
+                        <tr rowspan="3">
+                            <td><apex:image url="{!$Resource.sianLogo}" style="float:left;" /></td>
+                            <td><h2>INVOICE/PACKING LIST  </h2></td>
+                        </tr>
+                        <tr rowspan="3">
+                            <td><b>Bill To: </b></td>
+                            <td><b>Ship To: </b></td>
+                            <td>Page:</td>
+                        </tr>
+                        <tr rowspan="3">
+                            <td>{!accAddressInfo.Name}</td>
+                            <td>{!accAddressInfo.Name}</td>
+                            <td><apex:outputText value="Date: {0,date, MMMM dd yyyy}"> <apex:param value="{!TODAY()}" /> </apex:outputText></td>
+                        </tr>
+                        <tr rowspan="3">
+                            <td>{!accAddressInfo.BillingState}</td>
+                            <td>{!accAddressInfo.ShippingState}</td>
+                            <td><b>Consignment: </b>{!shippingInfo.Consignment_No__c}</td>
+                        </tr>
+                        <tr rowspan="3">
+                            <td>{!accAddressInfo.BillingCity}</td>
+                            <td>{!accAddressInfo.ShippingCity}</td>
+                           
+                        </tr>
+                       <tr>
+                            <td>{!accAddressInfo.BillingCountry}</td>
+                            <td>{!accAddressInfo.ShippingCountry}</td>
+                        </tr>
+                        
+                    </table>
+                </div>
+             </div>
+         </apex:pageBlock>
+         <apex:pageBlock >
+             <div class="content" style="font-size:100%" >
+                <div class="slds-scope" align="center">
+                    <table width="100%">
+                        <tr colspan="4">
+                            <td><b>Shipment Information</b></td>
+                        </tr>
+                    	<tr>
+                            <th>Contact Person</th>
+                            <td>{!shippingInfo.Contact_Person__c}</td>
+                            <th>ACCOUNT</th>
+                            <td>{!shippingInfo.Customer_Name__r.Name}</td>
+                        </tr>
+                        <tr>
+                            <th>Shipping Date</th>
+                            <td><apex:outputText value="Date: {0,date, MMMM dd yyyy}"> <apex:param value="{!shippingInfo.Shipping_Date__c}" /> </apex:outputText></td>
+                            <th>Flight No</th>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <th>FOB Point</th>
+                            <td>{!shippingInfo.Freight_Agent__r.Freight_Agent__c}</td>
+                            <th>Number of Boxes</th>
+                            <td>{!shippingInfo.Total_No_of_Boxes__c}</td>
+                        </tr>
+                        <tr>
+                            <th>Currency</th>
+                            <td>{!shippingInfo.CurrencyIsoCode}</td>
+                            <th>Number of Stems</th>
+                            <td>{!shippingInfo.Total_Stems__c}</td>
+                        </tr>
+                    </table>
+                 </div>
+             </div>
+         </apex:pageBlock>
+         <apex:pageBlock title="Packing List Items">
+                 <apex:pageMessages ></apex:pageMessages>
+             	 <div class="content" style="font-size:100%" >
+                <div class="slds-scope" align="center">
+                    <apex:pageBlockTable value="{!pkOli}" var="ordPr">
+                        <apex:column value="{!ordPr.Flower_Name__c}" headerValue="Variety"/>
+                        <apex:column value="{!ordPr.Bunching__c}" headerValue="Stems/Bunch"/>
+                        <apex:column value="{!ordPr.No_of_Boxes__c}" headerValue="No. of Boxes"/>
+                        <apex:column value="{!ordPr.Stems_per_Box__c}" headerValue="Stems per Box"/>
+                        <apex:column value="{!ordPr.Quantity__c}" headerValue="Total Stems"/>
+                        <apex:column value="{!ordPr.List_Price__c}" headerValue="Price"/>
+                        <apex:column value="{!ordPr.Amount__c}" headerValue="Amount"/>
+                        <apex:column value="{!ordPr.Farm__c}" headerValue="Farm"/>
+                    </apex:pageBlockTable>
+                </div>
+             </div>
+        </apex:pageBlock>
+         
+         <apex:pageBlock title="Consumables">
+                 <apex:pageMessages ></apex:pageMessages>
+             	 <div class="content" style="font-size:100%" >
+                <div class="slds-scope" align="center">
+                    <apex:pageBlockTable value="{!pkOliConsumables}" var="ordPr">
+                        <apex:column value="{!ordPr.Flower_Name__c}" headerValue="Variety"/>
+                       
+                        <apex:column value="{!ordPr.Quantity__c}" headerValue="Quantity"/>
+                        <apex:column value="{!ordPr.List_Price__c}" headerValue="Price"/>
+                        <apex:column value="{!ordPr.Amount__c}" headerValue="Amount"/>
+                        <apex:column value="{!ordPr.Farm__c}" headerValue="Farm"/>
+                    </apex:pageBlockTable>
+                </div>
+             </div>
+        </apex:pageBlock>
+         
+         <apex:pageBlock >
+             <div class="content" style="font-size:100%" >
+                <div class="slds-scope" align="center">
+                    <apex:pageBlockTable value="{!pkLists}" var="pkL" width="100%">
+                        <apex:column value="{!pkL.Farm__c}" headerValue="Farm"/>
+                        <apex:column value="{!pkL.Total_No_of_Boxes__c}" headerValue="No. of Boxes"/>
+                        <apex:column value="{!pkL.Total_Stems__c}" headerValue="No. of Stems"/>
+                        <apex:column value="{!pkL.Total_Amount__c}" headerValue="Total Amount" rendered="{!!fairTrade}"/>
+                        <apex:column value="{!pkL.Invoice_No__c}" headerValue="Invoice"/>
+                        <apex:column value="{!pkL.Total_Amount__c}" headerValue="Invoice Amount" rendered="{!fairTrade}"/>
+                        <apex:column headerValue="Premium %" rendered="{!fairTrade}">10%</apex:column>
+                        <apex:column value="{!farmPremium}" headerValue="Total" rendered="{!fairTrade}"/>
+                   </apex:pageBlockTable>
+                </div>
+             </div>
+             
+             <B>Prepared by: </B> <apex:outputText value="{!$User.FirstName&' '&$User.LastName}" ></apex:outputText> 
+         </apex:pageBlock>
+
+    </apex:form>
+    
+</apex:page>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Order</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Orders</value>
+    </caseValues>
+    <layouts>
+        <layout>Order Layout</layout>
+        <sections>
+            <label><!-- Account Details --></label>
+            <section>Account Details</section>
+        </sections>
+        <sections>
+            <label><!-- Additional Box Label Details --></label>
+            <section>Additional Box Label Details</section>
+        </sections>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+        <sections>
+            <label><!-- Loading Details --></label>
+            <section>Loading Details</section>
+        </sections>
+        <sections>
+            <label><!-- Processing Details --></label>
+            <section>Processing Details</section>
+        </sections>
+    </layouts>
+    <quickActions>
+        <label><!-- Edit order --></label>
+        <name>Edit_order</name>
+    </quickActions>
+    <startsWith>Consonant</startsWith>
+</CustomObjectTranslation>

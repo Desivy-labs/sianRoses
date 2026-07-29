@@ -1,0 +1,187 @@
+<aura:component controller="ColdStoreRejects" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+    <aura:attribute name="stockinrecords" type="list"/>
+    <aura:attribute name="bucketid" type="String" />
+    <aura:attribute name="fromDate" type="date" />
+    <aura:attribute name="toDate" type="date" />
+    <aura:attribute name="isstockSpinner" type="boolean" default="false"/>
+    <aura:attribute name="selectedCount" type="integer" default="0"/>
+    <aura:attribute name="error" type="String" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <div class="slds-page-header">
+        <div class="slds-media">
+            <div class="slds-media__figure">
+                <span class="slds-icon_container slds-icon-standard-opportunity" title="Description of icon when needed">
+                    
+                </span>
+            </div>
+            <div class="slds-media__body">
+                <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="stock Summary">Stock Out to Rejects</h1>
+                
+            </div>
+        </div>
+    </div>
+    <div class="slds-box slds-theme_default">
+        <div class="slds-form slds-form_stacked">
+            <div class="slds-form-element__group ">
+                <div class="slds-grid slds-gutters">
+                    
+                    <div class="slds-col slds-size_1-of-4">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="input-unique-id">Date From</label>
+                            <div class="slds-form-element__control">
+                                <ui:inputDate displayDatePicker="true" value="{!v.fromDate}" class="slds-input" format="DD/MM/YYYY"  />
+                                
+                            </div>
+                        </div>
+                    </div> 
+                    <div class="slds-col slds-size_1-of-4">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="input-unique-id">Date To</label>
+                            <div class="slds-form-element__control">
+                                <ui:inputDate displayDatePicker="true" value="{!v.toDate}" class="slds-input" format="DD/MM/YYYY"  />
+                                
+                            </div>
+                        </div>
+                    </div> 
+                    <div class="slds-col slds-size_1-of-4">
+                        <lightning:input name="input1" label="Bucket Id" value="{!v.bucketid}" />
+                    </div> 
+                    
+                    <div class="slds-col slds-size_1-of-4">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="input-unique-id"></label>
+                            <div class="slds-form-element__control">
+                                <lightning:button label="Search" iconName="utility:search" iconPosition="right" variant="brand" onclick="{!c.fetchStocks}" />
+                            </div>
+                        </div>
+                    </div>  
+                    
+                </div>
+            </div>
+            <br />
+            
+        </div>
+        
+    </div>
+    <br />
+    <div class="slds">
+        <lightning:card >
+            
+            <aura:set attribute="title">
+                
+            </aura:set>
+            
+            
+            <p class="slds-p-horizontal--small">
+                
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered" >
+                    <thead>
+                        <tr class="slds-text-title_caps">
+                            <th>
+                                <label class="slds-checkbox">
+                                    
+                                    <ui:inputCheckbox value="" aura:id="checkboxHd" change="{!c.selectAll}"/>
+                                    <span class="slds-checkbox--faux" />
+                                    <span class="slds-form-element__label"></span>
+                                </label>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="Variety">Variety</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="Variety">Quantity</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="BAL BF">Bucket Id</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="BAL BF">Greenhouse</div>
+                            </th>
+                            <th scope="col">
+                                <div class="slds-truncate" title="Remaining"> Created Date</div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <aura:if isTrue="{!not(empty(v.stockinrecords))}">
+                            
+                            <aura:iteration items="{!v.stockinrecords}" var="stck" indexVar="key">
+                                
+                                <tr>
+                                    <th>
+                                        <label class="slds-checkbox">
+                                            
+                                            <ui:inputCheckbox text="{!stck}" name="{!stck}" aura:id="boxPack" value="" change="{!c.checkboxSelect}"/>
+                                            <span class="slds-checkbox--faux" />
+                                            <span class="slds-form-element__label"></span>
+                                        </label>
+                                    </th>
+                                    <th scope="row" data-label="Variety">
+                                        
+                                        <div class="slds-truncate" title="Variety">{!stck.Flower_Variety__r.Name}</div>
+                                        
+                                    </th>
+                                    <td data-label="Stock In"> 
+                                        <div class="slds-truncate" title="Stock In">
+                                            {!stck.Overall_Available_Quantity__c}
+                                        </div>
+                                    </td>
+                                    <td data-label="Stock In"> 
+                                        <div class="slds-truncate" title="Stock In">
+                                            {!stck.Bucket_Id__c}
+                                        </div>
+                                    </td>
+                                    <td data-label="Stock In"> 
+                                        <div class="slds-truncate" title="Stock In">
+                                            {!stck.Greenhouse__r.Warehouse_Code__c}
+                                        </div>
+                                    </td>
+                                    
+                                    <td data-label="Stock In">
+                                        <div class="slds-truncate" title="Stock In">
+                                            {!stck.Created_Date__c}
+                                        </div>
+                                    </td>
+                                    
+                                    
+                                    
+                                </tr>
+                                
+                                
+                            </aura:iteration>
+                            
+                            
+                            <aura:set attribute="else">
+                                <tr colspan="6">
+                                    <th>
+                                        <div class="slds-truncate" title="Stock In">
+                                            No record to diplay
+                                        </div>
+                                    </th>
+                                </tr>
+                            </aura:set>
+                        </aura:if>
+                    </tbody>
+                </table>
+                <aura:if isTrue="{!not(empty(v.stockinrecords))}">    
+                    <br /><br />
+                    <div class="slds-form-element"> 
+                        <div class="slds-clearfix">
+                            <div class="slds-float_right">
+                                
+                                <lightning:button class="slds-button slds-button--brand" onclick="{!c.selectedStocks}">Reject</lightning:button>
+                                
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                </aura:if>
+            </p>
+            
+            <aura:if isTrue="{!v.isstockSpinner}">
+                <lightning:spinner alternativeText="Loading" size="large" />
+            </aura:if>
+        </lightning:card>
+    </div>
+</aura:component>

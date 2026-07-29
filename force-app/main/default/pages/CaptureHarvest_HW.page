@@ -1,0 +1,71 @@
+<apex:page id="sianforce_home_hw" standardController="Harvest__c"  extensions="CaptureHarvestController" title="Capture Farm Harvest"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            
+            <div ui-content-for="title">
+                <span>Capture Harvest</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    
+                    <apex:form html-ng-non-bindable="true"  id="theForm" >
+                        
+                        <apex:outputPanel id="messages">
+                            <apex:outputPanel rendered="{!isError =1}">
+                                <div class="alert alert-danger"  role="alert">
+                                    
+                                    <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                    
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!isError = 2}">                 
+                                <div class="alert alert-success"  role="alert">
+                                    <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                                
+                            </apex:outputPanel>
+                        </apex:outputPanel>   
+                        
+                        
+                        <fieldset>
+                            <legend><small>Capture Greenhouse Details</small></legend>
+                            <div class="form-group">
+                                
+                                <c:AutoComplete returnValue="{!harvest.Greenhouse__c}" for="greenhouse" 
+                                                componentLabel="GreenHouse" labelStyleClass="col-sm-2 control-label"
+                                                sObject="Greenhouse__c" label="name" value="Id" 
+                                                details="Variety_Name__c" 
+                                                whereClause="Farm__c ='{!userFarm}' AND Active__c = TRUE" limitClause="15">
+                                    <input  type="text"  placeholder="Enter Greenhouse"  required="true" class="form-control" id="greenhouse"  />
+                                </c:AutoComplete> 
+                            </div>                                
+                            
+                            <div class="form-group">
+                                <c:AutoComplete returnValue="{!harvest.Harvester_Name__c}" for="harvester" 
+                                                componentLabel="Harvester Name" labelStyleClass="col-sm-2 control-label"
+                                                sObject="Harvester_Detail__c" label="Payroll_No__c" value="Id" 
+                                                details="Name"  
+                                                whereClause="Farm_Name__c  = '{!userFarm}' " limitClause="15">
+                                    <input  type="number"  placeholder="Enter Harvester"   required="true" id="harvester" class="form-control" />
+                                    
+                                </c:AutoComplete> 
+                            </div>
+                            
+                            
+                        </fieldset>
+                        <hr/>
+                        
+                        <apex:commandButton styleClass="btn btn-primary btn-block"  id="buttonnext"  action="{!scanQR_HW}" value="Next"/>
+                        
+                    </apex:form>
+                    
+                </div>
+            </div>       
+        </apex:define>
+        
+    </apex:composition>
+ 
+    
+    
+</apex:page>

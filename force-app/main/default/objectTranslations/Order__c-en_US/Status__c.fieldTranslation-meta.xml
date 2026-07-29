@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Confirmation Status --></label>
+    <name>Status__c</name>
+    <picklistValues>
+        <masterLabel>Awaiting Farm Confirmation</masterLabel>
+        <translation><!-- Awaiting Farm Confirmation --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cancelled</masterLabel>
+        <translation><!-- Cancelled --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Delivered</masterLabel>
+        <translation><!-- Delivered --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Dispatched</masterLabel>
+        <translation><!-- Dispatched --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Farm Confirmed - Partial Volume</masterLabel>
+        <translation><!-- Farm Confirmed - Partial Volume --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Fully Confirmed</masterLabel>
+        <translation><!-- Fully Confirmed --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>HQ Confirmed</masterLabel>
+        <translation><!-- HQ Confirmed --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Partially Confirmed</masterLabel>
+        <translation><!-- Partially Confirmed --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

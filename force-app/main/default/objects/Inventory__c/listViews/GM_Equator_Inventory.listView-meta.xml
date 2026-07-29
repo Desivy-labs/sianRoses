@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GM_Equator_Inventory</fullName>
+    <columns>NAME</columns>
+    <columns>Available_Quantity__c</columns>
+    <columns>CREATED_DATE</columns>
+    <columns>Flower_Variety__c</columns>
+    <columns>Flower_Length__c</columns>
+    <columns>Warehouse__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Warehouse__c</field>
+        <operation>equals</operation>
+        <value>Receiving Cold Store</value>
+    </filters>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>Equator</value>
+    </filters>
+    <label>GM-Equator</label>
+    <sharedTo>
+        <allInternalUsers></allInternalUsers>
+    </sharedTo>
+</ListView>

@@ -1,0 +1,34 @@
+<apex:page standardcontroller="Packing_List__c" extensions="PrintPackingListController" lightningStylesheets="true"  docType="html-5.0">
+    <apex:form >
+        <p>
+            <br />
+            <br />
+        </p>
+        <p>
+            <br />
+            <br />
+        </p>
+        <p>
+            <br />
+            <br />
+        </p>
+        <h1 >
+             <center>View Packing List</center>
+        </h1>
+        <apex:pageBlock >
+            <apex:pageBlockSection columns="3" >
+                <apex:pageBlockSectionItem >
+                    &nbsp;
+                </apex:pageBlockSectionItem>
+                <apex:pageBlockSectionItem >
+                    <apex:commandButton action="{!farmPackingList}" value="Farm View"/>
+                </apex:pageBlockSectionItem>
+                <apex:pageBlockSectionItem >
+                    <apex:commandButton action="{!consolidatedPackingList}" value="Consolidated View"/>
+                </apex:pageBlockSectionItem>
+            </apex:pageBlockSection>
+                
+            
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

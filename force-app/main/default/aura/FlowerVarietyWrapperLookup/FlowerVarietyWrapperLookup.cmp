@@ -1,0 +1,72 @@
+<aura:component controller="farmOrderManagment" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes" access="global" >
+    <aura:attribute name="selectedRecord" type="map" default="{}" description="Use,for store SELECTED sObject Record"/>
+    <aura:attribute name="listOfSearchRecords" type="list" description="Use,for store the list of search records which returns from apex class"/>
+    <aura:attribute name="SearchKeyWord" type="string"/>
+    <aura:attribute name="Message" type="String" default="Search Result.."/>
+    <aura:attribute name="labelName" type="string"/>
+    <aura:attribute name="controllerName" type="string"/>
+    <aura:attribute name="additionalDetails" type="map"/>
+    <aura:attribute name="existingRecord" type="string"/>
+    <aura:attribute name="record" type="map"/>
+    <aura:attribute name="additionalFilter" type="string" />
+    <aura:attribute name="additionalFilter2" type="string" />
+    <aura:attribute name="DeliveryDate" type="string" />
+    <aura:attribute name="recordIndex" type="integer" />
+    <aura:registerEvent name="customLookup" type="c:customLookupEvent"/>
+    <aura:handler event="aura:waiting" action="{!c.showSpinner}"/>
+    <aura:handler event="aura:doneWaiting" action="{!c.hideSpinner}"/>
+    <aura:attribute name="issearching"    type="Boolean" default="false"/>
+    <aura:attribute name="openProductModal" type="boolean" default="false"/>
+    <aura:handler name="init" value="{! this }" action="{!c.existingRecords}"/>
+    <!-- <aura:method name="childdoInit" action="{!c.getLoanRecords}" access="public" />-->
+    <div aura:id="searchRes" class="slds-form-element slds-lookup slds-is-close" data-select="single">
+        <div class="slds-form-element__control">
+            <div class="slds-input-has-icon slds-input-has-icon--right">
+                
+                <div aura:id="lookup-pill" class="slds-pill-container slds-hide">
+                    <lightning:pill class="slds-pill-container" label="{!v.selectedRecord.flowerVrty.Name}" name="{!v.selectedRecord.flowerVrty.Name}" onremove="{! c.clear }">
+                        <aura:set attribute="media">
+                            <lightning:icon iconName="{!v.IconName}" size="x-small" alternativeText="{!v.IconName}"/>
+                        </aura:set>
+                    </lightning:pill>
+                </div>
+                <div aura:id="lookupField" class="slds-show slds-pill-container" >
+                    <div onkeyup="{! c.handleKeyUp }">
+                        <lightning:input
+                                         aura:id = "enter-search"
+                                         name = "enter-search"
+                                         variant="label-hidden"
+                                         isLoading = "{! v.issearching }"
+                                         value="{!v.SearchKeyWord}"
+                                         type = "search"
+                                         class="slds-lookup__search-input"
+                                         />
+                    </div>
+                    <!--<ui:inputText updateOn="keyup" keyup="{!c.keyPressController}" class="slds-lookup__search-input slds-input " value="{!v.SearchKeyWord}" placeholder="search.."/>-->
+                </div>   
+            </div>
+        </div>
+        <div class="">
+          
+            <!--This part is for Display typehead lookup result List-->  
+            <div class="slds-lookup__menu slds" id="lookup-348"  style="position:relative;">
+                <div class="slds-lookup__item--label slds-text-body--small">{!v.Message}</div>
+                <center> <ui:spinner aura:id="spinner"/> </center>
+                <ul class="slds-lookup__list" role="listbox">
+                    <aura:iteration items="{!v.listOfSearchRecords}" var="singleRec" indexVar="index">
+                        <li role="presentation">
+                            <span class="slds-lookup__item-action slds-media slds-media--center" id="lookup-option-350" role="option">
+                                <div class="slds-media__body">
+                                    <div class="slds-input-has-icon slds-input-has-icon--right">
+                                        
+                                        <div class="slds-lookup__result-text"><a onclick="{!c.selectedOption}" data-Index="{!index}"><lightning:icon iconName="standard:product" variant="product" size="small"/>{! '&nbsp;&nbsp;'+singleRec.flowerVrty.Name}</a></div>
+                                    </div>
+                                </div>    
+                            </span>
+                        </li>
+                    </aura:iteration>
+                </ul>
+            </div>
+        </div>
+    </div>
+</aura:component>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Flower_Age__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF ( Time_Diff_in_Created_Date__c  &gt; 0, /*check to see if D2subD1 is greater than zero*/
+
+TEXT(FLOOR( Time_Diff_in_Created_Date__c)) &amp; &quot; days &quot; &amp; /*returns the number of days in D2subD1*/
+
+TEXT(FLOOR( 24 * (Time_Diff_in_Created_Date__c - FLOOR(Time_Diff_in_Created_Date__c) ))) &amp; &quot; hours &quot; &amp; /*returns the remaining number of hours in D2subD1*/
+
+TEXT(ROUND(60 * (ROUND( 24 * ( Time_Diff_in_Created_Date__c - FLOOR(Time_Diff_in_Created_Date__c) ),8) - FLOOR(ROUND(24 * (Time_Diff_in_Created_Date__c - FLOOR(Time_Diff_in_Created_Date__c) ),8)) ),0)) &amp; &quot; mins&quot; /*returns the remaining number of minutes in D2subD1*/
+
+, &quot;&quot;)</formula>
+    <label>Flower Age</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

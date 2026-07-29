@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>FK_NAME</field>
+    </columns>
+    <columns>
+        <field>Farm_Variety__c.Farm__c</field>
+    </columns>
+    <columns>
+        <field>Farm_Variety__c.Flower_Variety__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Farm_Variety__c.Is_Active__c</field>
+    </columns>
+    <columns>
+        <field>Farm_Variety__c.Product__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>FK_$Greenhouse__c.Active__c</field>
+    </columns>
+    <columns>
+        <field>FK_$Greenhouse__c.SAP_ID__c</field>
+    </columns>
+    <columns>
+        <field>FK_$Greenhouse__c.Warehouse_Code__c</field>
+    </columns>
+    <columns>
+        <field>FK_$Greenhouse__c.Variety_Name__c</field>
+    </columns>
+    <columns>
+        <field>FK_$Greenhouse__c.Unique_Identifier__c</field>
+    </columns>
+    <currency>KES</currency>
+    <description>Greenhouses and Farm Varieties</description>
+    <format>Tabular</format>
+    <name>Greenhouses and Farm Varieties</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntity$Farm_Variety__c@Farm_Variety__c.Greenhouse__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CUST_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

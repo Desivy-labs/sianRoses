@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Box_Type__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Box Type</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>Flower_Variety__c.Family__c</field>
+            <operation>equals</operation>
+            <value>Boxes Roses, Boxes Lillies</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Flower_Variety__c</referenceTo>
+    <relationshipLabel>Original Orders (Box Type)</relationshipLabel>
+    <relationshipName>Original_Orders4</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

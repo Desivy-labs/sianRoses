@@ -1,0 +1,1897 @@
+<aura:component controller="customerIndication_cp" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickAction" access="global" >
+    <aura:attribute name="deliveryDate" type="date" />
+    <aura:attribute name="loadingSpinner" type="boolean" default="false" />
+    <aura:attribute name="solidDetails" type="list"  />
+    <aura:attribute name="solidMixedDetails" type="list"  />
+    <aura:attribute name="solidRainbowDetails" type="list"  />
+    <aura:attribute name="allCombination" type="list"  />
+    <aura:attribute name="mixedOrders" type="list" />
+    <aura:attribute name="rainbowOrders" type="list" />
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/> 
+    <div class="slds-box slds-theme_shade slds-theme_alert-texture">
+        <div class="slds-table_edit_container slds-is-relative">
+            <lightning:card  title="CONSOLIDATED CUSTOMER INDICATIONS" >
+                <aura:set attribute="title">
+                    
+                    <div class="slds-page-header">
+                        <div class="slds-page-header__row">
+                            <div class="slds-page-header__col-title">
+                                <div class="slds-media">
+                                    <div class="slds-media__figure">
+                                        <lightning:icon iconName="standard:buyer_account" size="large"/>
+                                    </div>
+                                    <div class="slds-media__body">
+                                        <div class="slds-page-header__name">
+                                            <div class="slds-page-header__name-title">
+                                                <h1>
+                                                    <span class="slds-page-header__title slds-truncate" title="CONSOLIDATED CUSTOMER INDICATIONS">CONSOLIDATED CUSTOMER INDICATIONS</span>
+                                                </h1>
+                                            </div>
+                                        </div>
+                                        <p class="slds-page-header__name-meta"><lightning:formattedDateTime value="{!v.deliveryDate}" year="2-digit" month="short" day="2-digit" weekday="long"/></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </aura:set>
+                <aura:set attribute="body">
+                        <div class="slds-form slds-form_stacked">
+                            <div class="slds-form-element__group ">
+                                <div class="slds-align_absolute-center slds-grid slds-gutters"> 
+                                    <div class="slds-col slds-size_1-of-4">
+                                        <div class="slds-form-element">
+                                            <div class="slds-form-element__control">
+                                                <lightning:input dateStyle="short" type="date" name="input1" label="Delivery Date" value="{!v.deliveryDate}"/>
+                                                
+                                            </div>
+                                        </div>
+                                    </div> 
+                                    
+                                    <div class="slds-col slds-size_1-of-2">
+                                        <div class="slds-form-element">
+                                            <label class="slds-form-element__label" for="input-unique-id"></label>
+                                            <div class="slds-form-element__control">
+                                                <lightning:button label="PREVIEW DETAILS" iconName="utility:search" iconPosition="left"  variant="brand" onclick="{!c.fetchCustomerOrder}" />
+                                                <lightning:button class="slds-button slds-button--brand" onclick="{!c.genereatePDF}">CONVERT TO PDF </lightning:button>
+                                                <lightning:button class="slds-button slds-button--brand" onclick="{!c.genereateCSV}">DOWNLOAD EXCEL SHEET</lightning:button>
+                                            </div>
+                                        </div>
+                                    </div> 
+                                </div>
+                            </div>
+                            <br />
+                            
+                        </div>
+                    <br />
+                    <div class="slds-grid slds-wrap">
+                        <aura:if isTrue="{!not(empty(v.solidDetails))}">
+                            <aura:iteration items="{!v.solidDetails}" var="records">  
+                                <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                    <table id="tableID" class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                        <thead>
+                                            <tr>
+                                            	<th colspan="14">ACCOUNT : {!records.AccountName}</th>
+                                            </tr>
+                                            <tr>
+                                                <th colspan="14">OPPORTUNITY : {!records.OpportunityName}</th>
+                                            </tr>
+                                            <tr class="slds-line-height_reset">
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="BOXES">BOXES</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                </th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <aura:iteration items="{!records.SolidDetails}" var="solidDtls"> 
+                                                <tr class="slds-hint-parent">
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!solidDtls.Name}">
+                                                            {!solidDtls.Name}
+                                                        </div>
+                                                    </th>
+                                                    <td data-label="Account Name">
+                                                        <div class="slds-truncate" title="{!solidDtls.Farm__c}">{!solidDtls.Farm__c}</div>
+                                                    </td>
+                                                    <td data-label="Close Date">
+                                                        <div class="slds-truncate" title="{!solidDtls.UnitPrice__c}">{!solidDtls.UnitPrice__c}</div>
+                                                    </td>
+                                                    <td data-label="Prospecting">
+                                                        <div class="slds-truncate" title="{!solidDtls.Bunching__c}">{!solidDtls.Bunching__c}</div>
+                                                    </td>
+                                                    <td data-label="Confidence">
+                                                        <div class="slds-truncate" title="{!solidDtls.Pack_rates__c}">{!solidDtls.Pack_rates__c}</div>
+                                                    </td>
+                                                    <td data-label="Amount">
+                                                        <div class="slds-truncate" title="{!solidDtls.Boxes__c}">{!solidDtls.Boxes__c}</div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Quantity__c}">
+                                                            {!solidDtls.Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Farm_Quantity__c}">
+                                                            {!solidDtls.Farm_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Sleeve_Type__r.Name}">
+                                                            {!solidDtls.Sleeve_Type__r.Name}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Flower_Food__r.Name}">
+                                                            {!solidDtls.Flower_Food__r.Name}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Box_Type__r.Name}">
+                                                            {!solidDtls.Box_Type__r.Name}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Sleeve_Quantity__c}">
+                                                            {!solidDtls.Sleeve_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Flower_Food_Quantity__c}">
+                                                            {!solidDtls.Flower_Food_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Tags_Quantity__c}">
+                                                            {!solidDtls.Tags_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    
+                                                </tr>
+                                            </aura:iteration>
+                                            <tr class="slds-hint-parent">
+                                                <th data-label="Opportunity Name" scope="row" >
+                                                    <div class="slds-truncate" title="Total">
+                                                        Total
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row" >
+                                                    <div class="slds-truncate" title="Total">
+                                                        
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row" >
+                                                    <div class="slds-truncate" title="Total">
+                                                        
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row" >
+                                                    <div class="slds-truncate" title="Total">
+                                                        
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row" >
+                                                    <div class="slds-truncate" title="Total">
+                                                        
+                                                    </div>
+                                                </th>
+                                                
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.Totalboxes}">
+                                                        {!records.Totals.Totalboxes}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                        {!records.Totals.totalRequested}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                        {!records.Totals.totalConfirmed}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row" >
+                                                    <div class="slds-truncate" title="">
+                                                        
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row" >
+                                                    <div class="slds-truncate" title="">
+                                                        
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row" >
+                                                    <div class="slds-truncate" title="">
+                                                        
+                                                    </div>
+                                                </th>
+                                                
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                        {!if(records.Totals.totalSleeve >0 ,records.Totals.totalSleeve ,'')}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                        {!if(records.Totals.totalFlowerfood >0 ,records.Totals.totalFlowerfood ,'')}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                        {!if(records.Totals.totalTag >0 ,records.Totals.totalTag ,'')}
+                                                    </div>
+                                                </th>
+                                            </tr>
+                                        </tbody>
+                                    </table> 
+                                </div>
+                            </aura:iteration>
+                        </aura:if>
+                        <aura:if isTrue="{!not(empty(v.allCombination))}">
+                            <br /> <br />
+                            <aura:iteration items="{!v.allCombination}" var="records"> 
+                                <aura:if isTrue="{!equals(records.AllOrders,'allCustomerOrders')}">
+                                    <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                        
+                                        <table class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                            <thead>
+                                                <tr class="">
+                                                    <th class="" colspan="14">
+                                                        ACCOUNT : {!records.AccountName}
+                                                    </th>
+                                                </tr>
+                                                <tr>
+                                                	<th class="" colspan="14">
+                                                        OPPORTUNITY {!records.OpportunityName}: 
+                                                    </th>
+                                                </tr>
+                                                <tr class="slds-line-height_reset">
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="BOXES">BOXES</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                    </th>
+                                                    
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <aura:iteration items="{!records.allOrderDetails}" var="allOrdrDtls"> 
+                                                    <tr class="slds-hint-parent">
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Name}">
+                                                                {!allOrdrDtls.Name}
+                                                            </div>
+                                                        </th>
+                                                        <td data-label="Account Name">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Farm__c}">{!allOrdrDtls.Farm__c}</div>
+                                                        </td>
+                                                        <td data-label="Close Date">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.UnitPrice__c}">{!allOrdrDtls.UnitPrice__c}</div>
+                                                        </td>
+                                                        <td data-label="Prospecting">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Bunching__c}">{!allOrdrDtls.Bunching__c}</div>
+                                                        </td>
+                                                        <td data-label="Confidence">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Pack_rates__c}">{!allOrdrDtls.Pack_rates__c}</div>
+                                                        </td>
+                                                        <td data-label="Amount">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Boxes__c}">{!allOrdrDtls.Boxes__c}</div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Quantity__c}">
+                                                                {!allOrdrDtls.Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Farm_Quantity__c}">
+                                                                {!allOrdrDtls.Farm_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Sleeve_Type__r.Name}">
+                                                                {!allOrdrDtls.Sleeve_Type__r.Name}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Flower_Food__r.Name}">
+                                                                {!allOrdrDtls.Flower_Food__r.Name}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Box_Type__r.Name}">
+                                                                {!allOrdrDtls.Box_Type__r.Name}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Sleeve_Quantity__c}">
+                                                                {!allOrdrDtls.Sleeve_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Flower_Food_Quantity__c}">
+                                                                {!allOrdrDtls.Flower_Food_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!allOrdrDtls.Tags_Quantity__c}">
+                                                                {!allOrdrDtls.Tags_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        
+                                                    </tr>
+                                                </aura:iteration>
+                                                <tr class="slds-hint-parent">
+                                                    <th data-label="Opportunity Name" scope="row" colspan="5">
+                                                        <div class="slds-truncate" title="Total">
+                                                            Total
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.Totalboxes}">
+                                                            {!records.Totals.Totalboxes}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                            {!records.Totals.totalRequested}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                            {!records.Totals.totalConfirmed}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row" colspan="3">
+                                                        <div class="slds-truncate" title="">
+                                                            
+                                                        </div>
+                                                    </th>
+                                                    
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                            {!records.Totals.totalSleeve}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                            {!records.Totals.totalFlowerfood}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                            {!records.Totals.totalTag}
+                                                        </div>
+                                                    </th>
+                                                </tr>
+                                            </tbody>
+                                        </table> 
+                                    </div>
+                                </aura:if>
+                                <aura:if isTrue="{!equals(records.AllOrders,'allmixedCustomerOrders')}">
+                                    <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                        <aura:iteration items="{!records.mixedDetails}" var="records">
+                                            <table class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                                <thead>
+                                                    <tr class="">
+                                                        <th class=""  colspan="14"
+                                                            >MIXED ORDER
+                                                        </th>
+                                                    </tr>
+                                                    <tr class="" >
+                                                        <th class=""  colspan="14">
+                                                            ACCOUNT : {!records.AccountName}
+                                                        </th>
+                                                    </tr>
+                                                    <tr class="" >
+                                                        <th class=""  colspan="14">
+                                                            OPPORTUNITY : {!records.OpportunityName}
+                                                        </th>
+                                                    </tr>
+                                                    <tr class="">
+                                                        <th class=""  colspan="14">
+                                                            BOXES : {!records.Boxes}
+                                                        </th>
+                                                    </tr>
+                                                    <tr class="slds-line-height_reset">
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                        </th>
+                                                        
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                        </th>
+                                                        
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <aura:iteration items="{!records.mixedDetails}" var="solidDtls"> 
+                                                        <tr class="slds-hint-parent">
+                                                            <th data-label="Opportunity Name" scope="row">
+                                                                <div class="slds-truncate" title="{!solidDtls.Name}">
+                                                                    {!solidDtls.Name}
+                                                                </div>
+                                                            </th>
+                                                            <td data-label="Account Name">
+                                                                <div class="slds-truncate" title="{!solidDtls.Farm__c}">{!solidDtls.Farm__c}</div>
+                                                            </td>
+                                                            <td data-label="Close Date">
+                                                                <div class="slds-truncate" title="{!solidDtls.UnitPrice__c}">{!solidDtls.UnitPrice__c}</div>
+                                                            </td>
+                                                            <td data-label="Prospecting">
+                                                                <div class="slds-truncate" title="{!solidDtls.Bunching__c}">{!solidDtls.Bunching__c}</div>
+                                                            </td>
+                                                            <td data-label="Confidence">
+                                                                <div class="slds-truncate" title="{!solidDtls.Pack_rates__c}">{!solidDtls.Pack_rates__c}</div>
+                                                            </td>
+                                                            
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Quantity__c}">
+                                                                    {!solidDtls.Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Farm_Quantity__c}">
+                                                                    {!solidDtls.Farm_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Sleeve_Type__r.Name}">
+                                                                    {!solidDtls.Sleeve_Type__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Flower_Food__r.Name}">
+                                                                    {!solidDtls.Flower_Food__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Box_Type__r.Name}">
+                                                                    {!solidDtls.Box_Type__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Sleeve_Quantity__c}">
+                                                                    {!solidDtls.Sleeve_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Flower_Food_Quantity__c}">
+                                                                    {!solidDtls.Flower_Food_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Tags_Quantity__c}">
+                                                                    {!solidDtls.Tags_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                    </aura:iteration>
+                                                    <tr class="slds-hint-parent">
+                                                        <th data-label="Opportunity Name" scope="row" colspan="5">
+                                                            <div class="slds-truncate" title="Total">
+                                                                Total
+                                                            </div>
+                                                        </th>
+                                                        
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                                {!records.Totals.totalRequested}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                                {!records.Totals.totalConfirmed}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row" colspan="3">
+                                                            <div class="slds-truncate" title="">
+                                                                
+                                                            </div>
+                                                        </th>
+                                                        
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                                {!if(records.Totals.totalSleeve >0 ,records.Totals.totalSleeve ,'')}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                                {!if(records.Totals.totalFlowerfood >0 ,records.Totals.totalFlowerfood ,'')}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                                {!if(records.Totals.totalTag >0 ,records.Totals.totalTag ,'')}
+                                                            </div>
+                                                        </th>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </aura:iteration>
+                                    </div>
+                                </aura:if>
+                                <aura:if isTrue="{!equals(records.AllOrders,'allRainbowmapCustomerOrders')}">
+                                    <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                        <aura:iteration items="{!records.rainbowDetails}" var="records"> 
+                                            <table class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                                <thead>
+                                                    <tr >
+                                                        <th class=""  colspan="14">
+                                                                RAINBOW ORDER
+                                                        </th>
+                                                    </tr>
+                                                    <tr >
+                                                        <th class="" colspan="14">
+                                                                ACCOUNT : {!records.AccountName} 
+                                                        </th>
+                                                    </tr>
+                                                    <tr >
+                                                        <th class="" colspan="14">
+                                                                OPPORTUNITY : {!records.OpportunityName}
+                                                        </th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="" colspan="14">
+                                                                BOXES : {!records.Boxes}
+                                                        </th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="" colspan="14">
+                                                                BUNCH NUMBER : {!records.BunchingNo}
+                                                        </th>
+                                                    </tr>
+                                                    <tr class="slds-line-height_reset">
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                        </th>
+                                                        
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                        </th>
+                                                        
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <aura:iteration items="{!records.rainbowDetails}" var="solidDtls"> 
+                                                        <tr class="slds-hint-parent">
+                                                            <th data-label="Opportunity Name" scope="row">
+                                                                <div class="slds-truncate" title="{!solidDtls.Name}">
+                                                                    {!solidDtls.Name}
+                                                                </div>
+                                                            </th>
+                                                            <td data-label="Account Name">
+                                                                <div class="slds-truncate" title="{!solidDtls.Farm__c}">{!solidDtls.Farm__c}</div>
+                                                            </td>
+                                                            <td data-label="Close Date">
+                                                                <div class="slds-truncate" title="{!solidDtls.UnitPrice__c}">{!solidDtls.UnitPrice__c}</div>
+                                                            </td>
+                                                            <td data-label="Prospecting">
+                                                                <div class="slds-truncate" title="{!solidDtls.Bunching__c}">{!solidDtls.Bunching__c}</div>
+                                                            </td>
+                                                            <td data-label="Confidence">
+                                                                <div class="slds-truncate" title="{!solidDtls.Pack_rates__c}">{!solidDtls.Pack_rates__c}</div>
+                                                            </td>
+                                                            
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Quantity__c}">
+                                                                    {!solidDtls.Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Farm_Quantity__c}">
+                                                                    {!solidDtls.Farm_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Sleeve_Type__r.Name}">
+                                                                    {!solidDtls.Sleeve_Type__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Flower_Food__r.Name}">
+                                                                    {!solidDtls.Flower_Food__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Box_Type__r.Name}">
+                                                                    {!solidDtls.Box_Type__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Sleeve_Quantity__c}">
+                                                                    {!solidDtls.Sleeve_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Flower_Food_Quantity__c}">
+                                                                    {!solidDtls.Flower_Food_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Tags_Quantity__c}">
+                                                                    {!solidDtls.Tags_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                    </aura:iteration>
+                                                    <tr class="slds-hint-parent">
+                                                        <th data-label="Opportunity Name" scope="row" colspan="5">
+                                                            <div class="slds-truncate" title="Total">
+                                                                Total
+                                                            </div>
+                                                        </th>
+                                                        
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                                {!records.Totals.totalRequested}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                                {!records.Totals.totalConfirmed}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row" colspan="3">
+                                                            <div class="slds-truncate" title="">
+                                                                
+                                                            </div>
+                                                        </th>
+                                                        
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                                {!if(records.Totals.totalSleeve >0 ,records.Totals.totalSleeve ,'')}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                                {!if(records.Totals.totalFlowerfood >0 ,records.Totals.totalFlowerfood ,'')}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                                {!if(records.Totals.totalTag >0 ,records.Totals.totalTag ,'')}
+                                                            </div>
+                                                        </th>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </aura:iteration>
+                                    </div>
+                                </aura:if>
+                            </aura:iteration>
+                        </aura:if>
+                        <aura:if isTrue="{!not(empty(v.solidMixedDetails))}">
+                            <aura:iteration items="{!v.solidMixedDetails}" var="records"> 
+                                <aura:if isTrue="{!equals(records.solid,'mapCustomerSolidMixOrders')}">
+                                    <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                        
+                                        <table class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                            <thead>
+                                                <tr >
+                                                    <th class="" colspan="14">
+                                                            ACCOUNT : {!records.AccountName} 
+                                                    </th>
+                                                </tr>
+                                                <tr >
+                                                    <th class="" colspan="14">
+                                                            OPPORTUNITY : {!records.OpportunityName}
+                                                    </th>
+                                                </tr>
+                                                <tr class="slds-line-height_reset">
+                                                    <th class="" scope="col" >
+                                                        <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="BOXES">BOXES</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                    </th>
+                                                    
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <aura:iteration items="{!records.SolidDetails}" var="solidDtls"> 
+                                                    <tr class="slds-hint-parent">
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!solidDtls.Name}">
+                                                                {!solidDtls.Name}
+                                                            </div>
+                                                        </th>
+                                                        <td data-label="Account Name">
+                                                            <div class="slds-truncate" title="{!solidDtls.Farm__c}">{!solidDtls.Farm__c}</div>
+                                                        </td>
+                                                        <td data-label="Close Date">
+                                                            <div class="slds-truncate" title="{!solidDtls.UnitPrice__c}">{!solidDtls.UnitPrice__c}</div>
+                                                        </td>
+                                                        <td data-label="Prospecting">
+                                                            <div class="slds-truncate" title="{!solidDtls.Bunching__c}">{!solidDtls.Bunching__c}</div>
+                                                        </td>
+                                                        <td data-label="Confidence">
+                                                            <div class="slds-truncate" title="{!solidDtls.Pack_rates__c}">{!solidDtls.Pack_rates__c}</div>
+                                                        </td>
+                                                        <td data-label="Amount">
+                                                            <div class="slds-truncate" title="{!solidDtls.Boxes__c}">{!solidDtls.Boxes__c}</div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Quantity__c}">
+                                                                {!solidDtls.Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Farm_Quantity__c}">
+                                                                {!solidDtls.Farm_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Sleeve_Type__r.Name}">
+                                                                {!solidDtls.Sleeve_Type__r.Name}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Flower_Food__r.Name}">
+                                                                {!solidDtls.Flower_Food__r.Name}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Box_Type__r.Name}">
+                                                                {!solidDtls.Box_Type__r.Name}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Sleeve_Quantity__c}">
+                                                                {!solidDtls.Sleeve_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Flower_Food_Quantity__c}">
+                                                                {!solidDtls.Flower_Food_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Tags_Quantity__c}">
+                                                                {!solidDtls.Tags_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        
+                                                    </tr>
+                                                </aura:iteration>
+                                                <tr class="slds-hint-parent">
+                                                    <th data-label="Opportunity Name" scope="row" colspan="5">
+                                                        <div class="slds-truncate" title="Total">
+                                                            Total
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.Totalboxes}">
+                                                            {!records.Totals.Totalboxes}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                            {!records.Totals.totalRequested}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                            {!records.Totals.totalConfirmed}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row" colspan="3">
+                                                        <div class="slds-truncate" title="">
+                                                            
+                                                        </div>
+                                                    </th>
+                                                    
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                            {!if(records.Totals.totalSleeve >0 ,records.Totals.totalSleeve ,'')}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                            {!if(records.Totals.totalFlowerfood >0 ,records.Totals.totalFlowerfood ,'')}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                            {!if(records.Totals.totalTag >0 ,records.Totals.totalTag ,'')}
+                                                        </div>
+                                                    </th>
+                                                </tr>
+                                            </tbody>
+                                        </table> 
+                                    </div>
+                                    <aura:set attribute="else">
+                                        <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                            <table class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                                <thead>
+                                                    <tr >
+                                                        <th class=""  colspan="14">
+                                                                MIXED ORDER
+                                                        </th>
+                                                    </tr>
+                                                    <tr >
+                                                        <th class="" colspan="14">
+                                                                ACCOUNT : {!records.AccountName} 
+                                                        </th>
+                                                    </tr>
+                                                    <tr >
+                                                        <th class="" colspan="14">
+                                                                OPPORTUNITY : {!records.OpportunityName}
+                                                        </th>
+                                                    </tr>
+                                                    <tr >
+                                                        <th class="" colspan="14">
+                                                                BOXES : {!records.Boxes}
+                                                        </th>
+                                                    </tr>
+                                                    <tr class="slds-line-height_reset">
+                                                        <th class="" scope="col" >
+                                                            <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                        </th>
+                                                        
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                        </th>
+                                                        
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <aura:iteration items="{!records.mixedDetails}" var="solidDtls"> 
+                                                        <tr class="slds-hint-parent">
+                                                            <th data-label="Opportunity Name" scope="row">
+                                                                <div class="slds-truncate" title="{!solidDtls.Name}">
+                                                                    {!solidDtls.Name}
+                                                                </div>
+                                                            </th>
+                                                            <td data-label="Account Name">
+                                                                <div class="slds-truncate" title="{!solidDtls.Farm__c}">{!solidDtls.Farm__c}</div>
+                                                            </td>
+                                                            <td data-label="Close Date">
+                                                                <div class="slds-truncate" title="{!solidDtls.UnitPrice__c}">{!solidDtls.UnitPrice__c}</div>
+                                                            </td>
+                                                            <td data-label="Prospecting">
+                                                                <div class="slds-truncate" title="{!solidDtls.Bunching__c}">{!solidDtls.Bunching__c}</div>
+                                                            </td>
+                                                            <td data-label="Confidence">
+                                                                <div class="slds-truncate" title="{!solidDtls.Pack_rates__c}">{!solidDtls.Pack_rates__c}</div>
+                                                            </td>
+                                                            
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Quantity__c}">
+                                                                    {!solidDtls.Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Farm_Quantity__c}">
+                                                                    {!solidDtls.Farm_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Sleeve_Type__r.Name}">
+                                                                    {!solidDtls.Sleeve_Type__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Flower_Food__r.Name}">
+                                                                    {!solidDtls.Flower_Food__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Box_Type__r.Name}">
+                                                                    {!solidDtls.Box_Type__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Sleeve_Quantity__c}">
+                                                                    {!solidDtls.Sleeve_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Flower_Food_Quantity__c}">
+                                                                    {!solidDtls.Flower_Food_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Tags_Quantity__c}">
+                                                                    {!solidDtls.Tags_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                    </aura:iteration>
+                                                    <tr class="slds-hint-parent">
+                                                        <th data-label="Opportunity Name" scope="row" colspan="5">
+                                                            <div class="slds-truncate" title="Total">
+                                                                Total
+                                                            </div>
+                                                        </th>
+                                                        
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                                {!records.Totals.totalRequested}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                                {!records.Totals.totalConfirmed}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row" colspan="3">
+                                                            <div class="slds-truncate" title="">
+                                                                
+                                                            </div>
+                                                        </th>
+                                                        
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                                {!if(records.Totals.totalSleeve >0 ,records.Totals.totalSleeve ,'')}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                                {!if(records.Totals.totalFlowerfood >0 ,records.Totals.totalFlowerfood ,'')}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                                {!if(records.Totals.totalTag >0 ,records.Totals.totalTag ,'')}
+                                                            </div>
+                                                        </th>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </aura:set>
+                                </aura:if>
+                            </aura:iteration>
+                        </aura:if>
+                        
+                        <aura:if isTrue="{!not(empty(v.solidRainbowDetails))}">
+                            <aura:iteration items="{!v.solidRainbowDetails}" var="records"> 
+                                <aura:if isTrue="{!equals(records.solid,'mapCustomerSolidMixOrders')}">
+                                    <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                        <table class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                            <thead>
+                                                <tr >
+                                                    <th class=""  colspan="14">
+                                                            ACCOUNT : {!records.AccountName} 
+                                                    </th>
+                                                </tr>
+                                                <tr >
+                                                    <th class="" colspan="14">
+                                                            OPPORTUNITY : {!records.OpportunityName}
+                                                    </th>
+                                                </tr>
+                                                <tr class="slds-line-height_reset">
+                                                    <th class="" scope="col" >
+                                                        <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="BOXES">BOXES</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                    </th>
+                                                    <th class="" scope="col">
+                                                        <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                    </th>
+                                                    
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <aura:iteration items="{!records.SolidDetails}" var="solidDtls"> 
+                                                    <tr class="slds-hint-parent">
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!solidDtls.Name}">
+                                                                {!solidDtls.Name}
+                                                            </div>
+                                                        </th>
+                                                        <td data-label="Account Name">
+                                                            <div class="slds-truncate" title="{!solidDtls.Farm__c}">{!solidDtls.Farm__c}</div>
+                                                        </td>
+                                                        <td data-label="Close Date">
+                                                            <div class="slds-truncate" title="{!solidDtls.UnitPrice__c}">{!solidDtls.UnitPrice__c}</div>
+                                                        </td>
+                                                        <td data-label="Prospecting">
+                                                            <div class="slds-truncate" title="{!solidDtls.Bunching__c}">{!solidDtls.Bunching__c}</div>
+                                                        </td>
+                                                        <td data-label="Confidence">
+                                                            <div class="slds-truncate" title="{!solidDtls.Pack_rates__c}">{!solidDtls.Pack_rates__c}</div>
+                                                        </td>
+                                                        <td data-label="Amount">
+                                                            <div class="slds-truncate" title="{!solidDtls.Boxes__c}">{!solidDtls.Boxes__c}</div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Quantity__c}">
+                                                                {!solidDtls.Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Farm_Quantity__c}">
+                                                                {!solidDtls.Farm_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Sleeve_Type__r.Name}">
+                                                                {!solidDtls.Sleeve_Type__r.Name}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Flower_Food__r.Name}">
+                                                                {!solidDtls.Flower_Food__r.Name}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Box_Type__r.Name}">
+                                                                {!solidDtls.Box_Type__r.Name}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Sleeve_Quantity__c}">
+                                                                {!solidDtls.Sleeve_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Flower_Food_Quantity__c}">
+                                                                {!solidDtls.Flower_Food_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        <td data-label="Contact">
+                                                            <div class="slds-truncate" title="{!solidDtls.Tags_Quantity__c}">
+                                                                {!solidDtls.Tags_Quantity__c}
+                                                            </div>
+                                                        </td>
+                                                        
+                                                    </tr>
+                                                </aura:iteration>
+                                                <tr class="slds-hint-parent">
+                                                    <th data-label="Opportunity Name" scope="row" colspan="5">
+                                                        <div class="slds-truncate" title="Total">
+                                                            Total
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.Totalboxes}">
+                                                            {!records.Totals.Totalboxes}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                            {!records.Totals.totalRequested}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                            {!records.Totals.totalConfirmed}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row" colspan="3">
+                                                        <div class="slds-truncate" title="">
+                                                            
+                                                        </div>
+                                                    </th>
+                                                    
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                            {!if(records.Totals.totalSleeve >0 ,records.Totals.totalSleeve ,'')}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                            {!if(records.Totals.totalFlowerfood >0 ,records.Totals.totalFlowerfood ,'')}
+                                                        </div>
+                                                    </th>
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                            {!if(records.Totals.totalTag >0 ,records.Totals.totalTag ,'')}
+                                                        </div>
+                                                    </th>
+                                                </tr>
+                                            </tbody>
+                                        </table> 
+                                    </div>
+                                    <aura:set attribute="else">
+                                        <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                           
+                                            <table class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                                <thead>
+                                                    <tr >
+                                                        <th class="" colspan="14">
+                                                                RAINBOW ORDER
+                                                        </th>
+                                                    </tr>
+                                                    <tr >
+                                                        <th class="" colspan="14">
+                                                                ACCOUNT : {!records.AccountName} 
+                                                        </th>
+                                                    </tr>
+                                                    <tr >
+                                                        <th class="" colspan="14">
+                                                                OPPORTUNITY : {!records.OpportunityName}
+                                                        </th>
+                                                    </tr>
+                                                    <tr >
+                                                        <th class="" colspan="14">
+                                                                BOXES : {!records.Boxes}
+                                                        </th>
+                                                    </tr>
+                                                    <tr >
+                                                        <th class=""  colspan="14">
+                                                                BUNCH NUMBER : {!records.BunchingNo}
+                                                        </th>
+                                                    </tr>
+                                                    <tr class="slds-line-height_reset">
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                        </th>
+                                                       
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                        </th>
+                                                        <th class="" scope="col">
+                                                            <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                        </th>
+                                                        
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <aura:iteration items="{!records.rainbowDetails}" var="solidDtls"> 
+                                                        <tr class="slds-hint-parent">
+                                                            <th data-label="Opportunity Name" scope="row">
+                                                                <div class="slds-truncate" title="{!solidDtls.Name}">
+                                                                    {!solidDtls.Name}
+                                                                </div>
+                                                            </th>
+                                                            <td data-label="Account Name">
+                                                                <div class="slds-truncate" title="{!solidDtls.Farm__c}">{!solidDtls.Farm__c}</div>
+                                                            </td>
+                                                            <td data-label="Close Date">
+                                                                <div class="slds-truncate" title="{!solidDtls.UnitPrice__c}">{!solidDtls.UnitPrice__c}</div>
+                                                            </td>
+                                                            <td data-label="Prospecting">
+                                                                <div class="slds-truncate" title="{!solidDtls.Bunching__c}">{!solidDtls.Bunching__c}</div>
+                                                            </td>
+                                                            <td data-label="Confidence">
+                                                                <div class="slds-truncate" title="{!solidDtls.Pack_rates__c}">{!solidDtls.Pack_rates__c}</div>
+                                                            </td>
+                                                            
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Quantity__c}">
+                                                                    {!solidDtls.Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Farm_Quantity__c}">
+                                                                    {!solidDtls.Farm_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Sleeve_Type__r.Name}">
+                                                                    {!solidDtls.Sleeve_Type__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Flower_Food__r.Name}">
+                                                                    {!solidDtls.Flower_Food__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Box_Type__r.Name}">
+                                                                    {!solidDtls.Box_Type__r.Name}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Sleeve_Quantity__c}">
+                                                                    {!solidDtls.Sleeve_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Flower_Food_Quantity__c}">
+                                                                    {!solidDtls.Flower_Food_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            <td data-label="Contact">
+                                                                <div class="slds-truncate" title="{!solidDtls.Tags_Quantity__c}">
+                                                                    {!solidDtls.Tags_Quantity__c}
+                                                                </div>
+                                                            </td>
+                                                            
+                                                        </tr>
+                                                    </aura:iteration>
+                                                    <tr class="slds-hint-parent">
+                                                        <th data-label="Opportunity Name" scope="row" colspan="5">
+                                                            <div class="slds-truncate" title="Total">
+                                                                Total
+                                                            </div>
+                                                        </th>
+                                                       
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                                {!records.Totals.totalRequested}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                                {!records.Totals.totalConfirmed}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row" colspan="3">
+                                                            <div class="slds-truncate" title="">
+                                                                
+                                                            </div>
+                                                        </th>
+                                                        
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                                {!if(records.Totals.totalSleeve >0 ,records.Totals.totalSleeve ,'')}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                                {!if(records.Totals.totalFlowerfood >0 ,records.Totals.totalFlowerfood ,'')}
+                                                            </div>
+                                                        </th>
+                                                        <th data-label="Opportunity Name" scope="row">
+                                                            <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                                {!if(records.Totals.totalTag >0 ,records.Totals.totalTag ,'')}
+                                                            </div>
+                                                        </th>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </aura:set>
+                                </aura:if>
+                            </aura:iteration>
+                        </aura:if>
+                        <aura:if isTrue="{!not(empty(v.mixedOrders))}">
+                            <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                <aura:iteration items="{!v.mixedOrders}" var="records">
+                                   
+                                    <table class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                        <thead>
+                                            <tr >
+                                                <th class="" scope="col" colspan="14">
+                                                        MIXED ORDER 
+                                                </th>
+                                            </tr>
+                                            <tr >
+                                                <th class="" scope="col" colspan="14">
+                                                        ACCOUNT : {!records.AccountName} 
+                                                </th>
+                                            </tr>
+                                            <tr >
+                                                <th class="" scope="col" colspan="14">
+                                                    OPPORTUNITY : {!records.OpportunityName}
+                                                </th>
+                                            </tr>
+                                            <tr >
+                                                <th class="" scope="col" colspan="14">
+                                                        BOXES : {!records.Boxes}
+                                                </th>
+                                            </tr>
+                                            <tr class="slds-line-height_reset">
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                </th>
+                                                
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                </th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <aura:iteration items="{!records.mixedDetails}" var="solidDtls"> 
+                                                <tr class="slds-hint-parent">
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!solidDtls.Name}">
+                                                            {!solidDtls.Name}
+                                                        </div>
+                                                    </th>
+                                                    <td data-label="Account Name">
+                                                        <div class="slds-truncate" title="{!solidDtls.Farm__c}">{!solidDtls.Farm__c}</div>
+                                                    </td>
+                                                    <td data-label="Close Date">
+                                                        <div class="slds-truncate" title="{!solidDtls.UnitPrice__c}">{!solidDtls.UnitPrice__c}</div>
+                                                    </td>
+                                                    <td data-label="Prospecting">
+                                                        <div class="slds-truncate" title="{!solidDtls.Bunching__c}">{!solidDtls.Bunching__c}</div>
+                                                    </td>
+                                                    <td data-label="Confidence">
+                                                        <div class="slds-truncate" title="{!solidDtls.Pack_rates__c}">{!solidDtls.Pack_rates__c}</div>
+                                                    </td>
+                                                    
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Quantity__c}">
+                                                            {!solidDtls.Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Farm_Quantity__c}">
+                                                            {!solidDtls.Farm_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Sleeve_Type__r.Name}">
+                                                            {!solidDtls.Sleeve_Type__r.Name}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Flower_Food__r.Name}">
+                                                            {!solidDtls.Flower_Food__r.Name}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Box_Type__r.Name}">
+                                                            {!solidDtls.Box_Type__r.Name}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Sleeve_Quantity__c}">
+                                                            {!solidDtls.Sleeve_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Flower_Food_Quantity__c}">
+                                                            {!solidDtls.Flower_Food_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Tags_Quantity__c}">
+                                                            {!solidDtls.Tags_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    
+                                                </tr>
+                                            </aura:iteration>
+                                            <tr class="slds-hint-parent">
+                                                <th data-label="Opportunity Name" scope="row" colspan="5">
+                                                    <div class="slds-truncate" title="Total">
+                                                        Total
+                                                    </div>
+                                                </th>
+                                                
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                        {!records.Totals.totalRequested}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                        {!records.Totals.totalConfirmed}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row" colspan="3">
+                                                    <div class="slds-truncate" title="">
+                                                        
+                                                    </div>
+                                                </th>
+                                                
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                        {!if(records.Totals.totalSleeve >0 ,records.Totals.totalSleeve ,'')}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                        {!if(records.Totals.totalFlowerfood >0 ,records.Totals.totalFlowerfood ,'')}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                        {!if(records.Totals.totalTag >0 ,records.Totals.totalTag ,'')}
+                                                    </div>
+                                                </th>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </aura:iteration>
+                            </div>
+                        </aura:if>
+                        <aura:if isTrue="{!not(empty(v.rainbowOrders))}">
+                            <div class="slds-box slds-col slds-size_12-of-12 slds-scrollable">
+                                <aura:iteration items="{!v.rainbowOrders}" var="records"> 
+                                    
+                                    <table class="customerIndicateTbl slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                                        <thead>
+                                            <tr >
+                                                <th class="" scope="col" colspan="14">
+                                                        RAINBOW ORDER
+                                                </th>
+                                            </tr>
+                                            <tr >
+                                                <th class="" scope="col" colspan="14"> 
+                                                    ACCOUNT : {!records.AccountName} 
+                                                </th>
+                                            </tr>
+                                            <tr >
+                                                <th class="" scope="col" colspan="14">
+                                                    OPPORTUNITY : {!records.OpportunityName}
+                                                </th>
+                                            </tr>
+                                            <tr >
+                                                <th class="" scope="col" colspan="14">
+                                                    BOXES : {!records.Boxes}
+                                                </th>
+                                            </tr>
+                                            <tr >
+                                                <th class="" scope="col" colspan="14">
+                                                    BUNCH NUMBER : {!records.BunchingNo}
+                                                </th>
+                                            </tr>
+                                            <tr class="slds-line-height_reset">
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="VARIETY">VARIETY</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="FARM">FARM</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="SALES PRICE">SALES PRICE</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="BUNCHING">BUNCHING</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="PACK RATES">PACK RATES</div>
+                                                </th>
+                                                
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="ORDER QTY">ORDER QTY</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="CONFIRMED QUANTITY">CONFIRMED QUANTITY</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="SLEEVE TYPE">SLEEVE TYPE</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="FLOWER FOOD">FLOWER FOOD</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="BOX TYPE">BOX TYPE</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="NO. OF SLEEVES">NO. OF SLEEVES</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="TOTAL FLOWERFOOD">TOTAL FLOWERFOOD</div>
+                                                </th>
+                                                <th class="" scope="col">
+                                                    <div class="slds-truncate slds-text-title--caps" title="TOTAL TAGS">TOTAL TAGS</div>
+                                                </th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <aura:iteration items="{!records.rainbowDetails}" var="solidDtls"> 
+                                                <tr class="slds-hint-parent">
+                                                    <th data-label="Opportunity Name" scope="row">
+                                                        <div class="slds-truncate" title="{!solidDtls.Name}">
+                                                            {!solidDtls.Name}
+                                                        </div>
+                                                    </th>
+                                                    <td data-label="Account Name">
+                                                        <div class="slds-truncate" title="{!solidDtls.Farm__c}">{!solidDtls.Farm__c}</div>
+                                                    </td>
+                                                    <td data-label="Close Date">
+                                                        <div class="slds-truncate" title="{!solidDtls.UnitPrice__c}">{!solidDtls.UnitPrice__c}</div>
+                                                    </td>
+                                                    <td data-label="Prospecting">
+                                                        <div class="slds-truncate" title="{!solidDtls.Bunching__c}">{!solidDtls.Bunching__c}</div>
+                                                    </td>
+                                                    <td data-label="Confidence">
+                                                        <div class="slds-truncate" title="{!solidDtls.Pack_rates__c}">{!solidDtls.Pack_rates__c}</div>
+                                                    </td>
+                                                    
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Quantity__c}">
+                                                            {!solidDtls.Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Farm_Quantity__c}">
+                                                            {!solidDtls.Farm_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Sleeve_Type__r.Name}">
+                                                            {!solidDtls.Sleeve_Type__r.Name}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Flower_Food__r.Name}">
+                                                            {!solidDtls.Flower_Food__r.Name}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Box_Type__r.Name}">
+                                                            {!solidDtls.Box_Type__r.Name}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Sleeve_Quantity__c}">
+                                                            {!solidDtls.Sleeve_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Flower_Food_Quantity__c}">
+                                                            {!solidDtls.Flower_Food_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    <td data-label="Contact">
+                                                        <div class="slds-truncate" title="{!solidDtls.Tags_Quantity__c}">
+                                                            {!solidDtls.Tags_Quantity__c}
+                                                        </div>
+                                                    </td>
+                                                    
+                                                </tr>
+                                            </aura:iteration>
+                                            <tr class="slds-hint-parent">
+                                                <th data-label="Opportunity Name" scope="row" colspan="5">
+                                                    <div class="slds-truncate" title="Total">
+                                                        Total
+                                                    </div>
+                                                </th>
+                                                
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalRequested}">
+                                                        {!records.Totals.totalRequested}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalConfirmed}">
+                                                        {!records.Totals.totalConfirmed}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row" colspan="3">
+                                                    <div class="slds-truncate" title="">
+                                                        
+                                                    </div>
+                                                </th>
+                                                
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalSleeve}">
+                                                        {!if(records.Totals.totalSleeve >0 ,records.Totals.totalSleeve ,'')}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalFlowerfood}">
+                                                        {!if(records.Totals.totalFlowerfood >0 ,records.Totals.totalFlowerfood ,'')}
+                                                    </div>
+                                                </th>
+                                                <th data-label="Opportunity Name" scope="row">
+                                                    <div class="slds-truncate" title="{!records.Totals.totalTag}">
+                                                        {!if(records.Totals.totalTag >0 ,records.Totals.totalTag ,'')}
+                                                    </div>
+                                                </th>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </aura:iteration>
+                            </div>
+                        </aura:if>
+                    </div>
+                    <aura:if isTrue="{!v.loadingSpinner}">
+                        <lightning:spinner alternativeText="Loading" size="large" />
+                    </aura:if>
+                </aura:set>
+                <aura:set attribute="footer">
+                    Prepared by:Mutai August <br />
+                    Farm:Maasai
+                </aura:set>
+                
+            </lightning:card>
+        </div>
+    </div>        
+    
+</aura:component>

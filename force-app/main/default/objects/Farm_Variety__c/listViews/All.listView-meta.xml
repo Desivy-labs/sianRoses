@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>Farm_Name__c</columns>
+    <columns>Greenhouse__c</columns>
+    <columns>Flower_Variety__c</columns>
+    <columns>Product__c</columns>
+    <columns>Flower_Code__c</columns>
+    <columns>CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Flower_Code__c</field>
+        <operation>startsWith</operation>
+        <value>RO</value>
+    </filters>
+    <filters>
+        <field>NAME</field>
+        <operation>contains</operation>
+        <value>Furiosa</value>
+    </filters>
+    <label>All</label>
+</ListView>

@@ -1,0 +1,310 @@
+<aura:component controller="ForecastSummary"
+                implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction"
+                access="global">
+
+    <!-- Attributes -->
+    <aura:attribute name="forecastSummaryInfo" type="Map"/>
+    <aura:attribute name="forecastSummaryRecords" type="List"/>
+    <aura:attribute name="forecastSummaryLast30" type="List"/>
+    <aura:attribute name="farmConfirmedSummaryOrders" type="Map"/>
+    <aura:attribute name="farmConfirmedSummary" type="list"/>
+    <aura:attribute name="farmConfirmedSummaryHeader" type="List"/>
+    <aura:attribute name="farmAvailableForecasts" type="Map"/>
+    <aura:attribute name="farmAvailableForecastRcrds" type="list"/>
+    <aura:attribute name="farmAvailableForecastHeader" type="List"/>
+    
+    <aura:attribute name="availableForecastPerLength" type="Map"/>
+    <aura:attribute name="availableForecastPerLengthRcrds" type="list"/>
+    <aura:attribute name="availableForecastPerLengthHeader" type="List"/>
+    <aura:attribute name="forecastClassificationRecords" type="List"/>
+    <aura:attribute name="forecastSummaryByLength" type="List"/>
+    <aura:attribute name="forecastPerFarm" type="List"/>
+    <aura:attribute name="selectWeek" type="Integer"/>
+    <aura:attribute name="weekOptions" type="List" />
+    <aura:attribute name="selectedFarm" type="String"/>
+    <aura:attribute name="selectedGroup" type="String"/>
+    <aura:attribute name="varietyName" type="String"/>
+    <aura:attribute name="isForecastSpinner" type="Boolean" default="false"/>
+    <aura:attribute name="isForecastAvailabilityPerVariety" type="Boolean" default="false"/>
+    <aura:attribute name="isForecastAvailabilityPerLength" type="Boolean" default="false"/>
+    <aura:attribute name="isConfirmedOrders" type="Boolean" default="false"/>
+    <aura:attribute name="extraDaysBeforeMonday" type="Date"/>
+    <aura:attribute name="weekDays" type="List" />
+    <aura:attribute name="weekDaysMapList" type="List" />
+    <aura:attribute name="selectedTab" type="String"/>
+    <aura:attribute name="isLastWeekharvest" type="Boolean" default="false"/>
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+
+    <!-- Page Header -->
+    <div class="slds-page-header">
+        <div class="slds-media">
+            <div class="slds-media__figure">
+                <span class="slds-icon_container slds-icon-standard-opportunity" title="Forecast Icon"></span>
+            </div>
+            <div class="slds-media__body">
+                <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="Forecast Summary">Forecast Summary</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="slds-box slds-theme_default">
+        <div class="slds-form slds-form_stacked">
+            <div class="slds-form-element__group">
+                <div class="slds-grid slds-gutters">
+
+                    <!-- Farm Select -->
+                    <div class="slds-col slds-size_1-of-4">
+                        <lightning:select name="farmSelect" label="Farm" variant="label-hidden" value="{!v.selectedFarm}">
+                            <option value="">Select Farm</option>
+                            <option value="Maasai">Maasai</option>
+                            <option value="Equator">Equator</option>
+                            <option value="Agriflora">Agriflora</option>
+                            <option value="Sololo">Sololo</option>
+                            <option value="Group">Group</option>
+                        </lightning:select>
+                    </div>
+
+                    <!-- Variety Input -->
+                    <div class="slds-col slds-size_1-of-4">
+                        <lightning:input label="Variety"
+                                         placeholder="Enter the variety name"
+                                         value="{!v.varietyName}"/>
+                    </div>
+
+                    <!-- Week Select -->
+                    <div class="slds-col slds-size_1-of-4">
+                        <lightning:select name="weekSelect" label="Week" value="{!v.selectWeek}" onchange="{!c.handleWeekChange}">
+                            <option value="">Choose one...</option>
+                            <aura:iteration items="{!v.weekOptions}" var="week">
+                                <option value="{!week.value}">{!week.label}</option>
+                            </aura:iteration>
+                        </lightning:select>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="slds-col slds-size_1-of-4">
+                        <lightning:button class="slds-button slds-button_brand" label="Search" onclick="{!c.search}"/>
+                        <aura:if isTrue="{!v.isForecastAvailabilityPerLength}">
+                            <!--<lightning:button class="slds-button slds-button_brand" label="Forecast Availability Per Length PDF" onclick="{!c.generatePDF}"/>-->
+                            <lightning:button class="slds-button slds-button_brand" label="Forecast Availability Per Length CSV" onclick="{!c.generateForecastPerLengthCSV}"/>
+                        </aura:if>
+                        <aura:if isTrue="{!v.isForecastAvailabilityPerVariety}">
+                            <!--<lightning:button class="slds-button slds-button_brand" label="Forecast Summary By Length PDF" onclick="{!c.generateByLengthPDF}"/>-->
+                            <lightning:button class="slds-button slds-button_brand" label="Forecast Availability Per Variety CSV" onclick="{!c.generateForecastPerVartyCSV}"/>
+                        </aura:if>
+                        <aura:if isTrue="{!v.isConfirmedOrders}">
+                            <lightning:button class="slds-button slds-button_brand" label="Confirmed Order Summary CSV" onclick="{!c.generateConfirmedOrderCSV}"/>
+                        </aura:if> 
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <lightning:card>
+        <lightning:tabset variant="scoped">
+
+            <!-- Forecast Daily Breakdown -->
+            <lightning:tab label="Forecast Daily breakdown" title="Daily Breakdown" onactive="{!c.forecastStockAction}">
+                <lightning:input type="checkbox" label="Exclude Negative" onchange="{!c.excludeNegative}"/>
+                <aura:iteration items="{!v.availableForecastPerLengthRcrds}" var="record">
+                    <strong> <h2>{!if(equals(record.classification, 'STD'), 'STANDARD',if(equals(record.classification, 'SPR'), 'SPRAY',if(OR(equals(record.classification, 'SUMMER'), equals(record.classification, 'SUM')), 'SUMMER','None')))}</h2></strong>
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered">
+                        <thead>
+                            <tr class="slds-text-title_caps">
+                                <th>Variety</th>
+                                <th>Classification</th>
+                                <th>Color</th>
+                                
+                                <!-- Iterate over weekDays instead of Object.keys -->
+                                <aura:iteration items="{!v.availableForecastPerLengthHeader}" var="day">
+                                    <th>{!day}</th>
+                                </aura:iteration>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <aura:iteration items="{!record.forecastDetails}" var="fcast">
+                                <tr>
+                                    <td>{!fcast.flowerName}</td>
+                                    <td>{!fcast.classification}</td>
+                                    <td>{!fcast.color}</td>
+                                    <td><lightning:formattedNumber value="{!fcast.mondayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.tuesdayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.wednesdayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.thursdayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.fridayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.saturdayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.sundayQty}"/></td>
+                                    <td>
+                                        <lightning:formattedNumber value="{!fcast.totalAvailable}" />
+                                    </td>
+                                </tr>
+                            </aura:iteration>
+                        </tbody>
+                    </table>
+                    <br/>
+                </aura:iteration>
+            </lightning:tab>
+            <lightning:tab label="Forecast Daily breakdown by Farm" title="Daily Breakdown by Farm" onactive="{!c.forecastStockAction}">
+                <lightning:input type="checkbox" label="Exclude Negative" onchange="{!c.excludeNegative}"/>
+                <aura:iteration items="{!v.availableForecastPerLengthRcrds}" var="record">
+                    <strong> <h2>{!if(equals(record.classification, 'STD'), 'STANDARD',if(equals(record.classification, 'SPR'), 'SPRAY',if(OR(equals(record.classification, 'SUMMER'), equals(record.classification, 'SUM')), 'SUMMER','None')))}</h2></strong>
+                    
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered">
+                        <thead>
+                            <tr class="slds-text-title_caps">
+                                <th>Farm</th>
+                                <th>Variety</th>
+                                <th>Classification</th>
+                                <th>Color</th>
+                                <aura:iteration items="{!v.availableForecastPerLengthHeader}" var="weekDates">
+                                    <th>{!weekDates}</th>
+                                </aura:iteration>
+                                
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                            <aura:iteration items="{!record.forecastDetails}" var="fcast">
+                                <tr>
+                                    <td>{!fcast.farm}</td>
+                                    <td>{!fcast.flowerName}</td>
+                                    <td>{!fcast.classification}</td>
+                                    <td>{!fcast.color}</td>
+                                    
+                                    <td><lightning:formattedNumber value="{!fcast.mondayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.tuesdayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.wednesdayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.thursdayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.fridayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.saturdayQty}"/></td>
+                                    <td><lightning:formattedNumber value="{!fcast.sundayQty}"/></td>
+                                    <td>
+                                        <lightning:formattedNumber value="{!fcast.totalAvailable}" />
+                                    </td>
+                                </tr>
+                            </aura:iteration>
+                        </tbody>
+                    </table>
+                    <br/>
+                </aura:iteration>
+            </lightning:tab>
+            <lightning:tab label="Confirmed Orders per Variety" title="Confirmed Orders" onactive="{!c.forecastStockAction}">
+                <aura:if isTrue="{!not(empty(v.farmConfirmedSummary))}">
+                    <lightning:input type="checkbox" label="Select Last Week Average" onchange="{!c.selectLastWeekHarvest}"/>
+                	<aura:iteration items="{!v.farmConfirmedSummary}" var="record">
+                    <strong> <h2>{!if(equals(record.classification, 'STD'), 'STANDARD',if(equals(record.classification, 'SPR'), 'SPRAY',if(OR(equals(record.classification, 'SUMMER'), equals(record.classification, 'SUM')), 'SUMMER','None')))}</h2></strong>
+                        <div class="slds-scrollable_x">
+                            <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered">
+                                <thead>
+                                    <tr class="slds-text-title_caps">
+                                        <th>Farm</th>
+                                        <th>Variety</th>
+                                        <th>Classification</th>
+                                        <th>Color</th>
+                                        <th>Harvest Total</th>
+                                        <th>Daily Average Production</th>
+                                        <aura:iteration items="{!v.farmConfirmedSummaryHeader}" var="weekDates">
+                                            <th>{!weekDates}</th>
+                                        </aura:iteration>
+                                        <th>Confirmed Orders</th>
+                                        
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <aura:iteration items="{!record.forecastDetails}" var="fcast">
+                                        <tr>
+                                            <td>{!fcast.farm}</td>
+                                            <td>{!fcast.flowerName}</td>
+                                            <td>{!fcast.classification}</td>
+                                            <td>{!fcast.color}</td>
+                                            <td>
+                                                <lightning:formattedNumber value="{!fcast.harvestTotal}" />
+                                            </td>
+                                            
+                                            <td>
+                                                <lightning:formattedNumber value="{!fcast.harvestDailyAverage}" />
+                                            </td>
+                                            <td><lightning:formattedNumber value="{!fcast.mondayQty}"/></td>
+                                            <td><lightning:formattedNumber value="{!fcast.tuesdayQty}"/></td>
+                                            <td><lightning:formattedNumber value="{!fcast.wednesdayQty}"/></td>
+                                            <td><lightning:formattedNumber value="{!fcast.thursdayQty}"/></td>
+                                            <td><lightning:formattedNumber value="{!fcast.fridayQty}"/></td>
+                                            <td><lightning:formattedNumber value="{!fcast.saturdayQty}"/></td>
+                                            <td><lightning:formattedNumber value="{!fcast.sundayQty}"/></td>
+                                           <td>
+                                               <lightning:formattedNumber value="{!fcast.totalOrders}" />
+                                            </td>
+                                        </tr>
+                                    </aura:iteration>
+                                </tbody>
+                            </table>
+                        </div>
+                    <br/>
+                </aura:iteration>
+                </aura:if>
+            </lightning:tab>
+            <lightning:tab label="Forecast Available per Variety" title="Stock Per Farm" onactive="{!c.forecastStockAction}">
+                <aura:if isTrue="{!not(empty(v.farmAvailableForecastRcrds))}">
+                	<aura:iteration items="{!v.farmAvailableForecastRcrds}" var="record">
+                        <strong> <h2>{!if(equals(record.classification, 'STD'), 'STANDARD',if(equals(record.classification, 'SPR'), 'SPRAY',if(OR(equals(record.classification, 'SUMMER'), equals(record.classification, 'SUM')), 'SUMMER','None')))}</h2></strong>
+                            <div class="slds-scrollable_x">
+                                <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered">
+                                    <thead>
+                                        <tr class="slds-text-title_caps">
+                                            <th>Farm</th>
+                                            <th>Variety</th>
+                                            <th>Classification</th>
+                                            <th>Color</th>
+                                            <th>Total Confirmed Orders</th>
+                                            <aura:iteration items="{!v.farmAvailableForecastHeader}" var="weekDates">
+                                                <th>{!weekDates}</th>
+                                            </aura:iteration>
+                                            <th>Total Forecast</th>
+                                            
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <aura:iteration items="{!record.forecastDetails}" var="fcast">
+                                            <tr>
+                                                <td>{!fcast.farm}</td>
+                                                <td>{!fcast.flowerName}</td>
+                                                <td>{!fcast.classification}</td>
+                                                <td>{!fcast.color}</td>
+                                                <td>
+                                                   <lightning:formattedNumber value="{!fcast.totalOrders}" />
+                                                </td>
+                                                <td><lightning:formattedNumber value="{!fcast.mondayQty}"/></td>
+                                                <td><lightning:formattedNumber value="{!fcast.tuesdayQty}"/></td>
+                                                <td><lightning:formattedNumber value="{!fcast.wednesdayQty}"/></td>
+                                                <td><lightning:formattedNumber value="{!fcast.thursdayQty}"/></td>
+                                                <td><lightning:formattedNumber value="{!fcast.fridayQty}"/></td>
+                                                <td><lightning:formattedNumber value="{!fcast.saturdayQty}"/></td>
+                                                <td><lightning:formattedNumber value="{!fcast.sundayQty}"/></td>
+                                               <td>
+                                                   <lightning:formattedNumber value="{!fcast.totalAvailable}" />
+                                                </td>
+                                            </tr>
+                                        </aura:iteration>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <br/>
+                    </aura:iteration>
+                </aura:if>
+            </lightning:tab>
+            <!-- Add other tabs here (Forecast by Farm, By Length, Stocks Per Farm) -->
+        </lightning:tabset>
+
+        <!-- Spinner -->
+        <aura:if isTrue="{!v.isForecastSpinner}">
+            <lightning:spinner alternativeText="Loading" size="large"/>
+        </aura:if>
+    </lightning:card>
+</aura:component>

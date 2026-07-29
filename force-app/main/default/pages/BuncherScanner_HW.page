@@ -1,0 +1,95 @@
+<apex:page id="sianforce_buncher_hw" standardController="Buncher_Productivity__c"  extensions="BuncherScanner" title="Stock in to Export Store"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+    
+         
+        <apex:composition template="sianForce_Template_mobile">
+            <apex:define name="body">
+                <div ui-content-for="title">
+                    <span>Bunching Productivity</span>
+                </div>
+                <div class="scrollable">
+                    <div class="scrollable-content section">
+                        <apex:form html-ng-non-bindable="true" id="theForm">
+                            
+                            <fieldset>
+                                <legend><small>Scan Bunching Rate</small></legend>
+                                <div class="form-group">
+                                    <apex:actionFunction name="saveBuchingJS" action="{!saveBuching}" reRender="messages"   status="status"/>
+                                    <apex:actionStatus id="status">
+                                        <apex:facet name="start">
+                                            <div style="opacity: 0.25; z-index: 1000; background-color: black;">
+                                                &nbsp;
+                                            </div>
+                                            <div style=" z-index: 1001; margin: 15% 30%">
+                                                <div style="display: inline-block; padding: 2px; background-color: #fff; width: 125px;">
+                                                    <img src="/img/loading.gif" style="float: left; margin: 8px;" />
+                                                    <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                                </div>
+                                            </div>
+                                        </apex:facet>
+                                    </apex:actionStatus>
+                                </div>
+                                <div class="form-group">
+                                    
+                                    <apex:outputPanel id="messages">
+                                        <apex:outputPanel rendered="{!isError =1}">
+                                            <div class="alert alert-danger" role="alert">
+                                                <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                            </div>
+                                        </apex:outputPanel>
+                                        <apex:outputPanel rendered="{!isError = 2}">
+                                            <div class="alert alert-success" role="alert">
+                                                <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                            </div>
+                                        </apex:outputPanel>
+                                    </apex:outputPanel>
+                                </div>
+                                
+                                <apex:inputHidden value="{!qrCode}" id="qrCode"/>
+                                
+                                
+                            </fieldset>
+                            <hr/>
+                        </apex:form>
+                    </div>
+                </div>
+            </apex:define>
+        </apex:composition>
+        <script type="text/javascript">
+        app.Router = Backbone.StackRouter.extend({
+            
+            initialize: function() {
+                
+                // Select default device
+                window.cordova.plugins.honeywell.selectDevice(null, () => {
+                    console.info('default codebar device connected');
+                }, (err) => alert(err));
+                    
+                    window.cordova.plugins.honeywell.enableTrigger(() => console.info('trigger enabled'));
+                    
+                    window.cordova.plugins.honeywell.claim(() => console.info('claim success'), (err) => console.info(err));
+                    
+                    window.cordova.plugins.honeywell.register((event) => {
+                    if (event.success) {
+                    $('[id$=qrCode]').val(event.data);
+                    saveBuchingJS();
+                    
+                    
+                } else alert('scan triggered but no data');
+                }, (err) => alert(err));
+                    
+                    
+                },
+                    
+                    
+                });
+                    
+                    
+                    
+                    //log out user
+                    function handleLogout(e) {
+                    
+                    cordova.require("com.salesforce.plugin.sfaccountmanager").logout()
+                    
+                }
+                    </script> 
+    </apex:page>

@@ -1,0 +1,73 @@
+<apex:page standardController="Buncher_Productivity__c" docType="html-5.0" cache="false" standardStylesheets="true" 
+            extensions="BuncherScanner"  title="Capture Bunching Rate" lightningStylesheets="true"  
+            showHeader="false" sidebar="false" showQuickActionVfHeader="false" showChat="false">
+    
+    
+     <apex:includeScript value="{!$Resource.jquery331}"/>
+     <apex:includeScript value="{!$Resource.instascan}"/>
+ 
+    
+    <script type="text/javascript">
+    
+ 
+    j$ = jQuery.noConflict();
+    j$(document).ready(function() {
+    
+ 
+         let scanner = new Instascan.Scanner({ video: document.getElementById('preview')});
+        scanner.addListener('scan', function (content) {
+                j$('[id$=qrCode]').val(content);
+                 saveBuching();
+                 
+             
+          });
+          Instascan.Camera.getCameras().then(function (cameras) {
+            if (cameras.length > 0) 
+            {
+                if (cameras.length > 1) 
+                {
+                    scanner.start(cameras[1]);
+                }
+                else
+                {
+                    scanner.start(cameras[0]);
+                }
+            } else {
+             alert('No cameras found.');
+            }
+          }).catch(function (e) {
+           alert(e);
+          });   
+        
+       });
+    
+    
+    
+    </script>
+    
+<apex:sectionHeader title="Scan Bunching Rate" subtitle="Step 1 of 1"/>
+  
+      <apex:form >
+          <apex:pageMessages ></apex:pageMessages> 
+                  <apex:actionFunction name="saveBuching" action="{!saveBuching}"  status="myStatus"/>
+                  <apex:actionStatus startText="Loading..." id="myStatus">
+                      <apex:facet name="stop"></apex:facet>
+                  </apex:actionStatus>
+
+        <apex:pageBlock title="QR Code Scanner" mode="edit">
+            
+             <apex:pageBlockSection title="Capture QR Code" columns="2">
+                 <apex:pageBlockSection >
+                 	  	   <div style="display:block; width:100%; height:250px;  background-color:#DCDCDC;">
+                           <video id="preview" style="display:block; width:100%; height:100%; " ></video>
+                     </div>   
+
+                 </apex:pageBlockSection>
+            </apex:pageBlockSection>
+            
+            <apex:inputHidden value="{!qrCode}" id="qrCode"/>
+
+            
+        </apex:pageBlock>
+    </apex:form>
+</apex:page>

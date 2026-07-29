@@ -1,0 +1,415 @@
+<aura:component controller="StockAvailabilitySummary" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+    <aura:attribute name="stockSummaryRecords" type="list"/>
+    <aura:attribute name="stocksPerFarmSummary" type="list"/>
+    <aura:attribute name="stockAgeing" type="list"/>    
+    <aura:attribute name="shortFall" type="list"/>
+    <aura:attribute name="remStockSummaryRecords" type="list"/>
+    <aura:attribute name="shotfallRecords" type="list"/>    
+    <aura:attribute name="searchDate" type="date" />
+    <aura:attribute name="selectedFarm" type="String" />
+    <aura:attribute name="isstockSpinner" type="boolean" default="false"/>
+    <aura:attribute name="selectedTab" type="string" default="stockSummary"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <aura:attribute name="varietyName" type="String" />
+    <aura:attribute name="recordLoadError" type="String"/>
+    <aura:attribute name="currentUserId" type="String"/>
+    <aura:attribute name="currentUser" type="User"/>
+    <aura:if isTrue="{!not(empty(v.currentUserId))}" >
+        <force:recordData aura:id="recordLoader" 
+                          recordId="{!v.currentUserId}"  
+                          fields="Profile.Name,Name,Farm__c" 
+                          targetFields="{!v.currentUser}"
+                          targetError="{!v.recordLoadError}" />
+      </aura:if>
+    <div class="slds-page-header">
+        <div class="slds-media">
+            <div class="slds-media__figure">
+                <span class="slds-icon_container slds-icon-standard-opportunity" title="Description of icon when needed">
+                    
+                </span>
+            </div>
+            <div class="slds-media__body">
+                <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="Stock Availability">Stock Availability Summary</h1>
+                
+            </div>
+        </div>
+    </div>
+    <div class="slds-box slds-theme_default">
+        <div class="slds-form slds-form_stacked">
+            <div class="slds-form-element__group ">
+                <div class="slds-grid slds-gutters">
+                    
+                    <div class="slds-col slds-size_1-of-5">
+                        <lightning:select name="status" label="Select Farm"  value="{!v.selectedFarm}" class="">
+                            <option value="">Select Farm</option>
+                            <option value="Maasai">Maasai</option>
+                            <option value="Equator">Equator</option>
+                            <option value="Agriflora">Agriflora</option>
+                            <option value="Sololo">Sololo</option>
+                            <option value="Group">Group</option>
+                            
+                        </lightning:select>
+                    </div> 
+                    <div class="slds-col slds-size_1-of-5">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="input-unique-id">Variety</label>
+                            <div class="slds-form-element__control">
+                                <ui:inputText class="slds-input"  value="{!v.varietyName}" placeholder="Enter the variety name" />
+                            </div>
+                        </div>
+                    </div> 
+                    
+                    <div class="slds-col slds-size_1-of-5">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="input-unique-id">Delivery Date</label>
+                            <div class="slds-form-element__control">
+                                <ui:inputDate displayDatePicker="true" value="{!v.searchDate}" class="slds-input" format="DD/MM/YYYY"  />
+                            </div>
+                        </div>
+                    </div> 
+                    
+                    
+                    
+                    <div class="slds-col slds-size_2-of-5">
+                        <div class="slds-form-element">
+                            <label class="slds-form-element__label" for="input-unique-id"></label>
+                             <div class="slds-form-element__control">
+                                <lightning:button class="slds-button slds-button--brand" onclick="{!c.search}">Search </lightning:button>
+                                <aura:if isTrue="{!equals(v.selectedTab,'stockSummary')}">
+                                    <lightning:button class="slds-button slds-button--brand" onclick="{!c.genereatePDF}">Stock Summary PDF </lightning:button>
+                                    <lightning:button class="slds-button slds-button--brand" onclick="{!c.genereateCSV}">Stock Summary CSV </lightning:button>
+                                    <aura:set attribute="else">
+                                        <aura:if isTrue="{!not(equals(v.selectedTab,'stockPerFarm'))}">
+                                            <lightning:button class="slds-button slds-button--brand" onclick="{!c.generateRemainingPDF}">Remaining Stock Summary PDF </lightning:button>
+                                            <lightning:button class="slds-button slds-button--brand" onclick="{!c.generateRemainingCSV}">Remaining Stock Summary CSV </lightning:button>
+                                        </aura:if>
+                                    </aura:set>
+                                </aura:if>
+                                <aura:if isTrue="{!equals(v.selectedTab,'stockPerFarm')}">
+                                	<lightning:button class="slds-button slds-button--brand" onclick="{!c.genereateStockPerFarmCSV}">Stock Summary CSV </lightning:button>
+                                </aura:if>
+                            </div>
+                        </div>
+                    </div>  
+                    
+                </div>
+                <div class="slds-grid slds-gutters">
+                    <div class="slds-col slds-size_1-of-2">
+                    	<lightning:input type="checkbox" label="Include Confirmed Orders below 72hours" aura:id="includeHours" name="input1" checked="true"/>
+                    </div>
+                </div>
+            </div>
+            <br />
+            
+        </div>
+        
+    </div>
+    <br />
+    
+    <div class="slds">
+        <lightning:tabset variant="scoped" selectedTabId="{!v.selectedTab}">
+            <lightning:tab label="Stock Summary" id="stockSummary" onactive="{!c.selectTab}">
+                <p class="slds-p-horizontal--small">
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered" >
+                        <thead>
+                            <tr class="slds-text-title_caps">
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Variety">Variety</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="BAL BF">Current Stock Quantity</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="BAL BF">Farm Confirmed Quantity</div>
+                                </th>
+                                
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Remaining">Remaining Stock</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <aura:iteration items="{!v.stockSummaryRecords}" var="fcast">
+                                
+                                <tr>
+                                    <th scope="row" data-label="Variety">
+                                        
+                                        <div class="slds-truncate" title="Variety">{!fcast.FlowerName}</div>
+                                        
+                                    </th>
+                                    <td data-label="Stock In"> 
+                                        <div class="slds-truncate" title="Stock In">
+                                            <lightning:formattedNumber value="{!fcast.StockQuantity}"/> 
+                                        </div>
+                                    </td>
+                                    <td data-label="Stock In"> 
+                                        <div class="slds-truncate" title="Stock In">
+                                            <lightning:formattedNumber value="{!fcast.confirmedQuantity}"/> 
+                                        </div>
+                                    </td>
+                                    <td data-label="Stock In">
+                                        <div class="slds-truncate" title="Stock In">
+                                            <lightning:formattedNumber value="{!fcast.remainingStocks}"/>
+                                        </div>
+                                    </td>
+                                    
+                                    
+                                    
+                                </tr>
+                                
+                                
+                            </aura:iteration>
+                            
+                        </tbody>
+                    </table> 
+                </p>
+            </lightning:tab>
+            
+            <lightning:tab label="Stock Ageing" title='stockAgeing' id="stockSummary1" onactive="{!c.selectTab}">
+                <p class="slds-p-horizontal--small">
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered" >
+                        <thead>
+                            <tr class="slds-text-title_caps">
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Variety">Variety</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="flowerAgeing">24 Hours</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="BAL BF">48 Hours</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="BAL BF">72 Hours</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="BAL BF">Above 72 Hours</div>
+                                </th>                                
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <aura:iteration items="{!v.stockAgeing}" var="fcast">
+                                
+                                <tr>
+                                    <th scope="row" data-label="Variety">
+                                        
+                                        <div class="slds-truncate" title="Variety">{!fcast.FlowerVariety}</div>
+                                        
+                                    </th>
+                                    <th scope="row" data-label="Variety">
+                                        
+                                        <div class="slds-truncate" title="Variety">{!fcast.x24Hours}</div>
+                                        
+                                    </th>
+                                    
+                                    <td data-label="Stock In"> 
+                                        <div class="slds-truncate" title="Stock In">
+                                            <lightning:formattedNumber value="{!fcast.x48Hours}"/> 
+                                        </div>
+                                    </td>
+                                    <td data-label="Stock In"> 
+                                        <div class="slds-truncate" title="Stock In">
+                                            <lightning:formattedNumber value="{!fcast.x72Hours}"/> 
+                                        </div>
+                                    </td>
+                                    <td data-label="Stock In">
+                                        <div class="slds-truncate" title="Stock In">
+                                            <lightning:formattedNumber value="{!fcast.xAbove72Hours}"/>
+                                        </div>
+                                    </td>
+                                    
+                                    
+                                    
+                                </tr>
+                                
+                                
+                            </aura:iteration>
+                            
+                        </tbody>
+                    </table> 
+                </p>
+            </lightning:tab>
+            <lightning:tab label="Shortfall Stocks" id="stockShotFall" onactive="{!c.selectTab}">
+                <p class="slds-p-horizontal--small">
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered" >
+                        <thead>
+                            <tr class="slds-text-title_caps">
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Variety">Variety</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="BAL BF">Current Stock Quantity</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="BAL BF">Farm Confirmed Quantity</div>
+                                </th>
+                                
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Remaining">Remaining Stock</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <aura:iteration items="{!v.shortFall}" var="fcast">
+                                
+                                <tr>
+                                    <th scope="row" data-label="Variety">
+                                        
+                                        <div class="slds-truncate" title="Variety">{!fcast.FlowerName}</div>
+                                        
+                                    </th>
+                                    <td data-label="Stock In"> 
+                                        <div class="slds-truncate" title="Stock In">
+                                            <lightning:formattedNumber value="{!fcast.StockQuantity}"/> 
+                                        </div>
+                                    </td>
+                                    <td data-label="Stock In"> 
+                                        <div class="slds-truncate" title="Stock In">
+                                            <lightning:formattedNumber value="{!fcast.confirmedQuantity}"/> 
+                                        </div>
+                                    </td>
+                                    <td data-label="Stock In">
+                                        <div class="slds-truncate" title="Stock In">
+                                            <lightning:formattedNumber value="{!fcast.remainingStocks}"/>
+                                        </div>
+                                    </td>
+                                    
+                                    
+                                    
+                                </tr>
+                                
+                                
+                            </aura:iteration>
+                            
+                        </tbody>
+                    </table> 
+                </p>
+            </lightning:tab>
+            
+            <lightning:tab label="Stock Per Farm" id="stockPerFarm" onactive="{!c.selectTab}">
+                    <p class="slds-p-horizontal--small">
+                        <table id="farmStocks" class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered" >
+                            <thead>
+                                <tr class="slds-text-title_caps">
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Farm">Farm</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Variety">Variety</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Classification">Classification</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Color">Color</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="35 CM">35 CM</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="40 CM">40 CM</div>
+                                    </th>
+                                    
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="50 CM">50 CM</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="60 CM">60 CM</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="70 CM">70 CM</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="80 CM">80 CM</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="90 CM">90 CM</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="100 CM">100 CM</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Total">Total</div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <aura:iteration items="{!v.stocksPerFarmSummary}" var="stock">
+                                    <tr>
+                                        <td scope="row" data-label="Farm" data-StockVal="{!stock.farm}">
+                                            <div class="slds-truncate" title="Farm">{!stock.farm}</div>
+                                        </td>
+                                        <td scope="row" data-label="Variety" data-StockVal="{!stock.flowerName}">
+                                            <lightning:formattedText class="farmStock" value="{!stock.flowerName}" />
+                                        </td>
+                                        <td data-label="Classification" data-StockVal="{!stock.classification}"> 
+                                            <div class="slds-truncate" title="Classification">
+                                                <lightning:formattedText class="farmStock" value="{!stock.classification}"/> 
+                                            </div>
+                                        </td>
+                                        <td data-label="Color" data-StockVal="{!stock.flowerColor}">
+                                            <div class="slds-truncate" title="Color">
+                                                <lightning:formattedText class="farmStock" value="{!stock.flowerColor}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="35 CM" data-StockVal="{!IF(not(empty(stock.length35)),stock.length35,0)}">
+                                            <div class="slds-truncate" title="35 CM">
+                                                <lightning:formattedNumber class="farmStock" value="{!IF(not(empty(stock.length35)),stock.length35,0)}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="40 CM" data-StockVal="{!IF(not(empty(stock.length40)),stock.length40,0)}">
+                                            <div class="slds-truncate" title="40 CM">
+                                                <lightning:formattedNumber class="farmStock" value="{!IF(not(empty(stock.length40)),stock.length40,0)}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="50 CM" data-StockVal="{!IF(not(empty(stock.length50)),stock.length50,0)}">
+                                            <div class="slds-truncate" title="50 CM">
+                                                <lightning:formattedNumber class="farmStock" value="{!IF(not(empty(stock.length50)),stock.length50,0)}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="60 CM" data-StockVal="{!IF(not(empty(stock.length60)),stock.length60,0)}">
+                                            <div class="slds-truncate" title="60 CM">
+                                                <lightning:formattedNumber class="farmStock" value="{!IF(not(empty(stock.length60)),stock.length60,0)}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="70 CM" data-StockVal="{!IF(not(empty(stock.length70)),stock.length70,0)}">
+                                            <div class="slds-truncate" title="70 CM">
+                                                <lightning:formattedNumber class="farmStock" value="{!IF(not(empty(stock.length70)),stock.length70,0)}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="80 CM" data-StockVal="{!IF(not(empty(stock.length80)),stock.length80,0)}">
+                                            <div class="slds-truncate" title="80 CM">
+                                                <lightning:formattedNumber class="farmStock" value="{!IF(not(empty(stock.length80)),stock.length80,0)}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="90 CM" data-StockVal="{!IF(not(empty(stock.length90)),stock.length90,0)}">
+                                            <div class="slds-truncate" title="90 CM">
+                                                <lightning:formattedNumber class="farmStock" value="{!IF(not(empty(stock.length90)),stock.length90,0)}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="100 CM" data-StockVal="{!IF(not(empty(stock.length100)),stock.length100,0)}">
+                                            <div class="slds-truncate" title="100 CM">
+                                                <lightning:formattedNumber class="farmStock" value="{!IF(not(empty(stock.length100)),stock.length100,0)}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="100 CM" data-StockVal="{!IF(not(empty(stock.Total)),stock.Total,0)}">
+                                            <div class="slds-truncate" title="100 CM">
+                                                <lightning:formattedNumber class="farmStock" value="{!IF(not(empty(stock.Total)),stock.Total,0)}"/>
+                                            </div>
+                                        </td>
+                                        
+                                    </tr>
+                                </aura:iteration>
+                                
+                            </tbody>
+                        </table> 
+                    </p>
+                </lightning:tab>
+
+        </lightning:tabset>
+        <aura:if isTrue="{!v.isstockSpinner}">
+            <lightning:spinner alternativeText="Loading" size="small" />
+        </aura:if>
+        
+    </div>
+</aura:component>

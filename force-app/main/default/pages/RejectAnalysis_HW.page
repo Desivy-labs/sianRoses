@@ -1,0 +1,256 @@
+<apex:page id="sianforce_export_hw" standardController="Reject_Analysis__c"  extensions="RejectAnalysisController" title="Capture Farm Rejects"  showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false"  applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            
+            <div ui-content-for="title">
+                <span>CAPTURE FIELD REJECTS</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    
+                    <apex:form html-ng-non-bindable="true"  id="theForm" >
+                        
+                        <apex:outputPanel id="messages">
+                            <apex:outputPanel rendered="{!isError =1}">
+                                <div class="alert alert-danger"  role="alert">
+                                    
+                                    <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                    
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!isError = 2}">                 
+                                <div class="alert alert-success"  role="alert">
+                                    <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                                
+                            </apex:outputPanel>
+                        </apex:outputPanel>   
+                        
+                        
+                        <fieldset>
+                            <legend>Greenhouse Information</legend>
+                            
+                            
+                            <div class="form-group">
+                                <c:AutoComplete returnValue="{!RejectAnalysis.Greenhouse__c}" for="greenhouse" 
+                                                componentLabel="GreenHouse" labelStyleClass="slds-form-element__label"
+                                                sObject="Greenhouse__c" label="name" value="Id" 
+                                                details="Variety_Name__c"
+                                                whereClause="Farm__c ='{!userFarm}'" limitClause="15">
+                                    <input  type="number"  placeholder="Enter Greenhouse"  required="true" id="greenhouse" class="form-control"/>
+                                    
+                                    
+                                </c:AutoComplete>  
+                            </div>
+                            
+                            <div class="form-group text-center">
+                                
+                                <apex:commandButton rerender="flower,messages" styleClass="btn btn-primary btn-wd btn-lg" style=" width: 220px;" status="status" action="{!fetchVariety}" value="Fetch Variety" />
+                                <apex:actionStatus id="status">
+                                    <apex:facet name="start">
+                                        <div style="opacity: 0.25; z-index: 1000; background-color: black;">
+                                            &nbsp;
+                                        </div>
+                                        <div style="z-index: 1001; margin: 15% 50%">
+                                            <div style="display: inline-block; padding: 2px; background-color: #fff; width: 125px;">
+                                                <img src="/img/loading.gif" style="float: left; margin: 8px;" />
+                                                <span style="display: inline-block; padding: 10px 0px;">Please Wait...</span>
+                                            </div>
+                                        </div>
+                                    </apex:facet>
+                                </apex:actionStatus>
+                                
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Flower Variety</label>  
+                                <apex:selectList value="{!selectedVariety}"  styleClass="form-control" size="1" label="Flower Variety" id="flower">
+                                    <apex:selectOptions value="{!ghVarieties}"/>
+                                </apex:selectList>
+                            </div>
+                            
+                            
+                            
+                            <br/>                           
+                            <legend>Diseases</legend>
+                            
+                            
+                            <div class="form-group">
+                                <label>Bot</label>  
+                                
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.Bot__c}"/>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>PM Dry</label>  
+                                
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.PM_Dry__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>DM</label>  
+                                <apex:inputField styleClass="form-control" type="number"     value="{!RejectAnalysis.DM__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>PM Fresh</label>  
+                                
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.PM_Fresh__c}"/>
+                            </div>
+                            <div class="form-group">
+                                
+                                <label>Leaf Burn</label>  
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.Leaf_Burn__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>PM Neck</label>  
+                                
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.PM_Neck__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>SM</label>  
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.SM__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>PM</label>  
+                                <apex:inputField styleClass="form-control" type="number"   value="{!RejectAnalysis.PM__c}"/>
+                            </div>
+                            
+                            <br/>        
+                            <legend>Pests</legend>
+                            
+                            <div class="form-group">
+                                <label>Aphid</label>  
+                                <apex:inputField styleClass="form-control" type="number"   value="{!RejectAnalysis.Aphid__c}"/>
+                            </div>
+                            
+                            
+                            <div class="form-group">
+                                <label>Thrip</label>  
+                                <apex:inputField styleClass="form-control"  type="number"   value="{!RejectAnalysis.Thrip__c}"/>
+                            </div>
+                            
+                            
+                            <div class="form-group">
+                                <label>Caterpillar</label>  
+                                <apex:inputField styleClass="form-control" type="number"   value="{!RejectAnalysis.Caterpillar__c}"/>
+                            </div>
+                            
+                            
+                            <div class="form-group">
+                                <label>Thrip Dam</label>  
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.Thrip_Dam__c}"/>
+                            </div>
+                            
+                            
+                            
+                            <div class="form-group">
+                                <label>Mite</label>  
+                                
+                                <apex:inputField styleClass="form-control"  type="number"    value="{!RejectAnalysis.Mite__c}"/>
+                            </div>
+                            
+                            
+                            <br/>        
+                            <legend>Damages</legend>
+                            
+                            <div class="form-group">
+                                <label>Bent/Weak</label>  
+                                
+                                <apex:inputField styleClass="form-control" type="number"     value="{!RejectAnalysis.Bent_Weak__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Opens</label>  
+                                <apex:inputField styleClass="form-control" type="number"     value="{!RejectAnalysis.Opens__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Broken</label>  
+                                
+                                <apex:inputField styleClass="form-control" type="number"     value="{!RejectAnalysis.Broken__c}"/>
+                            </div>
+                            <div class="form-group">
+                                
+                                <label>Peican</label>  
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.Peican__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Bull Head</label>  
+                                
+                                <apex:inputField styleClass="form-control" type="number"     value="{!RejectAnalysis.Bull_Head__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Short</label>  
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.Short__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Damages</label>  
+                                <apex:inputField styleClass="form-control"  type="number"   value="{!RejectAnalysis.Damages__c}"/>
+                            </div>
+                            
+                            
+                            <div class="form-group">
+                                <label>Wilt</label>  
+                                
+                                <apex:inputField styleClass="form-control"  type="number"    value="{!RejectAnalysis.Wilt__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Offtype</label>  
+                                
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.Offtype__c}"/>
+                            </div>
+                            
+                            <br/>        
+                            <legend>Other</legend>
+                            
+                            <div class="form-group">
+                                <label>Bud Wood</label>  
+                                
+                                <apex:inputField styleClass="form-control"  type="number"    value="{!RejectAnalysis.Bud_Wood__c}"/>
+                            </div>
+                            <div class="form-group">
+                                <label>Market Rejects	</label>  
+                                
+                                <apex:inputField styleClass="form-control" type="number"    value="{!RejectAnalysis.Market_Rejects__c}"/>
+                            </div>
+                            
+                            
+                            
+                        </fieldset>
+                        
+                        
+                        <hr/>
+                        
+                        
+                        <apex:commandButton styleClass="btn btn-primary btn-block"  action="{!saveRejectAnalysis}"  value="Save Reject"/>
+                        
+                    </apex:form>
+                    
+                </div>
+            </div>       
+        </apex:define>
+        
+    </apex:composition>
+    
+    <script type="text/javascript">
+    
+    app.Router = Backbone.StackRouter.extend({
+        
+        initialize: function() {
+            
+            
+        },
+        
+    });
+    
+    
+    //log out user
+    function handleLogout(e){
+        
+        cordova.require("com.salesforce.plugin.sfaccountmanager").logout()
+        
+    }
+    
+    </script>
+    
+    
+    
+</apex:page>

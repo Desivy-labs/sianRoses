@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Export_Inventory</fullName>
+    <columns>NAME</columns>
+    <columns>Allocated_Qty__c</columns>
+    <columns>Available_Quantity__c</columns>
+    <columns>Flower_Variety__c</columns>
+    <columns>Farm__c</columns>
+    <columns>Product__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Type__c</field>
+        <operation>contains</operation>
+        <value>Export Store</value>
+    </filters>
+    <filters>
+        <field>Farm__c</field>
+        <operation>equals</operation>
+        <value>Maasai</value>
+    </filters>
+    <label>Export  Inventory</label>
+</ListView>

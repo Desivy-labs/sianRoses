@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldUpdates>
+        <fullName>Update_Flower_Length</fullName>
+        <field>Length__c</field>
+        <formula>TEXT( Flower_Length__c )</formula>
+        <name>Update Flower Length</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Length</fullName>
+        <field>Length__c</field>
+        <formula>TEXT( Flower_Length__c )</formula>
+        <name>Update Length</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_Flower_Name</fullName>
+        <field>Flower_Name__c</field>
+        <formula>Variety__c</formula>
+        <name>update Flower Name</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_Greenhouse</fullName>
+        <field>Greenhouses__c</field>
+        <formula>Greenhouse__r.SAP_ID__c</formula>
+        <name>update Greenhouse</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_is_stocked_in</fullName>
+        <field>isStocked_In__c</field>
+        <literalValue>1</literalValue>
+        <name>update is stocked in</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <rules>
+        <fullName>Stock In Flower Length</fullName>
+        <actions>
+            <name>Update_Flower_Length</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <actions>
+            <name>Update_Length</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Stock_In__c.Flower_Length__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Stock In Flower Name</fullName>
+        <actions>
+            <name>update_Flower_Name</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Stock_In__c.Variety__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Update Stock In Greenhouse</fullName>
+        <actions>
+            <name>update_Greenhouse</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Stock_In__c.Greenhouses_Name__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>is stock in</fullName>
+        <actions>
+            <name>update_is_stocked_in</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Stock_In__c.Export_QR__c</field>
+            <operation>notEqual</operation>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Stock_In__c.Type__c</field>
+            <operation>equals</operation>
+            <value>Export Box</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Stock_In__c.isStocked_In__c</field>
+            <operation>equals</operation>
+            <value>False</value>
+        </criteriaItems>
+        <triggerType>onCreateOnly</triggerType>
+    </rules>
+</Workflow>

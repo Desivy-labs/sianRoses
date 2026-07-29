@@ -1,0 +1,12 @@
+Dear {!Order_Product__c.Farm__c} Marketing Team,
+
+
+Please remember to follow up with the following order:
+Order: {!Order_Product__c.Order__c}
+Variety: {!Order_Product__c.Name}
+Quantity: {!Order_Product__c.Farm_Quantity__c}
+Details: {!Order_Product__c.Link}
+
+Regards 
+
+Sian Roses

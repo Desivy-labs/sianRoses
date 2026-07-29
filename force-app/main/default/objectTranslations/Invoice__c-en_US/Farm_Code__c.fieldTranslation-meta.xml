@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Farm Code --></label>
+    <name>Farm_Code__c</name>
+    <picklistValues>
+        <masterLabel>AKL</masterLabel>
+        <translation><!-- AKL --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>EFL</masterLabel>
+        <translation><!-- EFL --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>MFKL</masterLabel>
+        <translation><!-- MFKL --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>SAL</masterLabel>
+        <translation><!-- SAL --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

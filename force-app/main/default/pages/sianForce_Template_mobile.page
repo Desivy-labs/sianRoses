@@ -1,0 +1,236 @@
+<apex:page docType="html-5.0" showHeader="false" sidebar="false" standardStylesheets="false" >
+    
+    
+    <head>
+        <title>SianForce APP</title>
+        <!-- Required meta tags -->
+        <meta charset="utf-8"/>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+        <meta name="viewport" content="user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimal-ui" />
+        <link rel="stylesheet" href="https://localhost/angular/node_modules/mobile-angular-ui/dist/css/mobile-angular-ui-hover.min.css" />
+        <link rel="stylesheet" href="https://localhost/angular/node_modules/mobile-angular-ui/dist/css/mobile-angular-ui-base.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+          <apex:includeScript value="{!$Resource.jquery331}"/>
+ 
+        <script  type="text/javascript"  src="https://localhost/js/underscore-min.js"></script>
+        <script  type="text/javascript"  src="https://localhost/js/backbone-min.js"></script>
+        <script  type="text/javascript"  src="https://localhost/cordova.js"></script>
+        <script  type="text/javascript"  src="https://localhost/js/force.js"></script>
+        <script  type="text/javascript"  src="https://localhost/js/force+files.js"></script>
+        <script  type="text/javascript"  src="https://localhost/js/force+promise.js"></script>
+        <script  type="text/javascript"  src="https://localhost/js/smartsync.js"></script>
+        <script  type="text/javascript"  src="https://localhost/js/stackrouter.js"></script>
+        <script  type="text/javascript"  src="https://localhost/js/auth.js"></script>
+        
+        <script  type="text/javascript"   src="https://localhost/angular/node_modules/angular/angular.min.js"></script>
+        <script  type="text/javascript"   src="https://localhost/angular/node_modules/angular-route/angular-route.min.js"></script>
+        <script   type="text/javascript"  src="https://localhost/angular/node_modules/mobile-angular-ui/dist/js/mobile-angular-ui.min.js"></script>
+        
+          <script  type="text/javascript"  src="https://localhost/js/jquery.scannerdetection.js"></script>
+      
+        <script type="text/javascript">
+        angular.module('myApp', [
+            'ngRoute',
+            'mobile-angular-ui'
+        ]);
+        </script>
+        
+        
+      
+    </head>
+    
+    <body ng-app="myApp">
+        
+        <!-- Sidebars -->
+        <div class="sidebar sidebar-left">
+            
+            <div class="scrollable">
+                <h1 class="scrollable-header app-name">Navigation</h1>
+                <div class="scrollable-content">
+                    <div class="list-group" ui-turn-off="uiSidebarLeft">
+                        <a class="list-group-item active" href="/apex/sianForce_home">Home <i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/farmprogress">Farm Progress Reports<i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/QRCodeTracker_Scan_HW">QR Code Tracker<i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/CaptureHarvest_HW">Capture Harvest <i class="fa fa-chevron-right pull-right"></i></a>
+                        <apex:outputPanel rendered="{!ISPICKVAL($User.Farm__c , 'Sololo')}">
+                        <a class="list-group-item" href="/apex/pregradingStockin_HW">PRE-Grading Stock IN<i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/PreGradingStockOutSelection">PRE-Grading Stock OUT <i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/WarmRoomCheckout_Start_HW">WARMROOM Stock OUT <i class="fa fa-chevron-right pull-right"></i></a>
+                        </apex:outputPanel>
+                        
+                        <a class="list-group-item" href="/apex/ColdRoomCheckIn_scan_HW">Receiving COLD Store Stock IN <i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/ColdRoomCheckOut_scan_HW">Receiving COLD Store Stock OUT <i class="fa fa-chevron-right pull-right"></i></a>
+                     	<a class="list-group-item" href="/apex/BuncherScanner_HW">Buncher Scanning <i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/ExportStoreCheckIn_Save_HW">Export Store Stock IN<i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/ExportStoreCheckOut_Save_HW">Export Store Stock OUT<i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/ExportStoreScanCheck">Export Store Box Label Check<i class="fa fa-chevron-right pull-right"></i></a>
+                      	<a class="list-group-item" href="/apex/RejectAnalysis_HW">Capture Farm Rejects <i class="fa fa-chevron-right pull-right"></i></a>
+                        <a class="list-group-item" href="/apex/QualityControl_HW">Quality Control<i class="fa fa-chevron-right pull-right"></i></a>
+                      <a class="list-group-item" onClick="handleLogout();" href="#">Log Out <i class="fa fa-chevron-right pull-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            
+            
+        </div>
+        
+        
+        <div class="app"
+             ui-swipe-right="Ui.turnOn('uiSidebarLeft')"
+             ui-swipe-left="Ui.turnOff('uiSidebarLeft')">
+            
+            <div class="navbar navbar-app navbar-absolute-top">
+                <div class="navbar-brand navbar-brand-center" ui-yield-to="title">
+                    SianForce App 
+                </div>
+                <div class="btn-group pull-left">
+                    <div ui-toggle="uiSidebarLeft" class="btn sidebar-toggle">
+                        <i class="fa fa-bars"></i>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <div class="navbar navbar-app navbar-absolute-bottom">
+                <div class="center-block" style="margin-top:10px;"><center> <small> 
+                    
+                    Made with <i class="fa fa-heart" aria-hidden="true"></i> by <strong> Blue Consulting KE</strong> </small> </center></div>
+                
+            </div>
+            
+            <!-- App Body -->
+            <div class="app-body" ng-class="{loading: loading}">
+                <div ng-show="loading" class="app-content-loading">
+                    <i class="fa fa-spinner fa-spin loading-spinner"></i>
+                </div>
+                <div class="app-content" >
+                    
+                    <apex:insert name="body"/>
+                </div>
+            </div>
+            
+        </div><!-- ~ .app -->
+        
+        <div ui-yield-to="modals">
+            
+            
+        </div>
+    </body>
+    
+        
+    <script type="text/javascript">
+    
+    
+    app.Router = Backbone.StackRouter.extend({
+        
+        initialize: function() {
+          
+// Example usage:
+
+      
+            addEventListener('keydown', function (e){
+                //  alert(JSON.stringify(e));
+                const key = event.key.toLowerCase();
+                console.log('keyy');
+                console.log(key);
+                if (key == 'brightnessup')
+                    {
+                            
+                    if ($('#bucketId').prop("disabled")) 
+                    {
+                        $('#bucketId').val('');
+                        $('#bucketId').prop("disabled",false);
+                    }
+                    $('#bucketId').focus();
+                                 
+                     }
+                            
+            });
+            
+            
+            $('#bucketId').keyup(delay(function (e) {
+                 finishScan();
+                }, 1000));
+                      
+            //addEventListener('keyup', function (e){
+           	      
+                //  if ($('#bucketId').val().length == 13)
+                //{
+                    //	 finishScan();
+                // }
+                            
+            //   });
+         
+       
+             if (!!window.cordova.plugins.honeywell)
+            {
+                // Select default device
+                window.cordova.plugins.honeywell.selectDevice(null, () => {
+                    console.info('default codebar device connected');
+                }, (err) => alert(err));
+                    
+                    window.cordova.plugins.honeywell.enableTrigger(() => console.info('trigger enabled'));
+                    
+                    window.cordova.plugins.honeywell.claim(() => console.info('claim success'), (err) => console.info(err));
+                    
+                    window.cordova.plugins.honeywell.register((event) => {
+                    if (event.success) {
+                    $('#bucketId').val(event.data);
+                    $('[id$=bucketIdHidden]').val(event.data);
+                    $('#bucketId').blur();
+                    $('#bucketId').prop("disabled",true);
+                    if (typeof processqrcode == 'function') { 
+                    	processqrcode();
+                	}
+
+
+             
+                    
+                } else alert('scan triggered but no data');
+                }, (err) => alert(err));
+                    
+                    
+                }
+                    
+                    
+                }   					                
+                });
+                  
+                    
+                    function finishScan()
+                    {
+                      if (!$('#bucketId').prop("disabled")) 
+               		 {
+                        $('#bucketId').blur()
+                        $('#bucketId').prop("disabled",true);
+                        $('[id$=bucketIdHidden]').val($('#bucketId').val());
+                        
+                         if (typeof processqrcode == 'function') { 
+                            processqrcode();
+                        }
+                    }
+
+                }
+                    
+                      function delay(callback, ms) {
+                          var timer = 0;
+                          return function() {
+                            var context = this, args = arguments;
+                            clearTimeout(timer);
+                            timer = setTimeout(function () {
+                              callback.apply(context, args);
+                            }, ms || 0);
+                          };
+                        }
+
+
+                    
+                    //log out user
+                    function handleLogout(e) {
+                    
+                    cordova.require("com.salesforce.plugin.sfaccountmanager").logout()
+                    
+                }
+                    </script>
+</apex:page>

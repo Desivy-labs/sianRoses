@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Rejects_Qty__c</fullName>
+    <externalId>false</externalId>
+    <formula>Aphid__c + Bent_Weak__c + Bot__c + Broken__c  +Bull_Head__c  + Caterpillar__c +Damages__c + DM__c + Leaf_Burn__c  + Mite__c  + Offtype__c + Opens__c + Peican__c + PM_Dry__c + PM_Fresh__c  + PM_Neck__c + Short__c + Thrip__c + Thrip_Dam__c + Wilt__c  +  PM__c +  SM__c +  Bud_Wood__c +  Market_Rejects__c +  Vase_Life__c +  Local_Sales__c +  Gifts__c</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Rejects Qty</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

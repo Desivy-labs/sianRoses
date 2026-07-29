@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Validate_Bunching_Quantity</fullName>
+    <active>true</active>
+    <description>Validate_Bunching_Quantity</description>
+    <errorConditionFormula>Bunching__c &gt; 80</errorConditionFormula>
+    <errorMessage>Not allowed to bunch more than 80</errorMessage>
+</ValidationRule>

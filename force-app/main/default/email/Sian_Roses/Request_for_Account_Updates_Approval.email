@@ -1,0 +1,8 @@
+Dear Finance,
+
+The following account: {!Account.Name} has been updated kindly approve the updates to be pushed to SAP.
+
+Link: {!Account.Link}
+
+Regards,
+Sian Roses

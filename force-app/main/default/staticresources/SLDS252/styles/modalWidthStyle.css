@@ -1,0 +1,12 @@
+.slds-modal__container
+{
+    max-width: 85rem !important;
+    width:85% !important;
+	
+    
+}
+.slds-modal__content
+{
+	height: 100% !important;
+    max-height: 100rem !important;
+}

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Workflow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <alerts>
+        <fullName>Alert_Equator_Marketing_team</fullName>
+        <description>Alert Equator Marketing team</description>
+        <protected>false</protected>
+        <recipients>
+            <recipient>dev@blueconsulting.co.ke.sianroses</recipient>
+            <type>user</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>Sian_Roses/Assigned_Order_Notification</template>
+    </alerts>
+    <alerts>
+        <fullName>Alert_Farm_Marketing_on_Order_Allocated_by_Marketing_HQ</fullName>
+        <description>Alert Farm Marketing on Order Allocated by Marketing HQ</description>
+        <protected>false</protected>
+        <recipients>
+            <recipient>dev@blueconsulting.co.ke.sianroses</recipient>
+            <type>user</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>Sian_Roses/Assigned_Order_Notification</template>
+    </alerts>
+    <alerts>
+        <fullName>Alert_HQ_Partial_Confirmation</fullName>
+        <description>Alert HQ Partial Confirmation</description>
+        <protected>false</protected>
+        <recipients>
+            <type>owner</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>Sian_Roses/Alert_HQ_Partial_Confirmation</template>
+    </alerts>
+    <alerts>
+        <fullName>Alert_Maasai_Marketing_team</fullName>
+        <description>Alert Maasai Marketing team</description>
+        <protected>false</protected>
+        <recipients>
+            <recipient>dev@blueconsulting.co.ke.sianroses</recipient>
+            <type>user</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>Sian_Roses/Assigned_Order_Notification</template>
+    </alerts>
+    <alerts>
+        <fullName>Alert_owner_of_the_approved_cut_back</fullName>
+        <description>Alert owner of the approved cut back</description>
+        <protected>false</protected>
+        <recipients>
+            <type>owner</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>Sian_Roses/Cut_back_Approval_Owner_alert</template>
+    </alerts>
+    <alerts>
+        <fullName>Send_Reminder_alert_to_farm_marketing</fullName>
+        <description>Send Reminder alert to farm marketing - Agriflora</description>
+        <protected>false</protected>
+        <recipients>
+            <recipient>Agriflora_Marketing</recipient>
+            <type>role</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>Sian_Roses/Future_Order_Reminder_for_Farms</template>
+    </alerts>
+    <alerts>
+        <fullName>Send_Reminder_alert_to_farm_marketing_Equator</fullName>
+        <description>Send Reminder alert to farm marketing - Equator</description>
+        <protected>false</protected>
+        <recipients>
+            <recipient>Equator_Marketing</recipient>
+            <type>role</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>Sian_Roses/Future_Order_Reminder_for_Farms</template>
+    </alerts>
+    <alerts>
+        <fullName>Send_Reminder_alert_to_farm_marketing_Maasai</fullName>
+        <description>Send Reminder alert to farm marketing - Maasai</description>
+        <protected>false</protected>
+        <recipients>
+            <recipient>Maasai_Marketing</recipient>
+            <type>role</type>
+        </recipients>
+        <senderType>CurrentUser</senderType>
+        <template>Sian_Roses/Future_Order_Reminder_for_Farms</template>
+    </alerts>
+    <fieldUpdates>
+        <fullName>Progress_Status</fullName>
+        <field>Processing_Status__c</field>
+        <literalValue>Awaiting Grading</literalValue>
+        <name>Progress Status</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Reset_Flag</fullName>
+        <field>Cutback_Approval__c</field>
+        <literalValue>0</literalValue>
+        <name>Reset Flag</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Stamp_Time_of_order_process</fullName>
+        <field>Farm_Order_Start_Time__c</field>
+        <formula>now()</formula>
+        <name>Stamp Time of order process</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Allocated_Qty</fullName>
+        <field>Allocated_Quantity__c</field>
+        <formula>Unapproved_Quantity__c</formula>
+        <name>Update Allocated Qty</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Allocated_Stems</fullName>
+        <field>Allocated_Quantity__c</field>
+        <formula>Unapproved_Quantity__c</formula>
+        <name>Update Allocated Stems</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Bucket</fullName>
+        <field>Buckets_Allocated__c</field>
+        <formula>Unapproved_Buckets__c</formula>
+        <name>Update Bucket</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Status_to_Approved</fullName>
+        <field>Approval_Status__c</field>
+        <literalValue>Approved</literalValue>
+        <name>Update Status to Approved</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Status_to_In_Approval</fullName>
+        <field>Approval_Status__c</field>
+        <literalValue>In Approval</literalValue>
+        <name>Update Status to In Approval</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>Update_Status_to_Rejected</fullName>
+        <field>Approval_Status__c</field>
+        <literalValue>Rejected</literalValue>
+        <name>Update Status to Rejected</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Literal</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <fieldUpdates>
+        <fullName>update_Opportunity_field</fullName>
+        <field>OpportunityId__c</field>
+        <formula>Order__r.Opportunity__c</formula>
+        <name>update Opportunity field</name>
+        <notifyAssignee>false</notifyAssignee>
+        <operation>Formula</operation>
+        <protected>false</protected>
+        <reevaluateOnChange>false</reevaluateOnChange>
+    </fieldUpdates>
+    <rules>
+        <fullName>Alert Farm Manager on allocated orders</fullName>
+        <actions>
+            <name>Alert_Farm_Marketing_on_Order_Allocated_by_Marketing_HQ</name>
+            <type>Alert</type>
+        </actions>
+        <active>false</active>
+        <formula>AND (Quantity__c  &gt; 0,  ISCHANGED(Quantity__c) )</formula>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+    <rules>
+        <fullName>Stamp Time of order process</fullName>
+        <actions>
+            <name>Stamp_Time_of_order_process</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Order_Product__c.Processing_Status__c</field>
+            <operation>equals</operation>
+            <value>Farm Confirmation</value>
+        </criteriaItems>
+        <description>Stamp the time the order starts processing</description>
+        <triggerType>onCreateOrTriggeringUpdate</triggerType>
+    </rules>
+    <rules>
+        <fullName>Update Opportunity From Order</fullName>
+        <actions>
+            <name>update_Opportunity_field</name>
+            <type>FieldUpdate</type>
+        </actions>
+        <active>true</active>
+        <criteriaItems>
+            <field>Order_Product__c.OpportunityId__c</field>
+            <operation>equals</operation>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Order__c.Auction__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </criteriaItems>
+        <triggerType>onAllChanges</triggerType>
+    </rules>
+</Workflow>

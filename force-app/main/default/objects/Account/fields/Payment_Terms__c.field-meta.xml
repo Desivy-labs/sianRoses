@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Payment_Terms__c</fullName>
+    <label>Payment Terms</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>14 days from invoice</fullName>
+                <default>false</default>
+                <label>14 days from invoice</label>
+            </value>
+            <value>
+                <fullName>30 days from invoice</fullName>
+                <default>false</default>
+                <label>30 days from invoice</label>
+            </value>
+            <value>
+                <fullName>60 days from statement</fullName>
+                <default>false</default>
+                <label>60 days from statement</label>
+            </value>
+            <value>
+                <fullName>Deposit</fullName>
+                <default>false</default>
+                <label>Deposit</label>
+            </value>
+            <value>
+                <fullName>Cash basis</fullName>
+                <default>false</default>
+                <label>Cash basis</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

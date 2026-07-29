@@ -1,0 +1,95 @@
+<apex:page id="sianforce_home_hw" standardController="Stock_In__c" extensions="ColdRoomCheckInController" title="Stock Into warmRoom" showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="false" applyBodyTag="false" docType="html-5.0" cache="false">
+    
+    <apex:composition template="sianForce_Template_mobile">
+        <apex:define name="body">
+            
+            <div ui-content-for="title">
+                <span>Pre-Grading Stockout</span>
+            </div>
+            <div class="scrollable">
+                <div class="scrollable-content section">
+                    
+                    <apex:form html-ng-non-bindable="true"  id="theForm" >
+                        
+                        <apex:outputPanel id="messages">
+                            <apex:outputPanel rendered="{!isError =1}">
+                                <div class="alert alert-danger"  role="alert">
+                                    
+                                    <b>Error Alert:&nbsp;</b> {!errorMsg}
+                                    
+                                </div>
+                            </apex:outputPanel>
+                            <apex:outputPanel rendered="{!isError = 2}">                 
+                                <div class="alert alert-success"  role="alert">
+                                    <b>Success Alert:&nbsp;</b> {!errorMsg}
+                                </div>
+                                
+                            </apex:outputPanel>
+                        </apex:outputPanel>   
+                        
+                        
+                        <fieldset>
+                            
+                            <legend><small>
+                                <apex:outputpanel rendered="{!pregradingTowarmroomStockIn}" > Capture stock to Warm Room Details</apex:outputpanel>
+             				   <apex:outputpanel rendered="{!pregradingTocoldroomStockIn}" > Capture stock to Cold Room Details</apex:outputpanel> 
+                               </small></legend>
+                            <div class="form-group">
+                                <input class="form-control" type="text" id="bucketId" placeholder="Barcode QR Code"   disabled="disabled"  />
+                                <apex:inputhidden id="bucketIdHidden" value="{!pregradingStockout.Bucket_ID__c}" />
+                                
+                            </div>
+                            
+                            <div class="form-group">
+                                <c:AutoComplete returnValue="{!pregradingStockout.Buncher_Detail__c}" for="grader" 
+                                                componentLabel="Grader Name" labelStyleClass="col-sm-2 control-label"
+                                                sObject="Buncher_Detail__c" label="Payroll_Number__c" value="Id" 
+                                                details="Buncher_and_Payroll__c"  
+                                                whereClause="Farm__c  = '{!userFarm}' " limitClause="15">
+                                    <input  type="number"  placeholder="Enter Grader Code"   id="grader" class="form-control" />
+                                    
+                                </c:AutoComplete> 
+                            </div>
+                            
+                            <div class="form-group ">
+                                <label>Flower Variety</label>
+                                <apex:selectList value="{!pregradingStockout.Flower_Variety__c}" id="varieties" styleClass="form-control" size="1" >
+                                    <apex:selectOptions value="{!gypsophylaVarieties}" />
+                                </apex:selectList>
+                                
+                            </div>
+                            <div class="form-group">
+                                <label>Quantity</label>
+                                <apex:inputField styleClass="form-control" type="number"  id="quantity" value="{!pregradingStockout.Quantity__c }" />
+                            </div>
+                             
+                         	<apex:outputPanel rendered="{!pregradingTowarmroomStockIn}">
+                            <div class="form-group"> 
+                                <label>Green Gramage</label>
+                                <input class="form-control"  type="number"    placeholder="{!pregradingStockout.Green_Grammage__c}"   />
+                            </div>
+                                </apex:outputPanel>
+                            
+                            <apex:outputPanel rendered="{!pregradingTocoldroomStockIn}">
+                            <div class="form-group"> 
+                                <label>Sellable Grammage</label>
+                                <input class="form-control" type="number"   placeholder="{!pregradingStockout.Sellable_Grammage__c}"   />
+                            </div>
+                                </apex:outputPanel>
+                            
+                        </fieldset>
+                        <hr/>
+                          
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!savePregradinganotherScan_HW}" value="Save & Scan Another" />
+                        <apex:commandButton styleClass="btn btn-primary btn-block" action="{!stockinSummary}" value="Stock In Summary" />
+                        <apex:commandButton styleClass="btn btn-primary btn-block"     rendered="{!pregradingTocoldroomStockIn}" action="{!pregradingTowarmroomStockIn}" value="Pre-Grade Stock Into WARMROOM" />
+               <apex:commandButton styleClass="btn btn-primary btn-block"   rendered="{!pregradingTowarmroomStockIn}" action="{!pregradingTocoldroomStockIn}" value="Pre-Grade Stock Into COLDROOM" />
+                      
+                    </apex:form>                            
+                     
+                </div>
+            </div>       
+        </apex:define>
+        
+    </apex:composition>
+</apex:page>

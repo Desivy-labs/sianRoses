@@ -1,0 +1,205 @@
+<aura:component controller="uploadForecastController" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+	<aura:attribute name="accept" type="List" default="['.csv']"/>
+    <aura:attribute name="multiple" type="Boolean" default="false"/>
+    <aura:attribute name="disabled" type="Boolean" default="false"/>
+    <aura:attribute name="forecastRecords" type="list" />
+    <aura:attribute name="forecastRecordtitle" type="list" />
+    <aura:attribute name="varietyName" type="String" />
+    <aura:attribute name="observationdate" type="date" />
+    <aura:attribute name="objectId" type="string" />
+    <aura:attribute name="seletedmonth" type="string" />
+    <aura:attribute name="selectedLookupRecords" type="object" />
+    <aura:attribute name="forecastSpinner" type="boolean"  default="false"/>
+    <aura:attribute name ="upsertedForecastVol" type="Forecast_Volume__c" default="{'sobjectType':'Forecast_Volume__c'}" />
+    <aura:attribute name="forecastVolume" type="Forecast_Volume__c" default="{'sobjectType':'Forecast_Volume__c',	Week__c:'', 'Observation_Date__c':'', 'Unique_Identifier__c':''}" />
+    <aura:attribute name="myRecordId" type="String"  description="Record to which the files should be attached" />
+    <aura:handler name="lookupInventory" event="c:LookupEvent" action="{!c.inventoryLookupEvent}"/>
+    <aura:handler name="lookupGreenhouse" event="c:LookupEvent"  action="{!c.greenLookEvent}"/>
+    <aura:handler name="lookupFlowerVariety" event="c:LookupEvent"  action="{!c.flowerVaietyLookEvent}"/>
+    
+    <aura:attribute name="readyForUpload" type="boolean" default="false" />
+   <div class="slds-box slds-theme_shade slds-theme_alert-texture">
+       
+       <div class="slds-page-header">
+           <div class="slds-media">
+               <div class="slds-media__body">
+                   <h1 class="slds-page-header__title slds-truncate slds-align-middle" title="Upload Forecast Data">Upload Forecast Data</h1>
+                   
+               </div>
+           </div>
+       </div>
+
+       
+       <div class="slds-box slds-theme_default">
+           <div class="slds-form slds-form_stacked">
+               
+               <div class="slds-form-element__group ">
+                   <div class="slds-grid slds-gutters">
+                       <div class="slds-col slds-size_1-of-3">
+                           <div class="slds-form-element">
+                               
+                               <div class="slds-form-element__control"> 
+                                   <lightning:input type="number" name="input1" label="Forecast Week" maxlength="2" required="true" value="{!v.forecastVolume.Week__c}" />
+                               </div>
+                           </div>
+                       </div> 
+                       <div class="slds-col slds-size_1-of-3">
+                           <div class="slds-form-element">
+                               <label class="slds-form-element__label" for="input-unique-id"></label>
+                               <div class="slds-form-element__control">
+                                   
+                                   <lightning:button label="Upload Forecast" iconName="utility:download" iconPosition="right" variant="brand" onclick="{!c.saveForecastVolume}" />
+                               </div>
+                           </div>
+                       </div> 
+                       
+                       <div class="slds-col slds-size_1-of-3">
+                           <div class="slds-form-element">
+                               <label class="slds-form-element__label" for="Template"></label>
+                               <div class="slds-form-element__control">
+                                   <a href="/servlet/servlet.FileDownload?file=0150N000006d2kD" target="_blank">
+                                       <lightning:button label="Download Template" iconName="utility:download" iconPosition="left" />
+                                   </a>
+                               </div>
+                           </div>
+                       </div> 
+                       
+                       
+                   </div>
+                   <aura:renderIf isTrue="{!v.readyForUpload}">
+                       <div class="slds-grid slds-gutters">
+                           
+                           <div class="slds-col slds-size_1-of-2">
+                               <div class="slds-form-element">
+                                   
+                                   <div class="slds-form-element__control">
+                                       <lightning:fileUpload name="fileUploader"
+                                                             label="Upload Forecast"
+                                                             multiple="{!v.multiple}"
+                                                             accept="{!v.accept}"
+                                                             disabled="{!v.disabled}"
+                                                             recordId="{!v.myRecordId}" 
+                                                             onuploadfinished="{! c.handleUploadFinished }"/>
+                                       
+                                   </div>
+                               </div>
+                           </div> 
+                           <!--<div class="slds-col slds-size_1-of-2">
+                            <c:uploadInventoryLookup  />
+                        </div>-->
+                       </div>
+                   </aura:renderIf>
+               </div>
+               
+               
+           </div>
+           <div class="slds-table_edit_container slds-is-relative">
+               <div class="slds-grid slds-wrap">
+                   
+                   <div class="slds-col slds-size_12-of-12 slds-scrollable">
+                       <table class="slds-table slds-max-medium-table--stacked  slds-table--col-bordered slds-table--bordered  slds-table--cell-buffer slds-table--striped " role="grid" style="width:100%;">
+                           <thead>
+                               <tr class="slds-line-height--reset">
+                                   <aura:iteration items="{!v.forecastRecordtitle}" var="fc" indexVar="index">
+                                       <th scope="col"  class="slds-text-title--caps">
+                                           <a href="javascript:void(0);" class="slds-th__action slds-text-link--reset" tabindex="-1">
+                                               <span class="slds-truncate" title="{!fc}">{!fc}</span>                                   
+                                               <span class="slds-assistive-text" aria-live="assertive" aria-atomic="true"></span>
+                                           </a>
+                                       </th>
+                                   </aura:iteration>
+                               </tr>
+                           </thead>
+                           <tbody>
+                               <aura:iteration items="{!v.forecastRecords}" var="fc" indexVar="index">
+                                   <tr class="slds-hint-parent">
+                                       <aura:iteration items="{!fc}" var="fr" indexVar="index2">
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <!--<span class="slds-truncate" title="{!fr.greenhouse}">{!fr.greenhouse}</span>-->
+                                                   
+                                                   <c:greenHouseLookup existingGreenhouseRecord="{!fr.grnhouse}" recordIndex="{!index}"   />
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <!--<span class="slds-truncate" title="{!fr.variety}">{!fr.variety}</span>-->
+                                                   <c:flowerVarietyLookup existingRecord="{!fr.flower}" recordIndex="{!index}"/>
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <span class="slds-truncate" title="{!fr.length}">{!fr.length}</span>
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <span class="slds-truncate" title="{!fr.quantity1}">{!fr.quantity1}</span>
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <span class="slds-truncate" title="{!fr.quantity2}">{!fr.quantity2}</span>
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <span class="slds-truncate" title="{!fr.quantity3}">{!fr.quantity3}</span>
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <span class="slds-truncate" title="{!fr.quantity4}">{!fr.quantity4}</span>
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <span class="slds-truncate" title="{!fr.quantity5}">{!fr.quantity5}</span>
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <span class="slds-truncate" title="{!fr.quantity6}">{!fr.quantity6}</span>
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <span class="slds-truncate" title="{!fr.quantity7}">{!fr.quantity7}</span>
+                                               </span>
+                                           </td>
+                                           <td role="gridcell" >
+                                               <span class="slds-grid slds-grid--align-spread">
+                                                   <span class="slds-truncate" title="{!fr.total}">{!fr.total}</span>
+                                               </span>
+                                           </td>
+                                           
+                                       </aura:iteration>
+                                   </tr>
+                               </aura:iteration>
+                               
+                           </tbody>
+                           
+                       </table>
+                       <aura:if isTrue="{!v.forecastSpinner}">
+                           <lightning:spinner alternativeText="Loading" variant="brand" size="large"  />
+                       </aura:if>
+                   </div>
+               </div>
+               <br />
+               <aura:if isTrue="{!!empty(v.forecastRecords)}">
+                   <div class="slds-form-element"> 
+                       <div class="slds-clearfix">
+                           <div class="slds-float_right">
+                               <lightning:button class="slds-button slds-button--brand" onclick="{!c.saveForecast}">Save Forecast</lightning:button>
+                               
+                           </div>
+                       </div>
+                       
+                   </div>
+               </aura:if>
+           </div>
+           <br />
+       </div>
+
+    </div>
+</aura:component>

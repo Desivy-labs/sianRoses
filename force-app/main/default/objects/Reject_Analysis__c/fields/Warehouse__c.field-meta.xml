@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Warehouse__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Warehouse</label>
+    <lookupFilter>
+        <active>false</active>
+        <filterItems>
+            <field>Warehouse__c.Farm__c</field>
+            <operation>equals</operation>
+            <valueField>$User.Farm__c</valueField>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>Warehouse__c</referenceTo>
+    <relationshipLabel>Rejects Analysis</relationshipLabel>
+    <relationshipName>Rejects_Analysis</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

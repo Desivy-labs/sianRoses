@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <buckets>
+        <bucketType>number</bucketType>
+        <developerName>BucketField_19594683</developerName>
+        <masterLabel>Summary Hours</masterLabel>
+        <nullTreatment>z</nullTreatment>
+        <sourceColumnName>Stock_In__c.Hours__c</sourceColumnName>
+        <useOther>false</useOther>
+        <values>
+            <sourceValues>
+                <to>24</to>
+            </sourceValues>
+            <value>24hrs</value>
+        </values>
+        <values>
+            <sourceValues>
+                <from>24</from>
+                <to>48</to>
+            </sourceValues>
+            <value>48hrs</value>
+        </values>
+        <values>
+            <sourceValues>
+                <from>48</from>
+                <to>72</to>
+            </sourceValues>
+            <value>72hrs</value>
+        </values>
+        <values>
+            <sourceValues>
+                <from>72</from>
+            </sourceValues>
+            <value>Above 72hrs</value>
+        </values>
+    </buckets>
+    <columns>
+        <field>Inventory__c.Flower_Variety__c</field>
+    </columns>
+    <columns>
+        <field>Stock_In__c.Greenhouses_Name__c</field>
+    </columns>
+    <columns>
+        <field>Stock_In__c.Created_Date__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Inventory__c.Available_Quantity__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Stock_In__c.Hours__c</field>
+    </columns>
+    <currency>EUR</currency>
+    <description>Copy of Stock Ageing report, for debugging purposes. To be deleted shortly</description>
+    <filter>
+        <criteriaItems>
+            <column>Inventory__c.Type__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Cold Store</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Inventory__c.Farm__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Maasai</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>(2Bdeleted) Stock Ageing Report</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CustomEntityCustomEntity$Inventory__c$Stock_In__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>false</showGrandTotal>
+    <showSubTotals>false</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>CHILD_CREATED_DATE</dateColumn>
+        <interval>INTERVAL_LAST30</interval>
+    </timeFrameFilter>
+</Report>

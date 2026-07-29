@@ -1,0 +1,32 @@
+.THIS .slds-modal__container
+{
+       max-width: 100rem !important;
+       width:100% !important;
+
+}
+.THIS .hide-order
+{
+    display:none;
+}
+.THIS .input-style-success {
+    
+    border-style: solid;
+    border-color: #00ff00;
+    border-width: thick;
+
+}
+.THIS .input-style-danger {
+    
+    border-color: #ff0000;
+    border-style: solid;
+    border-width: thick;
+}
+.THIS .input-style-warning {
+    
+    border-color: #ffbf00;
+    border-style: solid;
+    border-width: thick;
+}
+.THIS .label-hidden > label {
+    display: none;
+}

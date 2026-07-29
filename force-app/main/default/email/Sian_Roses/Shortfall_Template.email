@@ -1,0 +1,9 @@
+Dear {!Order.OwnerFullName},
+
+The following Order: {!Order_Product__c.Order__c} has a shortfall for {!Order_Product__c.Name} variety.
+
+Farm Confirmed Qty: {!Order_Product__c.Farm_Quantity__c}, Issued: {!Order_Product__c.Allocated_Quantity__c} Balance: {!Order_Product__c.Allocation_Remaining_Qty__c}.
+
+
+Regards,
+Sian Roses.

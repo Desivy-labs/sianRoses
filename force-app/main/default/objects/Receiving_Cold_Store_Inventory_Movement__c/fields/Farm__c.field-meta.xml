@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Farm__c</fullName>
+    <label>Farm</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Masaai</fullName>
+                <default>false</default>
+                <label>Masaai</label>
+            </value>
+            <value>
+                <fullName>Equator</fullName>
+                <default>false</default>
+                <label>Equator</label>
+            </value>
+            <value>
+                <fullName>Agriflora</fullName>
+                <default>false</default>
+                <label>Agriflora</label>
+            </value>
+            <value>
+                <fullName>Sololo</fullName>
+                <default>false</default>
+                <label>Sololo</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
