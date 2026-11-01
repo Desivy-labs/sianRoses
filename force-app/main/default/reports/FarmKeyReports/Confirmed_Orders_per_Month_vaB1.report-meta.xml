@@ -50,12 +50,12 @@
     </groupingsAcross>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
-        <field>Order_Product__c.Variety_Name__c</field>
+        <field>Order__c.Account_Name__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
-        <field>Order__c.Account_Name__c</field>
+        <field>Order_Product__c.Variety_Name__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Weekly Orders per Variety Detailed</name>

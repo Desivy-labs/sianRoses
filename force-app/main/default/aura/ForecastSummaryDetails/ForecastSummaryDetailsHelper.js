@@ -261,9 +261,33 @@
             }
         }))
         $A.enqueueAction(action);
-        
+
     },
-    
+    fetchWeeklySummary : function(component){
+        component.set("v.isForecastSpinner",true);
+        var action = component.get('c.getWeeklySummary');
+        action.setParams({
+            "deliveryWeek":component.get("v.selectWeek"),
+            "selectedFarm":component.get("v.selectedFarm"),
+            "variety":component.get("v.varietyName")
+        });
+        action.setCallback(this, $A.getCallback(function (response) {
+            var state = response.getState();
+            if (state === "SUCCESS")
+            {
+                component.set("v.weeklySummary", response.getReturnValue());
+                component.set("v.isForecastSpinner",false);
+            }
+            else if (state === "ERROR")
+            {
+                var errors = response.getError();
+                console.error(errors);
+                component.set("v.isForecastSpinner",false);
+            }
+        }))
+        $A.enqueueAction(action);
+    },
+
     getWeekNumber : function(d) {
         // Copy date so don't modify original
         d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -495,12 +519,61 @@
             'download',
             'Forecast_Availability_Per_Length_' + new Date().toISOString().substring(0,10) + '.csv'
         );
-        
+
         document.body.appendChild(link);
         //window.setTimeout(function() {
             link.click();
             document.body.removeChild(link);
         //}, 0);
+    },
+    downloadWeeklySummaryCSV : function(component, summary) {
+        var csvRows = [];
+        csvRows.push('Week ' + summary.week);
+        csvRows.push([
+            'Farm',
+            'Variety',
+            'Classification',
+            'Color',
+            'Total Forecast',
+            'Harvest Total',
+            'Total Orders',
+            'Forecast - Harvest',
+            'Harvest - Orders',
+            'Forecast Accuracy %',
+            'Sales %',
+            'Unsold %'
+        ].join(','));
+
+        summary.rows.forEach(function(rec){
+            var row = [
+                '"' + (rec.farm || '') + '"',
+                '"' + (rec.flowerName || '') + '"',
+                '"' + (rec.classification || '') + '"',
+                '"' + (rec.color || '') + '"',
+                rec.totalForecast || 0,
+                rec.harvestTotal || 0,
+                rec.totalOrders || 0,
+                rec.forecastLessHarvest || 0,
+                rec.harvestLessOrders || 0,
+                (rec.forecastAccuracy || 0) + '%',
+                (rec.salesPercent || 0) + '%',
+                (rec.unsoldPercent || 0) + '%'
+            ];
+            csvRows.push(row.join(','));
+        });
+
+        var encodedUri = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvRows.join('\n'));
+
+        var link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute(
+            'download',
+            'Weekly_Summary_Week_' + summary.week + '_' + new Date().toISOString().substring(0,10) + '.csv'
+        );
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     },
     
     

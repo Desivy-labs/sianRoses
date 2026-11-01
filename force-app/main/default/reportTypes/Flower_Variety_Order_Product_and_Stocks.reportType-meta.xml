@@ -148,6 +148,16 @@
             <field>Variety_Name__c</field>
             <table>Flower_Variety__c</table>
         </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Cut_Stage__c</field>
+            <table>Flower_Variety__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>No_of_Buds__c</field>
+            <table>Flower_Variety__c</table>
+        </columns>
         <masterLabel>Flower Varieties</masterLabel>
     </sections>
     <sections>

@@ -7,6 +7,11 @@
     </folderShares>
     <folderShares>
         <accessLevel>View</accessLevel>
+        <sharedTo>crmreports@sianflowers.co.ke</sharedTo>
+        <sharedToType>User</sharedToType>
+    </folderShares>
+    <folderShares>
+        <accessLevel>View</accessLevel>
         <sharedTo>mfl_orders@sianroses.co.ke</sharedTo>
         <sharedToType>User</sharedToType>
     </folderShares>

@@ -64,11 +64,11 @@ public class MSSQLSalesforceSync_UnitTest {
         try { packingListItem = Test.loadData(Packing_List_Items__c.sObjectType, 'testPackingListItem'); } catch(Exception ex) { Packing_List_Items__c pli = new Packing_List_Items__c(); insert pli; packingListItem = new List<sObject>{pli}; }
         
         List<sObject> cases;
-        try { cases = Test.loadData(Case.sObjectType, 'testCases'); } catch(Exception ex) { Case c = new Case(Subject='Test'); insert c; cases = new List<sObject>{c}; }
+        try { cases = Test.loadData(Case.sObjectType, 'testCases'); } catch(Exception ex) { Case c = new Case(Subject='Test', Assigned_To__c='Marketing'); insert c; cases = new List<sObject>{c}; }
         
         List<sObject> associateCasePacklstItm;
         try { associateCasePacklstItm = Test.loadData(Associated_Case_Packing_List_Items__c.sObjectType, 'testAssociatedCasePackinglistItem'); } catch(Exception ex) { 
-            Case c = new Case(Subject='Test'); 
+            Case c = new Case(Subject='Test', Assigned_To__c='Marketing'); 
             insert c; 
             Associated_Case_Packing_List_Items__c acpi = new Associated_Case_Packing_List_Items__c(Case__c = c.Id); insert acpi; associateCasePacklstItm = new List<sObject>{acpi}; 
         }

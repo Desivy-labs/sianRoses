@@ -208,8 +208,8 @@
                 <report>Sian_Maasai_Reports/Harvest_Summary</report>
                 <showPercentage>false</showPercentage>
                 <showValues>true</showValues>
-                <sortBy>RowLabelAscending</sortBy>
-                <sortLegendValues>false</sortLegendValues>
+                <sortBy>RowLabelDescending</sortBy>
+                <sortLegendValues>true</sortLegendValues>
                 <title>Maasai</title>
                 <useReportChart>false</useReportChart>
             </dashboardComponent>
@@ -374,11 +374,11 @@
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>All Stocks by Variety-Receiving MFL</header>
+                <header>All Stocks by Variety - Maasai</header>
                 <legendPosition>Right</legendPosition>
                 <maxValuesDisplayed>15</maxValuesDisplayed>
                 <report>Sian_Maasai_Reports/All_StoockIn_by_VarietyReceiving_Store_7qC</report>
-                <showPercentage>false</showPercentage>
+                <showPercentage>true</showPercentage>
                 <showTotal>true</showTotal>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
@@ -414,11 +414,11 @@
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>All Stocks by Variety-Receiving Equator</header>
+                <header>All Stocks by Variety - Equator</header>
                 <legendPosition>Right</legendPosition>
                 <maxValuesDisplayed>20</maxValuesDisplayed>
                 <report>Sian_Equator_Reports/All_StockIn_by_VarietyReceiving_Store_4aD</report>
-                <showPercentage>false</showPercentage>
+                <showPercentage>true</showPercentage>
                 <showTotal>true</showTotal>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
@@ -453,10 +453,11 @@
                         <sortOrder>a</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>All Stocks by Variety-Receiving AKL</header>
+                <header>All Stocks by Variety -  Agriflora</header>
                 <legendPosition>Right</legendPosition>
+                <maxValuesDisplayed>20</maxValuesDisplayed>
                 <report>Sian_Agriflora_Reports/All_StockIn_by_VarietyReceiving_Store_RXc</report>
-                <showPercentage>false</showPercentage>
+                <showPercentage>true</showPercentage>
                 <showTotal>true</showTotal>
                 <showValues>true</showValues>
                 <sortBy>RowLabelAscending</sortBy>
@@ -492,7 +493,7 @@
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>All Stocks by Variety-Receiving SAL</header>
+                <header>All Stocks by Variety - Sololo</header>
                 <legendPosition>Right</legendPosition>
                 <maxValuesDisplayed>9</maxValuesDisplayed>
                 <report>SianSololoReports/All_Stocks_by_VarietyReceiving_nl2</report>
@@ -532,7 +533,7 @@
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>Export Store Stock-Out MFL</header>
+                <header>Dispatch Summary - Maasai</header>
                 <legendPosition>Right</legendPosition>
                 <report>Sian_Maasai_Reports/Export_Store_StockOut_MFL_hna</report>
                 <showPercentage>true</showPercentage>
@@ -571,7 +572,7 @@
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>Export Store Stock-Out EQF</header>
+                <header>Dispatch Summary - Equator</header>
                 <legendPosition>Right</legendPosition>
                 <maxValuesDisplayed>10</maxValuesDisplayed>
                 <report>Sian_Equator_Reports/Export_Store_StockOut_GCX</report>
@@ -611,7 +612,7 @@
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>Export Store Stock-Out</header>
+                <header>Dispatch Summary - Agriflora</header>
                 <legendPosition>Right</legendPosition>
                 <maxValuesDisplayed>10</maxValuesDisplayed>
                 <report>Sian_Agriflora_Reports/Export_Store_StockOut_eVY</report>
@@ -651,7 +652,7 @@
                         <sortOrder>d</sortOrder>
                     </groupingSorts>
                 </groupingSortProperties>
-                <header>Export Store Stock-Out SAL</header>
+                <header>Dispatch Summary - Sololo</header>
                 <legendPosition>Right</legendPosition>
                 <maxValuesDisplayed>9</maxValuesDisplayed>
                 <report>SianSololoReports/Export_Store_StockOut_gCq</report>

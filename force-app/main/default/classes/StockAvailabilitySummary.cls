@@ -42,14 +42,26 @@ public class StockAvailabilitySummary {
         list<WrapStockAvailabilitySummary> summaryResult = new list<WrapStockAvailabilitySummary>();
         //Date updatedDeliveryDate=Date.valueOf(deliveryDate).addDays(-2);
 		Date updatedDeliveryDate=Date.valueOf(deliveryDate);
-        String stockQueryString = 'SELECT Product__c,Product__r.Name Name,Product__r.Classification__c Classification,Product__r.Color__c Color,SUM(HQ_Reserved_Quantity__c) HQ_Reserved_Quantity__c,SUM(Reserved_Quantity__c) Reserved_Quantity__c,'+ 
-                             'SUM(Overall_Available_Quantity__c) Available_Qauntity__c,SUM(HQ_Available_Quantity__c) HQ_Available_Quantity__c  ';
+        String stockQueryString =
+                'SELECT Product__c, ' +
+                'Product__r.Name Name, ' +
+                'Product__r.Classification__c Classification, ' +
+                'Product__r.Color__c Color, ' +
+                'SUM(HQ_Reserved_Quantity__c) HQ_Reserved_Quantity__c, ' +
+                'SUM(Reserved_Quantity__c) Reserved_Quantity__c, ' +
+                'SUM(Overall_Available_Quantity__c) Available_Qauntity__c, ' +
+                'SUM(HQ_Available_Quantity__c) HQ_Available_Quantity__c ';
         if(selectedFarm == 'Group' && farmOption == 'stockPerFarm'){
             stockQueryString += ', Farm__c Farm ';
         }
         stockQueryString += ' FROM stock_In__c WHERE Overall_Available_Quantity__c > 0 AND Inventory__r.Type__c = \'Cold Store\'  AND Time_Diff_in_Minute__c > 240  ';
-
-		String ordProdQueryString = 'SELECT  Product__c,Product__r.Name Name,Product__r.Classification__c Classification,Product__r.Color__c Color ,SUM(Farm_Quantity__c) Farm_Quantity  ';
+        
+        String ordProdQueryString =
+            'SELECT Product__c, ' +
+            'Product__r.Name Name, ' +
+            'Product__r.Classification__c Classification, ' +
+            'Product__r.Color__c Color, ' +
+            'SUM(Farm_Quantity__c) Farm_Quantity ';
         if(selectedFarm == 'Group' && farmOption == 'stockPerFarm'){
             ordProdQueryString += ', Farm__c Farm ';
         }
@@ -75,7 +87,11 @@ public class StockAvailabilitySummary {
             }
 			
 		}
-		stockQueryString += ' GROUP BY Product__c,Product__r.Name,Product__r.Color__c,Product__r.Classification__c';
+        stockQueryString +=
+            ' GROUP BY Product__c, ' +
+            'Product__r.Name, ' +
+            'Product__r.Color__c, ' +
+            'Product__r.Classification__c';
         if(selectedFarm == 'Group' && farmOption == 'stockPerFarm'){
             stockQueryString += ', Farm__c';
         }
@@ -84,7 +100,11 @@ public class StockAvailabilitySummary {
             stockQueryString += ', Farm__c';
         }
         stockQueryString += ', Product__r.Classification__c';
-		ordProdQueryString += ' GROUP BY Product__c,Product__r.Name,Product__r.Color__c,Product__r.Classification__c';
+        ordProdQueryString +=
+            ' GROUP BY Product__c, ' +
+            'Product__r.Name, ' +
+            'Product__r.Color__c, ' +
+            'Product__r.Classification__c';
         if(selectedFarm == 'Group' && farmOption == 'stockPerFarm'){
             ordProdQueryString += ', Farm__c';
         }
@@ -98,37 +118,61 @@ public class StockAvailabilitySummary {
             productIds.add((Id)Agskn.get('Product__c'));
             stockAggregate.add(Agskn);
             if(selectedFarm == 'Group' && farmOption == 'stockPerFarm'){
-            	mapStockResultsPerFarm.put((String)Agskn.get('Product__c')+(String)Agskn.get('Farm'),Agskn);
+            	mapStockResultsPerFarm.put((String)Agskn.get('Product__c') + '|' + (String)Agskn.get('Farm'), Agskn);
             } 
             mapStockResults.put((String)Agskn.get('Product__c'),Agskn);
            
         }
         system.debug('=======================>'+ordProdQueryString);
         for(AggregateResult orderProdAggrgt:Database.query(ordProdQueryString)){
-            mapOrderProdResults.put((String)orderProdAggrgt.get('Product__c'),orderProdAggrgt);  
+            String orderProductId = (String)orderProdAggrgt.get('Product__c');
+            String orderFarmName = selectedFarm == 'Group' && farmOption == 'stockPerFarm' ? (String)orderProdAggrgt.get('Farm') : null;
+            String orderMapKey = selectedFarm == 'Group' && farmOption == 'stockPerFarm' ? orderProductId + '|' + String.valueOf(orderFarmName) : orderProductId;
+            mapOrderProdResults.put(orderMapKey, orderProdAggrgt);  
             orderproductAggregate.add(orderProdAggrgt);
         }
         
         system.debug('=================================>'+stockAggregate);
         system.debug('=================================>The stock size is'+stockAggregate.size());
          system.debug('=================================>'+orderproductAggregate);
+        /*
+        * HEAD SIZE / CUT STAGE / NO OF BUDS come from the Farm Variety matching Product + farm.
+        * Per-farm rows use the row's farm, a single selected farm uses that farm,
+        * and Group rows combining all farms only show a value all farms agree on.
+        */
+        Set<Id> attributeProductIds = new Set<Id>(productIds);
+        for(AggregateResult orderProdAggrgt:orderproductAggregate){
+            attributeProductIds.add((Id)orderProdAggrgt.get('Product__c'));
+        }
+        FarmVarietyAttributeLookup farmVarietyAttributes = new FarmVarietyAttributeLookup(attributeProductIds);
+        String attributeFarm = selectedFarm != 'Group' ? farm : null;
+
         for(AggregateResult aggrgt:orderproductAggregate){
-            
+            FarmVarietyAttributes attrs = farmVarietyAttributes.get(
+                (Id)aggrgt.get('Product__c'),
+                selectedFarm == 'Group' && farmOption == 'stockPerFarm' ? (String)aggrgt.get('Farm') : attributeFarm
+            );
             if(selectedFarm == 'Group' && farmOption == 'stockPerFarm'){
-                if( mapStockResultsPerFarm.containsKey((String)aggrgt.get('Product__c')+(String)aggrgt.get('Farm')) && mapStockResults.containsKey((String)aggrgt.get('Product__c'))){
+                if( mapStockResultsPerFarm.containsKey((String)aggrgt.get('Product__c') + '|' + (String)aggrgt.get('Farm')) && mapStockResults.containsKey((String)aggrgt.get('Product__c'))){
                     summaryResult.add(new WrapStockAvailabilitySummary((String)mapStockResults.get((String)aggrgt.get('Product__c')).get('Name'),
                                                                        (Decimal)aggrgt.get('Farm_Quantity'),
-                                                                       (Decimal)mapStockResultsPerFarm.get((String)aggrgt.get('Product__c')+(String)aggrgt.get('Farm')).get('Available_Qauntity__c') != null ? (Decimal)mapStockResultsPerFarm.get((String)aggrgt.get('Product__c')+(String)aggrgt.get('Farm')).get('Available_Qauntity__c') :0,
+                                                                       (Decimal)mapStockResultsPerFarm.get((String)aggrgt.get('Product__c') + '|' + (String)aggrgt.get('Farm')).get('Available_Qauntity__c') != null ? (Decimal)mapStockResultsPerFarm.get((String)aggrgt.get('Product__c') + '|' + (String)aggrgt.get('Farm')).get('Available_Qauntity__c') :0,
                                                                        (String)aggrgt.get('Color'),
                                                                        (String)aggrgt.get('Classification'),
-                                                                       (String)aggrgt.get('Farm')));
+                                                                       (String)aggrgt.get('Farm'),
+                                                                       attrs.headSize,
+                                                                        attrs.cutStage,
+                                                                       attrs.noOfBuds));
                 } else {
                     summaryResult.add(new WrapStockAvailabilitySummary((String)aggrgt.get('Name'),
                                                                        (Decimal)aggrgt.get('Farm_Quantity'),
                                                                        0,
                                                                        (String)aggrgt.get('Color'),
                                                                        (String)aggrgt.get('Classification'),
-                                                                       (String)aggrgt.get('Farm')));
+                                                                       (String)aggrgt.get('Farm'),
+                                                                       attrs.headSize,
+                                                                       attrs.cutStage,
+                                                                       attrs.noOfBuds));
                 }
             } else { 
                 if(mapStockResults.containsKey((String)aggrgt.get('Product__c')))
@@ -137,28 +181,52 @@ public class StockAvailabilitySummary {
                                                                        (Decimal)aggrgt.get('Farm_Quantity'),
                                                                        (Decimal)mapStockResults.get((String)aggrgt.get('Product__c')).get('Available_Qauntity__c'),
                                                                        (String)aggrgt.get('Color'),
-                                                                       (String)aggrgt.get('Classification')));
+                                                                       (String)aggrgt.get('Classification'),
+                                                                       attrs.headSize,
+                                                                       attrs.cutStage,
+                                                                       attrs.noOfBuds));
                 } else {
                     summaryResult.add(new WrapStockAvailabilitySummary((String)aggrgt.get('Name'),
                                                                        (Decimal)aggrgt.get('Farm_Quantity'),
                                                                        0,
                                                                        (String)aggrgt.get('Color'),
-                                                                       (String)aggrgt.get('Classification')));
+                                                                       (String)aggrgt.get('Classification'),
+                                                                       attrs.headSize,
+                                                                       attrs.cutStage,
+                                                                       attrs.noOfBuds));
                 }
             }
             
         }
         for(AggregateResult aggrgt:stockAggregate){
-            if(!mapOrderProdResults.containsKey((String)aggrgt.get('Product__c')))
+            String stockProductId = (String)aggrgt.get('Product__c');
+            String stockFarmName = selectedFarm == 'Group' && farmOption == 'stockPerFarm' ? (String)aggrgt.get('Farm') : null;
+            String stockMapKey = selectedFarm == 'Group' && farmOption == 'stockPerFarm' ? stockProductId + '|' + String.valueOf(stockFarmName) : stockProductId;
+            if(!mapOrderProdResults.containsKey(stockMapKey))
             {
+                FarmVarietyAttributes attrs = farmVarietyAttributes.get(
+                    (Id)stockProductId,
+                    selectedFarm == 'Group' && farmOption == 'stockPerFarm' ? stockFarmName : attributeFarm
+                );
                 if(selectedFarm == 'Group' && farmOption == 'stockPerFarm'){
                 	summaryResult.add(new WrapStockAvailabilitySummary((String)aggrgt.get('Name'),
                                                                    0.0,
-                                                                   (Decimal)aggrgt.get('Available_Qauntity__c'),(String)aggrgt.get('Color'),(String)aggrgt.get('Classification'), (String)aggrgt.get('Farm')));
+                                                                   (Decimal)aggrgt.get('Available_Qauntity__c'),
+                                                                   (String)aggrgt.get('Color'),
+                                                                   (String)aggrgt.get('Classification'), 
+                                                                   (String)aggrgt.get('Farm'),
+                                                                   attrs.headSize,
+                                                                   attrs.cutStage,
+                                                                       attrs.noOfBuds));
                 } else {
                     summaryResult.add(new WrapStockAvailabilitySummary((String)aggrgt.get('Name'),
                                                                    0.0,
-                                                                   (Decimal)aggrgt.get('Available_Qauntity__c'),(String)aggrgt.get('Color'),(String)aggrgt.get('Classification')));
+                                                                   (Decimal)aggrgt.get('Available_Qauntity__c'),
+                                                                   (String)aggrgt.get('Color'),
+                                                                   (String)aggrgt.get('Classification'),
+                                                                   attrs.headSize,
+                                                                   attrs.cutStage,
+                                                                       attrs.noOfBuds));
                 }
             }
         }
@@ -309,6 +377,9 @@ public class StockAvailabilitySummary {
             remstocks.flowerName = flowerName;
             remstocks.flowerLength = flowerLength;
             remstocks.flowerColor = availableStock.color;
+            remstocks.headSize = availableStock.headSize;
+            remstocks.cutStage = availableStock.cutStage;
+            remstocks.noOfBuds = availableStock.noOfBuds;
             remstocks.stock = availableStock.StockQuantity - availableStock.confirmedQuantity;
             remstocks.classification = availableStock.classification;
             mapFlowerNameLength.put(flowerName,new map<String,map<Decimal,String>>());
@@ -338,6 +409,9 @@ public class StockAvailabilitySummary {
                 for(WrapRemainingStocks stck: mapRemainingStocks.get(flwrName).get(classific))
                 {
                     recrds.flowerColor = stck.flowerColor;
+                    recrds.headSize = stck.headSize;
+                    recrds.cutStage = stck.cutStage;
+                    recrds.noOfBuds = stck.noOfBuds;
                     if(stck.flowerLength.contains('35'))
                     {
                         recrds.length35 = stck.stock !=null ? stck.stock: 0;
@@ -405,10 +479,14 @@ public class StockAvailabilitySummary {
             String regexNumber = '[0-9]{1,}|\\-';
             String flowerLength = recordName.replaceAll(regexString, '').trim();
             String flowerName = recordName.replaceAll(regexNumber, '').trim();
-            String farmName = availableStock.FarmName;
+            String farmName = availableStock.FarmName ?? selectedFarm;
+            system.debug('The farm name is as follows==================>'+farmName);
             remstocks.flowerName = flowerName;
             remstocks.flowerLength = flowerLength;
             remstocks.flowerColor = availableStock.color;
+            remstocks.headSize = availableStock.headSize;
+            remstocks.cutStage = availableStock.cutStage;
+            remstocks.noOfBuds = availableStock.noOfBuds;
             Decimal remainingStockValue = availableStock.StockQuantity - availableStock.confirmedQuantity;
             remstocks.stock = remainingStockValue > 0 ? remainingStockValue:0;
             remstocks.classification = availableStock.classification;
@@ -425,6 +503,7 @@ public class StockAvailabilitySummary {
                 mapRemainingStocks.get(farmName).get(flowerName).put(availableStock.classification, new list<WrapRemainingStocks>());
             }
             mapRemainingStocks.get(farmName).get(flowerName).get(availableStock.classification).add(remstocks);
+            system.debug('The remaining stocks are as follows==================>'+mapRemainingStocks);
         }
         for(String frmName:mapRemainingStocks.keySet())
         {
@@ -441,6 +520,9 @@ public class StockAvailabilitySummary {
                     for(WrapRemainingStocks stck: mapRemainingStocks.get(frmName).get(flwrName).get(classific))
                     {
                         recrds.flowerColor = stck.flowerColor;
+                    recrds.headSize = stck.headSize;
+                    recrds.cutStage = stck.cutStage;
+                    recrds.noOfBuds = stck.noOfBuds;
                         if(stck.flowerLength.contains('35'))
                         {
                             recrds.length35 = stck.stock !=null ? stck.stock: 0;
@@ -483,7 +565,84 @@ public class StockAvailabilitySummary {
         
         return stocksPerFarm;
     }
-    
+
+    public class FarmVarietyAttributes
+    {
+        public String headSize{get;set;}
+        public String cutStage{get;set;}
+        public String noOfBuds{get;set;}
+    }
+
+    /*
+    * Head Size, Cut Stage and No of Buds per Product + farm, read from Farm_Variety__c.
+    * Stock In / Order Product have no Farm Variety lookup, so the Farm Variety is matched on
+    * Product__c + Farm_Name__c. Where a farm has several Farm Varieties for a product,
+    * the active, most recently modified one wins.
+    */
+    public class FarmVarietyAttributeLookup
+    {
+        private map<String, FarmVarietyAttributes> mapByProductFarm = new map<String, FarmVarietyAttributes>();
+        private map<Id, list<FarmVarietyAttributes>> mapByProduct = new map<Id, list<FarmVarietyAttributes>>();
+
+        public FarmVarietyAttributeLookup(Set<Id> productIds)
+        {
+            if(productIds == null || productIds.isEmpty())
+            {
+                return;
+            }
+            for(Farm_Variety__c fv : [SELECT Product__c, Farm_Name__c, Head_Size__c, Cut_Stage__c, No_of_Buds__c
+                                      FROM Farm_Variety__c
+                                      WHERE Product__c IN :productIds AND Farm_Name__c != null
+                                      ORDER BY Is_Active__c DESC, LastModifiedDate DESC])
+            {
+                String key = fv.Product__c + '|' + fv.Farm_Name__c;
+                if(mapByProductFarm.containsKey(key))
+                {
+                    continue;
+                }
+                FarmVarietyAttributes attrs = new FarmVarietyAttributes();
+                attrs.headSize = fv.Head_Size__c;
+                attrs.cutStage = fv.Cut_Stage__c;
+                attrs.noOfBuds = fv.No_of_Buds__c;
+                mapByProductFarm.put(key, attrs);
+                if(!mapByProduct.containsKey(fv.Product__c))
+                {
+                    mapByProduct.put(fv.Product__c, new list<FarmVarietyAttributes>());
+                }
+                mapByProduct.get(fv.Product__c).add(attrs);
+            }
+        }
+
+        // farmName blank = row combines all farms: keep a value only when every farm that has one agrees
+        public FarmVarietyAttributes get(Id productId, String farmName)
+        {
+            if(String.isNotBlank(farmName))
+            {
+                FarmVarietyAttributes attrs = mapByProductFarm.get(productId + '|' + farmName);
+                return attrs != null ? attrs : new FarmVarietyAttributes();
+            }
+            FarmVarietyAttributes combined = new FarmVarietyAttributes();
+            list<FarmVarietyAttributes> perFarm = mapByProduct.get(productId);
+            if(perFarm == null)
+            {
+                return combined;
+            }
+            Set<String> headSizes = new Set<String>();
+            Set<String> cutStages = new Set<String>();
+            Set<String> noOfBuds = new Set<String>();
+            for(FarmVarietyAttributes attrs : perFarm)
+            {
+                if(String.isNotBlank(attrs.headSize)) headSizes.add(attrs.headSize);
+                if(String.isNotBlank(attrs.cutStage)) cutStages.add(attrs.cutStage);
+                if(String.isNotBlank(attrs.noOfBuds)) noOfBuds.add(attrs.noOfBuds);
+            }
+            combined.headSize = headSizes.size() == 1 ? new list<String>(headSizes)[0] : null;
+            combined.cutStage = cutStages.size() == 1 ? new list<String>(cutStages)[0] : null;
+            combined.noOfBuds = noOfBuds.size() == 1 ? new list<String>(noOfBuds)[0] : null;
+            return combined;
+        }
+    }
+
     public class WrapStockAvailabilitySummary
     {
         @AuraEnabled public string FlowerName{get;set;}
@@ -493,6 +652,9 @@ public class StockAvailabilitySummary {
         @AuraEnabled public Decimal StockQuantity{get;set;}
         @AuraEnabled public Decimal remainingStocks{get;set;}
         @AuraEnabled public string FarmName{get;set;}
+        @AuraEnabled public String headSize { get; set; }
+        @AuraEnabled public String cutStage { get; set; }
+        @AuraEnabled public String noOfBuds { get; set; }
         //@AuraEnabled public Integer  flowerAgeing{get;set;}
         public WrapStockAvailabilitySummary(string FName,Decimal conQty,Decimal stckQty,String colr,String classific)
         {
@@ -515,12 +677,59 @@ public class StockAvailabilitySummary {
             this.FarmName = frmName;
             //this.flowerAgeing= (system.today()).daysBetween(Date.valueOf(createdDate));
         }
+        // Constructor for summary rows without farm-level grouping.
+        public WrapStockAvailabilitySummary(
+            String FName,
+            Decimal conQty,
+            Decimal stckQty,
+            String colr,
+            String classific,
+            String headSize,
+            String cutStage,
+            String noOfBuds
+        ) {
+            this.FlowerName = FName;
+            this.confirmedQuantity = conQty;
+            this.StockQuantity = stckQty;
+            this.remainingStocks = stckQty - conQty;
+            this.color = colr;
+            this.classification = classific;
+            this.headSize = headSize;
+            this.cutStage = cutStage;
+            this.noOfBuds = noOfBuds;
+        }
+
+        public WrapStockAvailabilitySummary(
+            String FName,
+            Decimal conQty,
+            Decimal stckQty,
+            String colr,
+            String classific,
+            String frmName,
+            String headSize,
+            String cutStage,
+            String noOfBuds
+        ) {
+            this.FlowerName = FName;
+            this.confirmedQuantity = conQty;
+            this.StockQuantity = stckQty;
+            this.remainingStocks = stckQty - conQty;
+            this.color = colr;
+            this.classification = classific;
+            this.FarmName = frmName;
+            this.headSize = headSize;
+            this.cutStage = cutStage;
+            this.noOfBuds = noOfBuds;
+        }
     }
     public class WrapRemainingStocks
     {
         @AuraEnabled public String flowerName{get;set;}
         @AuraEnabled public String flowerLength{get;set;}
         @AuraEnabled public String flowerColor{get;set;}
+        @AuraEnabled public String headSize{get;set;}
+        @AuraEnabled public String cutStage{get;set;}
+        @AuraEnabled public String noOfBuds{get;set;}
         @AuraEnabled public String classification{get;set;}
         @AuraEnabled public Decimal stock{get;set;}
         
@@ -537,6 +746,9 @@ public class StockAvailabilitySummary {
         @AuraEnabled public String farm{get;set;}
         @AuraEnabled public String flowerName{get;set;}
         @AuraEnabled public String flowerColor{get;set;}
+        @AuraEnabled public String headSize{get;set;}
+        @AuraEnabled public String cutStage{get;set;}
+        @AuraEnabled public String noOfBuds{get;set;}
         @AuraEnabled public Decimal length35{get;set;}
         @AuraEnabled public Decimal length40{get;set;}
         @AuraEnabled public Decimal length50{get;set;}

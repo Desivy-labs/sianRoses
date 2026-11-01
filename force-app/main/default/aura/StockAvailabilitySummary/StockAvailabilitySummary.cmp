@@ -117,6 +117,15 @@
                                     <div class="slds-truncate" title="Variety">Variety</div>
                                 </th>
                                 <th scope="col">
+                                    <div class="slds-truncate" title="Head Size">Head Size</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Cut Stage">Cut Stage</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="No. of Buds">No. of Buds</div>
+                                </th>
+                                <th scope="col">
                                     <div class="slds-truncate" title="BAL BF">Current Stock Quantity</div>
                                 </th>
                                 <th scope="col">
@@ -135,8 +144,17 @@
                                     <th scope="row" data-label="Variety">
                                         
                                         <div class="slds-truncate" title="Variety">{!fcast.FlowerName}</div>
-                                        
+
                                     </th>
+                                    <td data-label="Head Size">
+                                        <div class="slds-truncate" title="Head Size">{!fcast.headSize}</div>
+                                    </td>
+                                    <td data-label="Cut Stage">
+                                        <div class="slds-truncate" title="Cut Stage">{!fcast.cutStage}</div>
+                                    </td>
+                                    <td data-label="No. of Buds">
+                                        <div class="slds-truncate" title="No. of Buds">{!fcast.noOfBuds}</div>
+                                    </td>
                                     <td data-label="Stock In"> 
                                         <div class="slds-truncate" title="Stock In">
                                             <lightning:formattedNumber value="{!fcast.StockQuantity}"/> 
@@ -238,6 +256,15 @@
                                     <div class="slds-truncate" title="Variety">Variety</div>
                                 </th>
                                 <th scope="col">
+                                    <div class="slds-truncate" title="Head Size">Head Size</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Cut Stage">Cut Stage</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="No. of Buds">No. of Buds</div>
+                                </th>
+                                <th scope="col">
                                     <div class="slds-truncate" title="BAL BF">Current Stock Quantity</div>
                                 </th>
                                 <th scope="col">
@@ -256,8 +283,17 @@
                                     <th scope="row" data-label="Variety">
                                         
                                         <div class="slds-truncate" title="Variety">{!fcast.FlowerName}</div>
-                                        
+
                                     </th>
+                                    <td data-label="Head Size">
+                                        <div class="slds-truncate" title="Head Size">{!fcast.headSize}</div>
+                                    </td>
+                                    <td data-label="Cut Stage">
+                                        <div class="slds-truncate" title="Cut Stage">{!fcast.cutStage}</div>
+                                    </td>
+                                    <td data-label="No. of Buds">
+                                        <div class="slds-truncate" title="No. of Buds">{!fcast.noOfBuds}</div>
+                                    </td>
                                     <td data-label="Stock In"> 
                                         <div class="slds-truncate" title="Stock In">
                                             <lightning:formattedNumber value="{!fcast.StockQuantity}"/> 
@@ -302,6 +338,15 @@
                                     </th>
                                     <th scope="col">
                                         <div class="slds-truncate" title="Color">Color</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Head Size">Head Size</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="Cut Stage">Cut Stage</div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="slds-truncate" title="No. of Buds">No. of Buds</div>
                                     </th>
                                     <th scope="col">
                                         <div class="slds-truncate" title="35 CM">35 CM</div>
@@ -350,6 +395,21 @@
                                         <td data-label="Color" data-StockVal="{!stock.flowerColor}">
                                             <div class="slds-truncate" title="Color">
                                                 <lightning:formattedText class="farmStock" value="{!stock.flowerColor}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="Color" data-StockVal="{!stock.headSize}">
+                                            <div class="slds-truncate" title="Head Size">
+                                                <lightning:formattedText class="farmStock" value="{!stock.headSize}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="Color" data-StockVal="{!stock.cutStage}">
+                                            <div class="slds-truncate" title="Cut Stage">
+                                                <lightning:formattedText class="farmStock" value="{!stock.cutStage}"/>
+                                            </div>
+                                        </td>
+                                        <td data-label="Color" data-StockVal="{!stock.noOfBuds}">
+                                            <div class="slds-truncate" title="No. of Buds">
+                                                <lightning:formattedText class="farmStock" value="{!stock.noOfBuds}"/>
                                             </div>
                                         </td>
                                         <td data-label="35 CM" data-StockVal="{!IF(not(empty(stock.length35)),stock.length35,0)}">

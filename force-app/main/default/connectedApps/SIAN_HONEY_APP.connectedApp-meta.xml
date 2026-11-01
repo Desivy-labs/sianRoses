@@ -45,5 +45,6 @@
     <profileName>Farm Marketing AKL</profileName>
     <profileName>Farm Orders AKL</profileName>
     <profileName>Harvesting AKL</profileName>
+    <profileName>sales2</profileName>
     <startUrl>testsfdc:///mobilesdk/detect/oauth/done</startUrl>
 </ConnectedApp>

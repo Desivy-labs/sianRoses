@@ -27,6 +27,8 @@
        
         if(component.get("v.isConfirmedOrders")){
             helper.fetchConfirmedSummaryOrder(component);
+        } else if(component.get("v.isWeeklySummary")){
+            helper.fetchWeeklySummary(component);
         } else {
             //helper.fetchForecastSummaryRecords(component);
             helper.fetchAvailableForecastByLength(component);
@@ -108,12 +110,21 @@
         }
         helper.downloadAvailableForecastPerLengthCSV(component, availableForecastPerLength);
     },
+    generateWeeklySummaryCSV : function(component, event, helper){
+        var weeklySummary = component.get('v.weeklySummary');
+        if (!weeklySummary || !weeklySummary.rows) {
+            console.error('Invalid export object', weeklySummary);
+            return;
+        }
+        helper.downloadWeeklySummaryCSV(component, weeklySummary);
+    },
     forecastStockAction : function(component, event, helper)
     {
         try{
             var title = event.getSource().get("v.title");
             console.log(title)
-            component.set('v.selectedTab', title); 
+            component.set('v.selectedTab', title);
+            component.set("v.isWeeklySummary", false);
             if(title.includes('Daily Breakdown'))
             {
                 component.set("v.isForecastAvailabilityPerLength",true);
@@ -126,12 +137,19 @@
                 component.set("v.isConfirmedOrders", true);
                 component.set("v.isForecastAvailabilityPerLength",false);
                 component.set('v.isForecastAvailabilityPerVariety', false);
-            } 
+            }
             if(title.includes('Stock Per Farm')){
                 component.set('v.isForecastAvailabilityPerVariety', true);
                 component.set("v.isConfirmedOrders", false);
                 component.set("v.isForecastAvailabilityPerLength",false);
                 helper.fetchAvailableForecast(component);
+            }
+            if(title.includes('Weekly Summary')){
+                component.set("v.isWeeklySummary", true);
+                component.set('v.isForecastAvailabilityPerVariety', false);
+                component.set("v.isConfirmedOrders", false);
+                component.set("v.isForecastAvailabilityPerLength",false);
+                helper.fetchWeeklySummary(component);
             }
         }
         catch (e) {

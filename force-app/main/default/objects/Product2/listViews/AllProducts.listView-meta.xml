@@ -8,5 +8,10 @@
     <columns>PRODUCT2.CREATED_DATE</columns>
     <columns>Color__c</columns>
     <filterScope>Everything</filterScope>
+    <filters>
+        <field>PRODUCT2.NAME</field>
+        <operation>contains</operation>
+        <value>see yo</value>
+    </filters>
     <label>All Products</label>
 </ListView>

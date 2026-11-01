@@ -142,6 +142,7 @@
     </actionOverrides>
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <enableFeeds>false</enableFeeds>
+    <externalSharingModel>Private</externalSharingModel>
     <searchLayouts>
         <customTabListAdditionalFields>AttributeDefinition</customTabListAdditionalFields>
         <customTabListAdditionalFields>Product2</customTabListAdditionalFields>

@@ -61,6 +61,8 @@
             if (state === "SUCCESS") 
             { 
                 var rows = response.getReturnValue();
+                console.log('stocksPerFarmSummary');
+                console.log(JSON.stringify(rows));
                 component.set("v.stocksPerFarmSummary",rows);                
                
                 component.set("v.isstockSpinner",false);

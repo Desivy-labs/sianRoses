@@ -50,7 +50,10 @@ public with sharing class ForecastUnallocatedEmailAlert implements Schedulable {
 
 
         }
-        if(allmsg.size()>0)
+
+        // TO TURN ON THIS EMAIL, UNCOMMENT THE LINE BELOW
+       // if(allmsg.size()>0)
+       if(false)
         {
             Messaging.sendEmail(allmsg,true);
         }

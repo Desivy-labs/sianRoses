@@ -76,22 +76,22 @@ public class ForecastSummary_UnitTest {
             CloseDate = System.today()
         );
         insert opp;
-        
-        Order__c ord = new Order__c(
-            Opportunity__c = opp.Id,
-            Delivery_Date__c = system.today()
-        );
-        insert ord;
-        
+
         Integer currentYear = System.today().year();
         Integer deliveryWeek = getCurrentWeek();
-        
+
         Date weekStartDate =
             ForecastSummary_UnitTest.getWeekStartDate(
                 currentYear,
                 deliveryWeek
             );
-        
+
+        Order__c ord = new Order__c(
+            Opportunity__c = opp.Id,
+            Delivery_Date__c = weekStartDate.addDays(1)
+        );
+        insert ord;
+
         Order_Product__c op =
             new Order_Product__c(
                 Opportunity__c = opp.Id,
@@ -3604,6 +3604,131 @@ public class ForecastSummary_UnitTest {
         );
     }
     
+    @IsTest
+    static void testGetWeeklySummary() {
+
+        Integer year = System.today().year();
+        Integer week = getCurrentWeek();
+        Date monday = getWeekStartDate(year, week);
+
+        Product2 prod =
+            [SELECT Id, Name
+            FROM Product2
+            WHERE Name = 'Asteae'
+            LIMIT 1];
+
+        Inventory__c inv = new Inventory__c(
+            Type__c = 'Forecasting'
+        );
+        insert inv;
+
+        Forecast_Volume__c fv =
+            new Forecast_Volume__c(
+                Week__c = week,
+                Farm__c = FARM,
+                Observation_Date__c = monday,
+                Unique_Identifier__c = 'TEST-' + System.now().getTime()
+            );
+        insert fv;
+
+        insert new Stock_In__c(
+            Product__c = prod.Id,
+            Inventory__c = inv.Id,
+            Forecast_Volume__c = fv.Id,
+            Flower_Name__c = prod.Name,
+            Forecast_Date__c = monday,
+            Farm__c = FARM,
+            Quantity__c = 400
+        );
+
+        // Second confirmed order of 50 on top of the 100 from setup, so sales % != unsold %
+        Opportunity opp = [SELECT Id FROM Opportunity LIMIT 1];
+        Order__c ord = [SELECT Id FROM Order__c LIMIT 1];
+        Flower_Variety__c flowerVariety = [SELECT Id FROM Flower_Variety__c WHERE Name = 'Asteae' LIMIT 1];
+        insert new Order_Product__c(
+            Opportunity__c = opp.Id,
+            Order__c = ord.Id,
+            Product__c = prod.Id,
+            Flower_Variety__c = flowerVariety.Id,
+            Name = prod.Name,
+            Farm__c = FARM,
+            Status__c = 'Confirmed',
+            Quantity__c = 50,
+            Farm_Quantity__c = 50
+        );
+
+        Test.startTest();
+
+        ForecastSummary.WeeklySummaryResponse response =
+            ForecastSummary.getWeeklySummary(
+                week,
+                FARM,
+                'Aste'
+            );
+
+        Test.stopTest();
+
+        System.assertEquals(week, response.week);
+        System.assertEquals(monday, response.weekStartDate);
+        System.assertEquals(1, response.rows.size());
+
+        // Forecast 400, harvest 200 (setup), confirmed orders 100 (setup) + 50
+        ForecastSummary.WeeklyForecastRow row = response.rows[0];
+        System.assertEquals('Asteae', row.flowerName);
+        System.assertEquals(FARM, row.farm);
+        System.assertEquals('SPR', row.classification);
+        System.assertEquals(400, row.totalForecast);
+        System.assertEquals(200, row.harvestTotal);
+        System.assertEquals(150, row.totalOrders);
+        System.assertEquals(200, row.forecastLessHarvest);
+        System.assertEquals(50, row.harvestLessOrders);
+        System.assertEquals(50, row.forecastAccuracy);
+        System.assertEquals(75, row.salesPercent, '150 sold of 200 harvested');
+        System.assertEquals(25, row.unsoldPercent, '50 unsold of 200 harvested');
+    }
+
+    @IsTest
+    static void testGetWeeklySummaryNoData() {
+
+        Test.startTest();
+
+        ForecastSummary.WeeklySummaryResponse response =
+            ForecastSummary.getWeeklySummary(
+                1,
+                'Unknown Farm',
+                null
+            );
+
+        Test.stopTest();
+
+        System.assertNotEquals(null, response);
+        System.assertEquals(0, response.rows.size());
+    }
+
+    @IsTest
+    static void testGetWeeklySummaryGroupWithoutForecast() {
+
+        Test.startTest();
+
+        ForecastSummary.WeeklySummaryResponse response =
+            ForecastSummary.getWeeklySummary(
+                getCurrentWeek(),
+                'Group',
+                null
+            );
+
+        Test.stopTest();
+
+        // Harvest and orders exist but no forecast: percentages must not divide by zero
+        System.assertEquals(1, response.rows.size());
+        ForecastSummary.WeeklyForecastRow row = response.rows[0];
+        System.assertEquals(0, row.totalForecast);
+        System.assertEquals(-200, row.forecastLessHarvest);
+        System.assertEquals(0, row.forecastAccuracy);
+        System.assertEquals(50, row.salesPercent);
+        System.assertEquals(50, row.unsoldPercent);
+    }
+
     private static Integer getCurrentWeek() {
         Date today = Date.today();
         

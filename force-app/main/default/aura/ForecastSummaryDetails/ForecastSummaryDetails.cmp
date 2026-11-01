@@ -33,6 +33,8 @@
     <aura:attribute name="weekDaysMapList" type="List" />
     <aura:attribute name="selectedTab" type="String"/>
     <aura:attribute name="isLastWeekharvest" type="Boolean" default="false"/>
+    <aura:attribute name="isWeeklySummary" type="Boolean" default="false"/>
+    <aura:attribute name="weeklySummary" type="Map"/>
 
     <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
 
@@ -96,7 +98,10 @@
                         </aura:if>
                         <aura:if isTrue="{!v.isConfirmedOrders}">
                             <lightning:button class="slds-button slds-button_brand" label="Confirmed Order Summary CSV" onclick="{!c.generateConfirmedOrderCSV}"/>
-                        </aura:if> 
+                        </aura:if>
+                        <aura:if isTrue="{!v.isWeeklySummary}">
+                            <lightning:button class="slds-button slds-button_brand" label="Weekly Summary CSV" onclick="{!c.generateWeeklySummaryCSV}"/>
+                        </aura:if>
                     </div>
 
                 </div>
@@ -297,6 +302,49 @@
                             </div>
                         <br/>
                     </aura:iteration>
+                </aura:if>
+            </lightning:tab>
+            <lightning:tab label="Weekly Summary" title="Weekly Summary" onactive="{!c.forecastStockAction}">
+                <aura:if isTrue="{!not(empty(v.weeklySummary.rows))}">
+                    <strong><h2>Week {!v.weeklySummary.week}</h2></strong>
+                    <div class="slds-scrollable_x">
+                        <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered">
+                            <thead>
+                                <tr class="slds-text-title_caps">
+                                    <th>Farm</th>
+                                    <th>Variety</th>
+                                    <th>Classification</th>
+                                    <th>Color</th>
+                                    <th>Total Forecast</th>
+                                    <th>Harvest Total</th>
+                                    <th>Total Orders</th>
+                                    <th>Forecast - Harvest</th>
+                                    <th>Harvest - Orders</th>
+                                    <th>Forecast Accuracy %</th>
+                                    <th>Sales %</th>
+                                    <th>Unsold %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <aura:iteration items="{!v.weeklySummary.rows}" var="fcast">
+                                    <tr>
+                                        <td>{!fcast.farm}</td>
+                                        <td>{!fcast.flowerName}</td>
+                                        <td>{!fcast.classification}</td>
+                                        <td>{!fcast.color}</td>
+                                        <td><lightning:formattedNumber value="{!fcast.totalForecast}"/></td>
+                                        <td><lightning:formattedNumber value="{!fcast.harvestTotal}"/></td>
+                                        <td><lightning:formattedNumber value="{!fcast.totalOrders}"/></td>
+                                        <td><lightning:formattedNumber value="{!fcast.forecastLessHarvest}"/></td>
+                                        <td><lightning:formattedNumber value="{!fcast.harvestLessOrders}"/></td>
+                                        <td><lightning:formattedNumber value="{!fcast.forecastAccuracy}"/>%</td>
+                                        <td><lightning:formattedNumber value="{!fcast.salesPercent}"/>%</td>
+                                        <td><lightning:formattedNumber value="{!fcast.unsoldPercent}"/>%</td>
+                                    </tr>
+                                </aura:iteration>
+                            </tbody>
+                        </table>
+                    </div>
                 </aura:if>
             </lightning:tab>
             <!-- Add other tabs here (Forecast by Farm, By Length, Stocks Per Farm) -->

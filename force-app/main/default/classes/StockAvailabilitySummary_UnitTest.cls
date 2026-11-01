@@ -1,6 +1,5 @@
 @isTest
 public class StockAvailabilitySummary_UnitTest {
-    
     static testmethod void testLoadData() 
     {
         List<sObject> accs = Test.loadData(Account.sObjectType, 'testAccount');
@@ -130,6 +129,10 @@ public class StockAvailabilitySummary_UnitTest {
             mapProductCode.put(product.Id, product.ProductCode);
             mapProductName.put(product.Id,product.Name);
             product.RecordTypeId = RecordTypeIdProd;
+            if (product.Name == 'Flash Night90') {
+                product.Head_Size__c = '4.5+';
+                product.Cut_Stage__c = '2';
+            }
             updateProducts.add(product);
             
             PriceBookEntry  prcbkenty = new PriceBookEntry();
@@ -147,9 +150,18 @@ public class StockAvailabilitySummary_UnitTest {
         {
             Farm_Variety__c fv = (Farm_Variety__c)farmv;
             fv.Flower_Code__c = mapProductCode.get(fv.Product__c);
-            
+
             fv.Consumable_Stock__c = 1000;
-            
+            // The controller reads Head Size / Cut Stage / No of Buds from the Farm Variety
+            // matching the stock's Product + farm.
+            if (mapProductName.get(fv.Product__c) == 'Flash Night90') {
+                fv.Farm_Name__c = 'Maasai';
+                fv.Is_Active__c = true;
+                fv.Head_Size__c = '4.5+';
+                fv.Cut_Stage__c = '2';
+                fv.No_of_Buds__c = '5';
+            }
+
             updateFarmVariety.add(fv);
         }
         update updateFarmVariety;
@@ -337,15 +349,72 @@ public class StockAvailabilitySummary_UnitTest {
         insert InsertOrderProd2;
         insert InsertOrderProd3;
         
-        StockAvailabilitySummary.getStockAvailabilitySummary(string.valueOf(system.today()),'Maasai','','',false);
-        StockAvailabilitySummary.getStockAgeing(string.valueOf(system.today()),'Maasai','');
-        StockAvailabilitySummary stcks = new StockAvailabilitySummary();
-        StockAvailabilitySummary.getRemstockAvailabilitySummary(string.valueOf(system.today()),'Maasai','','', false);
-        StockAvailabilitySummary.getStocksPerFarm(string.valueOf(system.today()),'Maasai','','',false);
-        
-        StockAvailabilitySummary.getStockAvailabilitySummary(string.valueOf(system.today()),'Group','','', false);
-        StockAvailabilitySummary.getStockAgeing(string.valueOf(system.today()),'Group','');       
-        StockAvailabilitySummary.getRemstockAvailabilitySummary(string.valueOf(system.today()),'Group','','', false);
+        Test.startTest();
+        List<StockAvailabilitySummary.WrapStockAvailabilitySummary> maasaiStocks =
+            StockAvailabilitySummary.getStockAvailabilitySummary(
+                String.valueOf(Date.today()), 'Maasai', '', '', false
+            );
+        List<StockAvailabilitySummary.WrapStockAgeing> maasaiAgeing =
+            StockAvailabilitySummary.getStockAgeing(
+                String.valueOf(Date.today()), 'Maasai', ''
+            );
+        List<StockAvailabilitySummary.WrapStockClassification> maasaiRemStocks =
+            StockAvailabilitySummary.getRemstockAvailabilitySummary(
+                String.valueOf(Date.today()), 'Maasai', '', '', false
+            );
+        List<StockAvailabilitySummary.WrapDisplayDetails> maasaiStocksPerFarm =
+            StockAvailabilitySummary.getStocksPerFarm(
+                String.valueOf(Date.today()), 'Maasai', '', '', false
+            );
+        List<StockAvailabilitySummary.WrapStockAvailabilitySummary> groupStocks =
+            StockAvailabilitySummary.getStockAvailabilitySummary(
+                String.valueOf(Date.today()), 'Group', '', '', false
+            );
+        List<StockAvailabilitySummary.WrapStockAgeing> groupAgeing =
+            StockAvailabilitySummary.getStockAgeing(
+                String.valueOf(Date.today()), 'Group', ''
+            );
+        List<StockAvailabilitySummary.WrapStockClassification> groupRemStocks =
+            StockAvailabilitySummary.getRemstockAvailabilitySummary(
+                String.valueOf(Date.today()), 'Group', '', '', false
+            );
+        Test.stopTest();
+
+        System.assertNotEquals(null, maasaiStocks, 'Maasai stock summary should return a list.');
+        System.assertNotEquals(null, maasaiAgeing, 'Maasai stock ageing should return a list.');
+        System.assertNotEquals(null, maasaiRemStocks, 'Maasai remaining-stock summary should return a list.');
+        System.assertNotEquals(null, maasaiStocksPerFarm, 'Maasai per-farm stock summary should return a list.');
+        System.assertNotEquals(null, groupStocks, 'Group stock summary should return a list.');
+        System.assertNotEquals(null, groupAgeing, 'Group stock ageing should return a list.');
+        System.assertNotEquals(null, groupRemStocks, 'Group remaining-stock summary should return a list.');
+
+        Boolean foundFlashNight90 = false;
+        for (StockAvailabilitySummary.WrapStockAvailabilitySummary stockRow : maasaiStocks) {
+            if (stockRow.FlowerName == 'Flash Night90') {
+                foundFlashNight90 = true;
+                System.assertEquals('4.5+', stockRow.headSize,
+                    'Head Size should come from the Maasai Farm Variety.');
+                System.assertEquals('2', stockRow.cutStage,
+                    'Cut Stage should come from the Maasai Farm Variety.');
+                System.assertEquals('5', stockRow.noOfBuds,
+                    'No of Buds should come from the Maasai Farm Variety.');
+            }
+        }
+        System.assert(foundFlashNight90,
+            'Expected Flash Night90 in the Maasai stock summary to verify Head Size and Cut Stage.');
+
+        // Group combines all farms: only Maasai has values, so those are the agreed values
+        Boolean foundGroupFlashNight90 = false;
+        for (StockAvailabilitySummary.WrapStockAvailabilitySummary stockRow : groupStocks) {
+            if (stockRow.FlowerName == 'Flash Night90') {
+                foundGroupFlashNight90 = true;
+                System.assertEquals('4.5+', stockRow.headSize);
+                System.assertEquals('2', stockRow.cutStage);
+                System.assertEquals('5', stockRow.noOfBuds);
+            }
+        }
+        System.assert(foundGroupFlashNight90,
+            'Expected Flash Night90 in the Group stock summary.');
     }
     static testmethod void testLoadData2() {
         List<sObject> accs = Test.loadData(Account.sObjectType, 'testAccount');
@@ -568,6 +637,10 @@ public class StockAvailabilitySummary_UnitTest {
             mapProductCode.put(product.Id, product.ProductCode);
             mapProductName.put(product.Id,product.Name);
             product.RecordTypeId = RecordTypeIdProd;
+            if (product.Name == 'Flash Night90') {
+                product.Head_Size__c = '4.5+';
+                product.Cut_Stage__c = '2';
+            }
             updateProducts.add(product);
             
             PriceBookEntry  prcbkenty = new PriceBookEntry();
@@ -585,9 +658,18 @@ public class StockAvailabilitySummary_UnitTest {
         {
             Farm_Variety__c fv = (Farm_Variety__c)farmv;
             fv.Flower_Code__c = mapProductCode.get(fv.Product__c);
-            
+
             fv.Consumable_Stock__c = 1000;
-            
+            // The controller reads Head Size / Cut Stage / No of Buds from the Farm Variety
+            // matching the stock's Product + farm.
+            if (mapProductName.get(fv.Product__c) == 'Flash Night90') {
+                fv.Farm_Name__c = 'Maasai';
+                fv.Is_Active__c = true;
+                fv.Head_Size__c = '4.5+';
+                fv.Cut_Stage__c = '2';
+                fv.No_of_Buds__c = '5';
+            }
+
             updateFarmVariety.add(fv);
         }
         update updateFarmVariety;
@@ -671,7 +753,7 @@ public class StockAvailabilitySummary_UnitTest {
         StockAvailabilitySummary.getRemstockAvailabilitySummary(string.valueOf(system.today()),'Maasai','Chrysal AVB 1L','', false);
         StockAvailabilitySummary.getRemstockAvailabilitySummary(string.valueOf(system.today()),'Group','Chrysal AVB 1L','', false);
     }
-     static testmethod flower_variety__c flowerFood()
+     private static Flower_Variety__c flowerFood()
     {
         Id RecordTypeIdConsumable = Schema.SObjectType.Product2.getRecordTypeInfosByName().get('Consumables').getRecordTypeId();
         Id pricebookIds = Test.getStandardPricebookId();
@@ -702,7 +784,7 @@ public class StockAvailabilitySummary_UnitTest {
         insert fv;
         return fv;
     }
-    static testmethod flower_variety__c sleeve()
+    private static Flower_Variety__c sleeve()
     {
         Id RecordTypeIdConsumable = Schema.SObjectType.Product2.getRecordTypeInfosByName().get('Consumables').getRecordTypeId();
         Id pricebookIds = Test.getStandardPricebookId();
@@ -733,7 +815,7 @@ public class StockAvailabilitySummary_UnitTest {
         insert fv;
         return fv;
     }
-    static testmethod flower_variety__c boxes()
+    private static Flower_Variety__c boxes()
     {
         Id RecordTypeIdConsumable = Schema.SObjectType.Product2.getRecordTypeInfosByName().get('Consumables').getRecordTypeId();
         Id pricebookIds = Test.getStandardPricebookId();

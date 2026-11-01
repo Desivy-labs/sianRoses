@@ -270,46 +270,24 @@ public class MapFlowerFarmVarietyController {
             }
         }
         Schema.SObjectField  csinv= Inventory__c.Fields.Inventory_Identifier__c;
-        Database.UpsertResult [] csinvts = Database.upsert(coldStoreinvntries , csinv, false);
-        Boolean Coldstore = false;
-        for(Database.UpsertResult upsetCold:csinvts)
+        if(coldStoreinvntries.size() > 0)
         {
-            if(upsetCold.isCreated())
-            {
-                Coldstore = upsetCold.isCreated();
-            }
+            Database.upsert(coldStoreinvntries , csinv, false);
         }
-        Boolean packhosestore = false;
-        if(Coldstore)
+        if(packhouseinvntries.size() > 0)
         {
             Schema.SObjectField  phinv= Inventory__c.Fields.Inventory_Identifier__c;
-            Database.UpsertResult [] phinvts = Database.upsert(packhouseinvntries, phinv, false);
-            for(Database.UpsertResult ph:phinvts)
-            {
-                if(ph.isCreated())
-                {
-                    packhosestore = ph.isCreated();
-                }
-            }
+            Database.upsert(packhouseinvntries, phinv, false);
         }
-        Boolean forecastStore = false;
-        if(packhosestore)
+        if(forecastinvntries.size() > 0)
         {
             Schema.SObjectField  forecastinv= Inventory__c.Fields.Inventory_Identifier__c;
-            Database.UpsertResult [] foreinvts = Database.upsert(forecastinvntries , forecastinv, false);
-            for(Database.UpsertResult fc:foreinvts)
-            {
-                if(fc.isCreated())
-                {
-                    forecastStore = fc.isCreated();
-                }
-            }
-            
+            Database.upsert(forecastinvntries , forecastinv, false);
         }
-        if(forecastStore)
+        if(rejectinvntries.size() > 0)
         {
             Schema.SObjectField  rjinv= Inventory__c.Fields.Inventory_Identifier__c;
-            Database.UpsertResult [] rjinvts = Database.upsert(rejectinvntries, rjinv, false);
+            Database.upsert(rejectinvntries, rjinv, false);
         }
         if(preorderinvntries.size()>0)
         {

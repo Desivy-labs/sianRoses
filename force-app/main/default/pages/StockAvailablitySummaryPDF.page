@@ -28,6 +28,18 @@
                 {!fcast.FlowerName}
             </apex:column>
             <apex:column >
+                <apex:facet name="header">HEAD SIZE</apex:facet>
+                {!fcast.headSize}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">CUT STAGE</apex:facet>
+                {!fcast.cutStage}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">NO. OF BUDS</apex:facet>
+                {!fcast.noOfBuds}
+            </apex:column>
+            <apex:column >
                 <apex:facet name="header">Farm Confirmed Quantity</apex:facet>
                 {!fcast.confirmedQuantity}
             </apex:column>

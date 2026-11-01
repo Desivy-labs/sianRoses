@@ -114,7 +114,10 @@ public with sharing class DailyShortFallPerFarm implements Schedulable{
         }
         if(allmsg.size()>0)
         {
+            // EMAIL_DISABLED
+            if(false) {
             Messaging.sendEmail(allmsg,true);
+            }
         }
 
 

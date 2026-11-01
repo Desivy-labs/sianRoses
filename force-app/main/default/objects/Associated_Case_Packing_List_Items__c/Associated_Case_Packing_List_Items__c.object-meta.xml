@@ -152,6 +152,7 @@
     <enableSearch>false</enableSearch>
     <enableSharing>true</enableSharing>
     <enableStreamingApi>true</enableStreamingApi>
+    <externalSharingModel>ControlledByParent</externalSharingModel>
     <label>Associated Case &amp; Packing List Items</label>
     <nameField>
         <displayFormat>CPL-{00000}</displayFormat>

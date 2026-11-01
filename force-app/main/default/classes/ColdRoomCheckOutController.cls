@@ -354,7 +354,7 @@ public class ColdRoomCheckOutController {
             
             stockInToUpdate =  [SELECT Allocated_Quantity__c, Overall_Available_Quantity__c, Bucket_Id__c, Farm__c, Flower_Age__c, 
                                 Greenhouse__c, Inventory__c, Product__c, Flower_Variety__c,Flower_Variety__r.Name,
-                                ProductId__c, Quantity__c, Name, Id, Product__r.name, Greenhouse__r.name, Inventory__r.name                                
+                                ProductId__c, Quantity__c, Name, Id, Product__r.name, Greenhouse__r.name, Inventory__r.name
                                 FROM Stock_In__c 
                                 WHERE Bucket_ID__c = :bucketId 
                                 AND Inventory__r.Warehouse__r.Type__c  =:'Warm Room'
@@ -427,8 +427,21 @@ public class ColdRoomCheckOutController {
                                               AND Flower_Variety__c = :stockOut.Flower_Variety__c
                                               AND Farm__c = :stockOut.Farm__c ];
             
-            
-            
+            if (inventories.isEmpty())
+            {
+                List<Warehouse__c> csWhs = [SELECT Id FROM Warehouse__c WHERE Farm__c = :stockOut.Farm__c AND Type__c = 'Cold Store' LIMIT 1];
+                if (!csWhs.isEmpty())
+                {
+                    Inventory__c newInv = new Inventory__c();
+                    newInv.Farm__c = stockOut.Farm__c;
+                    newInv.Flower_Variety__c = stockOut.Flower_Variety__c;
+                    newInv.Product__c = stockOut.Product__c;
+                    newInv.Warehouse__c = csWhs[0].Id;
+                    newInv.Type__c = 'Cold Store';
+                    insert newInv;
+                    inventories = [SELECT Id, Flower_Variety__r.name FROM Inventory__c WHERE Id = :newInv.Id];
+                }
+            }
             
             if (inventories.isEmpty())
             {
@@ -769,8 +782,21 @@ return null;
                                               AND Flower_Variety__c = :variety
                                               AND Farm__c = :stockOut.Farm__c ];
             
-            
-            
+            if (inventories.isEmpty())
+            {
+                List<Warehouse__c> phWhs = [SELECT Id FROM Warehouse__c WHERE Farm__c = :stockOut.Farm__c AND Type__c = 'Pack House' LIMIT 1];
+                if (!phWhs.isEmpty())
+                {
+                    Inventory__c newInv = new Inventory__c();
+                    newInv.Farm__c = stockOut.Farm__c;
+                    newInv.Flower_Variety__c = variety;
+                    newInv.Product__c = stockOut.Product__c;
+                    newInv.Warehouse__c = phWhs[0].Id;
+                    newInv.Type__c = 'Pack House';
+                    insert newInv;
+                    inventories = [SELECT Id, Flower_Variety__r.name FROM Inventory__c WHERE Id = :newInv.Id];
+                }
+            }
             
             if (inventories.isEmpty())
             {
@@ -1074,6 +1100,17 @@ return null;
                                           AND Type__c  = 'Rejects'];
             
             system.debug('Selected Variety' + variety + 'Warehouse' + wareHouseId + 'User Farm' + userFarm + 'Inventory' + invList);  
+            if(invList.isEmpty())
+            {
+                Inventory__c newInv = new Inventory__c();
+                newInv.Farm__c = userFarm;
+                newInv.Flower_Variety__c = variety;
+                newInv.Product__c = stockOut.Product__c;
+                newInv.Warehouse__c = wareHouseId;
+                newInv.Type__c = 'Rejects';
+                insert newInv;
+                invList = [SELECT Id, Flower_Variety__r.name FROM Inventory__c WHERE Id = :newInv.Id];
+            }
             if(invList.isEmpty())
             {
                 ApexPages.addmessage(new ApexPages.message(ApexPages.severity.ERROR,'No matching inventory found. Please contact Admin/Maager.'));

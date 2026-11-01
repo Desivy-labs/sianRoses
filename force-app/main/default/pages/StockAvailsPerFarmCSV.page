@@ -2,7 +2,7 @@
      
     <apex:pageBlock >
         <apex:pageBlockSection columns="2">
-        	<apex:pageBlockSectionItem >
+            <apex:pageBlockSectionItem >
                <p style="text-transform: uppercase;font-weight: bold;">
                    <!--{!$User.FarmText__c +' Flowers LTD'}<br />-->
                    Daily Stocks Summary Per Farm<br />
@@ -11,7 +11,7 @@
                    
             </apex:pageBlockSectionItem>
             <apex:pageBlockSectionItem dataStyle="vertical-align: text-bottom;">
-            	<p style="">
+                <p style="">
                     Date : {!$CurrentPage.parameters.searchDate}
                 </p>
             </apex:pageBlockSectionItem>
@@ -35,6 +35,18 @@
             <apex:column >
                 <apex:facet name="header">COLOR</apex:facet>
                 {!stocks.flowerColor}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">HEAD SIZE</apex:facet>
+                {!stocks.headSize}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">CUT STAGE</apex:facet>
+                {!stocks.cutStage}
+            </apex:column>
+            <apex:column >
+                <apex:facet name="header">No. OF BUDS</apex:facet>
+                {!stocks.noOfBuds}
             </apex:column>
             <apex:column >
                 <apex:facet name="header">35 CM</apex:facet>

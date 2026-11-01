@@ -152,6 +152,7 @@
     <enableSearch>true</enableSearch>
     <enableSharing>true</enableSharing>
     <enableStreamingApi>true</enableStreamingApi>
+    <externalSharingModel>ReadWrite</externalSharingModel>
     <label>QC Reject Analysis</label>
     <nameField>
         <displayFormat>QCRA-{0000}</displayFormat>

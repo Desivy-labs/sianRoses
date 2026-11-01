@@ -34,6 +34,13 @@
             <operator>equals</operator>
             <value>Confirmed,Partial</value>
         </criteriaItems>
+        <criteriaItems>
+            <column>Order__c.Account_Name__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>contains</operator>
+            <value></value>
+        </criteriaItems>
     </filter>
     <format>Matrix</format>
     <groupingsAcross>
@@ -48,7 +55,7 @@
     </groupingsDown>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
-        <field>Order_Product__c.Flower_Variety__c</field>
+        <field>Order_Product__c.Variety_Name__c</field>
         <sortOrder>Asc</sortOrder>
     </groupingsDown>
     <name>Confirmed Orders per Sale Week - Group</name>
@@ -63,7 +70,7 @@
     <showSubTotals>true</showSubTotals>
     <timeFrameFilter>
         <dateColumn>Order__c.Delivery_Date__c</dateColumn>
-        <endDate>2026-01-31</endDate>
+        <endDate>2026-03-31</endDate>
         <interval>INTERVAL_CUSTOM</interval>
         <startDate>2025-04-01</startDate>
     </timeFrameFilter>

@@ -102,7 +102,10 @@ public with sharing class StockAvailabilityPerFarmEmailAlert implements  Schedul
         }
         if(allmsg.size()>0)
         {
+            // EMAIL_DISABLED
+            if(false) {
             Messaging.sendEmail(allmsg,true);
+            }
         }
 
 

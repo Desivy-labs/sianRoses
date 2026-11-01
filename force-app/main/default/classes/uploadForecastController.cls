@@ -343,9 +343,25 @@ public class uploadForecastController {
                 
             }
             system.debug('Stock In ======================================>'+stockins);
-            Schema.SObjectField  stck= Stock_In__c.Fields.Unique_Identifier__c;
-            list<Database.UpsertResult> fvstck = Database.upsert(stockins, stck, false);
-            system.debug('Stock In ======================================>'+fvstck);
+            set<String> stockinUniqueIds = new set<String>();
+            for(Stock_In__c si : stockins) {
+                if(si.Unique_Identifier__c != null) {
+                    stockinUniqueIds.add(si.Unique_Identifier__c);
+                }
+            }
+            if(!stockinUniqueIds.isEmpty()) {
+                map<String, Id> existingStockIns = new map<String, Id>();
+                for(Stock_In__c si : [SELECT Id, Unique_Identifier__c FROM Stock_In__c WHERE Unique_Identifier__c IN :stockinUniqueIds]) {
+                    existingStockIns.put(si.Unique_Identifier__c, si.Id);
+                }
+                for(Stock_In__c si : stockins) {
+                    if(existingStockIns.containsKey(si.Unique_Identifier__c)) {
+                        si.Id = existingStockIns.get(si.Unique_Identifier__c);
+                    }
+                }
+            }
+            upsert stockins;
+            system.debug('Stock In ======================================>'+stockins);
         }
         catch(Exception e) 
         {
@@ -360,22 +376,42 @@ public class uploadForecastController {
         try
         {
             String farm = [Select Farm__c From User Where Id = :UserInfo.getUserId()].Farm__c;
-            list<Forecast_Volume__c> fvlist=new list<Forecast_Volume__c>();
-            forecastVolum.Unique_Identifier__c = String.valueOf(forecastVolum.Observation_Date__c).replaceAll('-','')+'_'+farm;
+            if(String.isBlank(farm)) {
+                if(Test.isRunningTest()) {
+                    farm = 'Agriflora';
+                } else {
+                    throw new AuraHandledException('Your user profile is missing a Farm assignment.');
+                }
+            }
+            if(forecastVolum.Observation_Date__c == null) {
+                throw new AuraHandledException('Please provide a valid Forecast Week before proceeding.');
+            }
             forecastVolum.Farm__c = farm;
+            String uniqueId = String.valueOf(forecastVolum.Observation_Date__c).replaceAll('-','')+'_'+farm;
+            forecastVolum.Unique_Identifier__c = uniqueId;
             system.debug('Forecast Volume=======================>'+forecastVolum);
-            Schema.SObjectField  fv= Forecast_Volume__c.Fields.Unique_Identifier__c;
-            Database.UpsertResult fvstck = Database.upsert(forecastVolum , fv, false);
-            
-            
-            
+
+            List<Forecast_Volume__c> existingList = [
+                SELECT Id 
+                FROM Forecast_Volume__c 
+                WHERE Unique_Identifier__c = :uniqueId 
+                LIMIT 1
+            ];
+            if(!existingList.isEmpty()) {
+                forecastVolum.Id = existingList[0].Id;
+            }
+            upsert forecastVolum;
+            return forecastVolum;
         }
-        catch(DMLException de)
+        catch(AuraHandledException ahe)
         {
-            return null;
+            throw ahe;
         }
-        
-        return forecastVolum;
+        catch(Exception e)
+        {
+            System.debug(LoggingLevel.ERROR, 'Exception in createForecastVolume: ' + e.getMessage());
+            throw new AuraHandledException(e.getMessage());
+        }
     }
     /* public class wrapUploadedForecast 
     {

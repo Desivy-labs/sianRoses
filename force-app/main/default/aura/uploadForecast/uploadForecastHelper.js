@@ -46,14 +46,23 @@
             if (state === "SUCCESS") 
             {
                 var rows = response.getReturnValue();
-                component.set("v.myRecordId",rows.Id);
-                component.set("v.upsertedForecastVol",rows);
-                component.set("v.readyForUpload", true);
-                console.log(rows)
+                if (rows && rows.Id) {
+                    component.set("v.myRecordId",rows.Id);
+                    component.set("v.upsertedForecastVol",rows);
+                    component.set("v.readyForUpload", true);
+                    console.log(rows);
+                } else {
+                    this.alertActionStatus("Initialization Error", "Could not verify forecast header record.", "error");
+                }
             }
             else if (state === "ERROR") 
             {
                 var errors = response.getError();
+                var message = "An error occurred while preparing the forecast volume.";
+                if (errors && errors[0] && errors[0].message) {
+                    message = errors[0].message;
+                }
+                this.alertActionStatus("Initialization Error", message, "error");
             }
         }));
         $A.enqueueAction(action);
@@ -119,7 +128,7 @@
             return firstMonday.setDate(firstMonday.getDate() + 7 * (weekNo - 1));
         
         firstMonday.setDate(firstMonday.getDate() + 7 * (weekNo - 1));
-        if (weekNo = 53 && firstMonday.getDate() >= 22 && firstMonday.getDate() <= 28)
+        if (weekNo == 53 && firstMonday.getDate() >= 22 && firstMonday.getDate() <= 28)
             return firstMonday;
         
         return null;

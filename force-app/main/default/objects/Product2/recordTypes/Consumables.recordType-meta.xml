@@ -11,6 +11,21 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Cut_Stage__c</picklist>
+        <values>
+            <fullName>2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2%2E5</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Family</picklist>
         <values>
             <fullName>None</fullName>
@@ -33,6 +48,36 @@
         </values>
         <values>
             <fullName>Sololo</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Head_Size__c</picklist>
+        <values>
+            <fullName>4%2B</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>4%2E2%2B</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>4%2E5%2B</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>5%2B</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>No_of_Buds__c</picklist>
+        <values>
+            <fullName>5</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>6</fullName>
             <default>false</default>
         </values>
     </picklistValues>

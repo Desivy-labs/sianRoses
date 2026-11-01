@@ -12,19 +12,5 @@
     <columns>Case_Manager__c</columns>
     <columns>Corrective_Action__c</columns>
     <filterScope>Everything</filterScope>
-    <filters>
-        <field>CASES.STATUS</field>
-        <operation>equals</operation>
-        <value>New</value>
-    </filters>
-    <filters>
-        <field>Farm__c</field>
-        <operation>equals</operation>
-        <value>Equator</value>
-    </filters>
-    <filters>
-        <field>ACCOUNT.NAME</field>
-        <operation>equals</operation>
-    </filters>
     <label>All Open Cases</label>
 </ListView>

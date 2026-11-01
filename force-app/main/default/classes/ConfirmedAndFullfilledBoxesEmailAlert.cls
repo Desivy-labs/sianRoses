@@ -57,7 +57,10 @@ public with sharing class ConfirmedAndFullfilledBoxesEmailAlert implements Sched
 
         if(allmsg.size()>0)
         {
+            // EMAIL_DISABLED
+            if(false) {
             Messaging.sendEmail(allmsg,true);
+            }
         }
 
     }

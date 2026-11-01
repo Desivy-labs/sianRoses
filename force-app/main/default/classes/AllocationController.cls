@@ -557,7 +557,10 @@ public class AllocationController {
         allmsg.add(mail);
         try
         {
+            // EMAIL_DISABLED
+            if(false) {
             Messaging.sendEmail(new Messaging.SingleEmailMessage[] { mail });
+            }
         }
         catch(exception e)
         {
@@ -597,7 +600,10 @@ public class AllocationController {
         allmsg.add(mail);
         try
         {
+            // EMAIL_DISABLED
+            if(false) {
             Messaging.sendEmail(new Messaging.SingleEmailMessage[] { mail });
+            }
             Order_Product__c ordprd = new Order_Product__c();
             ordprd.Shortfall_Quantity__c = Integer.valueOf(shortfallQty);
             ordprd.Id = orderProds.Id;

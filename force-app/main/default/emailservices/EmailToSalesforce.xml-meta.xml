@@ -67,6 +67,13 @@
         <localPart>emailtosalesforce</localPart>
         <runAsUser>akl_harvesting4@sianroses.co.ke</runAsUser>
     </emailServicesAddresses>
+    <emailServicesAddresses>
+        <authorizedSenders>crmteam@sianroses.co.ke</authorizedSenders>
+        <developerName>emailtosalesforce9</developerName>
+        <isActive>true</isActive>
+        <localPart>emailtosalesforce</localPart>
+        <runAsUser>akl_stockout@sianroses.co.ke</runAsUser>
+    </emailServicesAddresses>
     <functionInactiveAction>Bounce</functionInactiveAction>
     <functionName>EmailToSalesforce</functionName>
     <isActive>true</isActive>

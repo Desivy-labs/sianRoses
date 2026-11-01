@@ -456,11 +456,13 @@ public without sharing class orderManagementController {
                 {
                     if(mapOrderFarm.containsKey(frm))
                     {
-                        if(ord.Owner.Email!=null)
-                        {
-                            setemailAddress.add(ord.Owner.Email);
-                        }
-                        setemailAddress.add('sianorders@sianroses.co.ke');
+                        // if(ord.Owner.Email!=null)
+                        // {
+                        //     setemailAddress.add(ord.Owner.Email);
+                        // }
+                        setemailAddress.add('kkerich@sianflowers.co.ke1');
+
+                        // setemailAddress.add('mmuchai@blueconsulting.co.ke');
                         string msg='Dear Farm Manager, <br />'+
                             'The following Order: '+ord.Name+' has been assigned to your farm.';
                         String prodRecords = '<table border="1"><thead><tr><th>Farm</th><th>Variety</th><th>Stem Quantity</th><th>Specification</th></tr></thead><tbody>';
@@ -470,7 +472,7 @@ public without sharing class orderManagementController {
                             system.debug('EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE'+mapFarmMarketing);
                             if(mapFarmMarketing.containsKey(ordProd.Farm__c))
                             {
-                                setemailCcAddress.add(mapFarmMarketing.get(ordProd.Farm__c));
+                                // setemailCcAddress.add(mapFarmMarketing.get(ordProd.Farm__c));
                             }
                             
                             prodRecords += '<tr><td>'+ordProd.Farm__c+'</td><td>'+ordProd.Name+'</td><td>'+ordProd.Quantity__c+'</td><td>'+ordProd.Description__c+'</td></tr>';
@@ -486,7 +488,10 @@ public without sharing class orderManagementController {
                         mail.setToAddresses(emailAddress);
                         mail.setCcAddresses(emailCcAddress);
                         allmsg.add(mail);
+                        // EMAIL_DISABLED
+                        if(false) {
                         Messaging.sendEmail(new Messaging.SingleEmailMessage[] { mail });
+                        }
                     }
                     
                 }

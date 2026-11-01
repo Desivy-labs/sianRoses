@@ -1099,7 +1099,10 @@ FROM Order_Product__c where Farm__c =:farm AND Order__r.Delivery_Date__c =:Date.
             }
             if(allmsg.size()>0)
             {
+                // EMAIL_DISABLED
+                if(false) {
                 Messaging.sendEmail(allmsg,true);
+                }
             }
 
 

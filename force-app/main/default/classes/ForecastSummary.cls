@@ -1935,6 +1935,221 @@ public class ForecastSummary {
         return response;
     }
 
+    /*
+    * WEEKLY SUMMARY
+    * One row per farm|classification|variety for the week:
+    * Total Forecast, Harvest Total, Total Orders and the derived variances / percentages.
+    */
+    @AuraEnabled
+    public static WeeklySummaryResponse getWeeklySummary(
+        Integer deliveryWeek,
+        String selectedFarm,
+        String variety
+    ) {
+
+        WeeklySummaryResponse response = new WeeklySummaryResponse();
+        Integer year = System.today().year();
+        String farm = resolveFarm(selectedFarm);
+        Boolean isGroup = selectedFarm == 'Group';
+        String varietyLike = String.isNotBlank(variety)
+            ? '%' + String.escapeSingleQuotes(variety) + '%'
+            : null;
+
+        Date weekStartDate = getStartDateFromWeek(
+            year,
+            deliveryWeek
+        );
+        Date weekEndDate = weekStartDate.addDays(6);
+
+        response.week = deliveryWeek;
+        response.weekStartDate = weekStartDate;
+        response.weekEndDate = weekEndDate;
+
+        /*
+        * ROW MAP
+        * KEY = classification|flower|farm
+        */
+        Map<String, WeeklyForecastRow> rowMap =
+            new Map<String, WeeklyForecastRow>();
+
+        /*
+        * FORECAST
+        */
+        String queryStock = 'SELECT '+
+                            'Product__r.Classification__c Classification, '+
+                            'Product__r.Color__c Color, '+
+                            'Flower_Name__c ProductName, '+
+                            'Farm__c Farm, '+
+                            'SUM(Quantity__c) Quantity '+
+                            'FROM stock_In__c '+
+                            'WHERE Inventory__r.Type__c = \'Forecasting\' '+
+                            'AND Forecast_Volume__r.Week__c = :deliveryWeek '+
+                            'AND Current_Year__c = :year ';
+        if (!isGroup) {
+            queryStock += 'AND Farm__c = :farm ';
+        }
+        if (varietyLike != null) {
+            queryStock += 'AND Flower_Name__c LIKE :varietyLike ';
+        }
+        queryStock += 'GROUP BY '+
+                      'Product__r.Classification__c, '+
+                      'Product__r.Color__c, '+
+                      'Flower_Name__c, '+
+                      'Farm__c ';
+
+        for (AggregateResult stock : Database.query(queryStock)) {
+
+            String classification = (String)stock.get('Classification');
+            String flowerName = (String)stock.get('ProductName');
+            String color = (String)stock.get('Color');
+            String farmValue = (String)stock.get('Farm');
+            Decimal qty = (Decimal)stock.get('Quantity') != null
+                ? (Decimal)stock.get('Quantity')
+                : 0;
+
+            WeeklyForecastRow row = getOrCreateRow(
+                rowMap,
+                buildRowKey(classification, flowerName, farmValue),
+                classification,
+                flowerName,
+                color,
+                farmValue,
+                weekStartDate
+            );
+            row.totalForecast += qty;
+        }
+
+        /*
+        * HARVEST
+        * NON-AGGREGATE QUERY - Variety_Name__c / Farm_Name__c are formula fields
+        */
+        String harvestSoql =
+            'SELECT ' +
+            'Id, ' +
+            'Variety__r.Product__r.Classification__c, ' +
+            'Variety__r.Product__r.Color__c, ' +
+            'Variety_Name__c, ' +
+            'Farm_Name__c, ' +
+            'Quantity__c ' +
+            'FROM Harvest__c ' +
+            'WHERE Quantity__c > 0 ' +
+            'AND Current_Year__c = :year ' +
+            'AND Date_Created__c >= :weekStartDate ' +
+            'AND Date_Created__c <= :weekEndDate ';
+        if (!isGroup) {
+            harvestSoql += 'AND Farm_Name__c = :farm ';
+        }
+        if (varietyLike != null) {
+            harvestSoql += 'AND Variety_Name__c LIKE :varietyLike ';
+        }
+
+        for (Harvest__c harvest : Database.query(harvestSoql)) {
+
+            Product2 product =
+                harvest.Variety__r != null
+                ? harvest.Variety__r.Product__r
+                : null;
+            String classification = product != null ? product.Classification__c : null;
+            String color = product != null ? product.Color__c : null;
+
+            WeeklyForecastRow row = getOrCreateRow(
+                rowMap,
+                buildRowKey(classification, harvest.Variety_Name__c, harvest.Farm_Name__c),
+                classification,
+                harvest.Variety_Name__c,
+                color,
+                harvest.Farm_Name__c,
+                weekStartDate
+            );
+            row.harvestTotal += harvest.Quantity__c;
+        }
+
+        /*
+        * CONFIRMED ORDERS
+        */
+        String orderSoql =
+            'SELECT ' +
+            'Id, ' +
+            'Product__r.Classification__c, ' +
+            'Product__r.Color__c, ' +
+            'Variety_Name__c, ' +
+            'Farm__c, ' +
+            'Farm_Quantity__c ' +
+            'FROM Order_Product__c ' +
+            'WHERE Quantity__c > 0 ' +
+            'AND Opportunity__r.StageName != \'Cancelled\' ' +
+            'AND (Status__c = \'Confirmed\' OR Status__c = \'Partial\') ' +
+            'AND Forecast_Delivery_Week__c = :deliveryWeek ' +
+            'AND Forecast_Delivery_Date__c != null ' +
+            'AND Current_Year__c = :year ';
+        if (!isGroup) {
+            orderSoql += 'AND Farm__c = :farm ';
+        }
+        if (varietyLike != null) {
+            orderSoql += 'AND Variety_Name__c LIKE :varietyLike ';
+        }
+
+        for (Order_Product__c orderProd : Database.query(orderSoql)) {
+
+            String classification = orderProd.Product__r != null ? orderProd.Product__r.Classification__c : null;
+            String color = orderProd.Product__r != null ? orderProd.Product__r.Color__c : null;
+
+            WeeklyForecastRow row = getOrCreateRow(
+                rowMap,
+                buildRowKey(classification, orderProd.Variety_Name__c, orderProd.Farm__c),
+                classification,
+                orderProd.Variety_Name__c,
+                color,
+                orderProd.Farm__c,
+                weekStartDate
+            );
+            row.totalOrders += orderProd.Farm_Quantity__c != null
+                ? orderProd.Farm_Quantity__c
+                : 0;
+        }
+
+        /*
+        * DERIVED COLUMNS + SORT BY FARM, CLASSIFICATION, VARIETY
+        */
+        Map<String, WeeklyForecastRow> sortedRows =
+            new Map<String, WeeklyForecastRow>();
+
+        for (String rowKey : rowMap.keySet()) {
+
+            WeeklyForecastRow row = rowMap.get(rowKey);
+
+            row.forecastLessHarvest = row.totalForecast - row.harvestTotal;
+            row.harvestLessOrders = row.harvestTotal - row.totalOrders;
+            row.forecastAccuracy =
+                row.totalForecast > 0
+                ? (row.harvestTotal * 100 / row.totalForecast).setScale(0, RoundingMode.HALF_UP)
+                : 0;
+            // Share of the harvest sold
+            row.salesPercent =
+                row.harvestTotal > 0
+                ? (row.totalOrders * 100 / row.harvestTotal).setScale(0, RoundingMode.HALF_UP)
+                : 0;
+            // Share of the harvest not yet sold (labelled "Sales %" on the Weekly Summary spec sheet)
+            row.unsoldPercent =
+                row.harvestTotal > 0
+                ? (row.harvestLessOrders * 100 / row.harvestTotal).setScale(0, RoundingMode.HALF_UP)
+                : 0;
+
+            sortedRows.put(
+                row.farm + '|' + row.classification + '|' + row.flowerName + '|' + rowKey,
+                row
+            );
+        }
+
+        List<String> sortKeys = new List<String>(sortedRows.keySet());
+        sortKeys.sort();
+        for (String sortKey : sortKeys) {
+            response.rows.add(sortedRows.get(sortKey));
+        }
+
+        return response;
+    }
+
     private static String buildOrderKey(
         String classification,
         String productKey,
@@ -2330,6 +2545,15 @@ public class ForecastSummary {
         @AuraEnabled public Decimal totalOrders {get;set;}
         @AuraEnabled public Decimal totalAvailable{get; set;}
 
+        /*
+        * WEEKLY SUMMARY
+        */
+        @AuraEnabled public Decimal forecastLessHarvest {get;set;}
+        @AuraEnabled public Decimal harvestLessOrders {get;set;}
+        @AuraEnabled public Decimal forecastAccuracy {get;set;}
+        @AuraEnabled public Decimal salesPercent {get;set;}
+        @AuraEnabled public Decimal unsoldPercent {get;set;}
+
         public WeeklyForecastRow() {
 
             mondayQty = 0;
@@ -2347,8 +2571,25 @@ public class ForecastSummary {
             harvestDailyAverage = 0;
             totalOrders = 0;
             totalAvailable = 0;
+            forecastLessHarvest = 0;
+            harvestLessOrders = 0;
+            forecastAccuracy = 0;
+            salesPercent = 0;
+            unsoldPercent = 0;
             dateQty =
                 new Map<String, Decimal>();
+        }
+    }
+
+    public class WeeklySummaryResponse {
+
+        @AuraEnabled public Integer week {get;set;}
+        @AuraEnabled public Date weekStartDate {get;set;}
+        @AuraEnabled public Date weekEndDate {get;set;}
+        @AuraEnabled public List<WeeklyForecastRow> rows {get;set;}
+
+        public WeeklySummaryResponse() {
+            rows = new List<WeeklyForecastRow>();
         }
     }
 

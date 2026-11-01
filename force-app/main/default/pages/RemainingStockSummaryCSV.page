@@ -34,6 +34,18 @@
                     {!rem.flowerColor}
                 </apex:column>
                 <apex:column >
+                    <apex:facet name="header">Head Size</apex:facet>
+                    {!rem.headSize}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">Cut Stage</apex:facet>
+                    {!rem.cutStage}
+                </apex:column>
+                <apex:column >
+                    <apex:facet name="header">No. of Buds</apex:facet>
+                    {!rem.noOfBuds}
+                </apex:column>
+                <apex:column >
                     <apex:facet name="header">35 CM</apex:facet>
                     {!IF(rem.length35!=null, rem.length35, 0)}
                 </apex:column>

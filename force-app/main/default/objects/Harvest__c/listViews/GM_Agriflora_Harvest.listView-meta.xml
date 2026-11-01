@@ -19,9 +19,9 @@
         <value>AKL</value>
     </filters>
     <filters>
-        <field>isHarvested__c</field>
+        <field>Bucket_ID__c</field>
         <operation>equals</operation>
-        <value>1</value>
+        <value>BKT-AKL_34-998</value>
     </filters>
     <label>GM-Agriflora</label>
     <sharedTo>

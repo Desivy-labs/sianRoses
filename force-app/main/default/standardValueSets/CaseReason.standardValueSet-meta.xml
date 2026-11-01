@@ -91,4 +91,70 @@
         <label>Others</label>
         <cssExposed>false</cssExposed>
     </standardValue>
+    <standardValue>
+        <fullName>Broken Stems</fullName>
+        <default>false</default>
+        <label>Broken Stems</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Chemical Scorch</fullName>
+        <default>false</default>
+        <label>Chemical Scorch</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Dehydration / Wilting</fullName>
+        <default>false</default>
+        <label>Dehydration / Wilting</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Incorrect Length Supplied</fullName>
+        <default>false</default>
+        <label>Incorrect Length Supplied</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Incorrect Price Charged</fullName>
+        <default>false</default>
+        <label>Incorrect Price Charged</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Missed Flight</fullName>
+        <default>false</default>
+        <label>Missed Flight</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Flowers Not Delivered</fullName>
+        <default>false</default>
+        <label>Flowers Not Delivered</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Old Flowers</fullName>
+        <default>false</default>
+        <label>Old Flowers</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Oversupplied</fullName>
+        <default>false</default>
+        <label>Oversupplied</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Petal Blackening</fullName>
+        <default>false</default>
+        <label>Petal Blackening</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
+    <standardValue>
+        <fullName>Short Stems</fullName>
+        <default>false</default>
+        <label>Short Stems</label>
+        <cssExposed>false</cssExposed>
+    </standardValue>
 </StandardValueSet>

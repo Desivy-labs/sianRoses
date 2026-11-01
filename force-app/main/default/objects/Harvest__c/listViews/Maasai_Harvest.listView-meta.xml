@@ -13,12 +13,12 @@
     <filters>
         <field>Farm__c</field>
         <operation>contains</operation>
-        <value>MFKL</value>
+        <value>AKL</value>
     </filters>
     <filters>
-        <field>Bucket_ID__c</field>
+        <field>CREATED_DATE</field>
         <operation>equals</operation>
-        <value>BKT-MFL-y-03542</value>
+        <value>8/24/2026 12:00 AM</value>
     </filters>
     <label>Maasai Harvest</label>
 </ListView>
