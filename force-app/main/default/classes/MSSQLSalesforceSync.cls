@@ -222,7 +222,25 @@ global without sharing class MSSQLSalesforceSync {
                         fv.Family__c = stringFormat((String)objFields.get('Product_Family__c'));
                         fv.Farm__c = stringFormat((String)objFields.get('Farm__c'));
                         fv.Head_Size__c = stringFormat((String)objFields.get('Headsize__c'));
-                        fv.Consumable_Stock__c = Decimal.valueOf(stringFormat((String)objFields.get('Consumable_Stock__c')));
+                        // Roses send NULL here; Decimal.valueOf(null) used to abort the whole sync
+                        fv.Consumable_Stock__c = String.isNotBlank(stringFormat((String)objFields.get('Consumable_Stock__c'))) ? Decimal.valueOf(stringFormat((String)objFields.get('Consumable_Stock__c'))) : null;
+                        // Only mapped when the integration sends the column, so older payloads do not clear them
+                        if (objFields.containsKey('CutStage'))
+                        {
+                            fv.Cut_Stage__c = picklistValue(objFields.get('CutStage'), Farm_Variety__c.Cut_Stage__c);
+                        }
+                        if (objFields.containsKey('No_of_buds'))
+                        {
+                            fv.No_of_Buds__c = picklistValue(objFields.get('No_of_buds'), Farm_Variety__c.No_of_Buds__c);
+                        }
+                        if (objFields.containsKey('VBN_Code'))
+                        {
+                            fv.VBN_Code__c = trimmedText(objFields.get('VBN_Code'));
+                        }
+                        if (objFields.containsKey('VBN_Name'))
+                        {
+                            fv.VBN_Name__c = trimmedText(objFields.get('VBN_Name'));
+                        }
                         fv.Length__c = String.isNotBlank(stringFormat((String)objFields.get('Length__c'))) ? Decimal.valueOf(stringFormat((String)objFields.get('Length__c'))) : null ;
                         fv.Push_to_SAP__c = string.isNotBlank(stringFormat((String)objFields.get('Push_to_SAP__c'))) && stringFormat((String)objFields.get('Push_to_SAP__c')) == '1' ? true:false;
                         fv.Pull_from_SAP__c= String.isNotBlank(stringFormat((String)objFields.get('Pull_from_SAP__c'))) && stringFormat((String)objFields.get('Pull_from_SAP__c')) == '1' ? true:false; 
@@ -330,6 +348,46 @@ global without sharing class MSSQLSalesforceSync {
         }
         return results;
     }
+    /*
+    * SAP sends numbers as text such as '2.500000' or '3'. Returns the matching active value
+    * of the (restricted) picklist, e.g. '2.5' / '3', or null when there is none, so one
+    * unexpected value does not make the whole Farm Variety row fail.
+    */
+    @TestVisible
+    private static String picklistValue(Object rawValue, Schema.SObjectField field)
+    {
+        String value = rawValue == null ? null : stringFormat(String.valueOf(rawValue));
+        if (String.isBlank(value))
+        {
+            return null;
+        }
+        value = value.trim();
+        try
+        {
+            value = Decimal.valueOf(value).stripTrailingZeros().toPlainString();
+        }
+        catch (TypeException ex)
+        {
+            // not a number: compare as text
+        }
+        for (Schema.PicklistEntry entry : field.getDescribe().getPicklistValues())
+        {
+            if (entry.isActive() && entry.getValue().equalsIgnoreCase(value))
+            {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
+    // Text as sent by SAP (leading zeros kept), trimmed; blank or NULL becomes null
+    @TestVisible
+    private static String trimmedText(Object rawValue)
+    {
+        String value = rawValue == null ? null : stringFormat(String.valueOf(rawValue));
+        return String.isBlank(value) ? null : value.trim();
+    }
+
     global static string stringFormat(String str)
     {
         if(String.isNotBlank(str))

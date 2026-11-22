@@ -225,6 +225,97 @@ public class MSSQLSalesforceSync_UnitTest {
         Test.stopTest();*/
         
     }
+    // One SAP PRODUCTSCHILD row as the integration posts it
+    private static String productChildPayload(String cutStage, String buds, Boolean includeNewColumns)
+    {
+        Map<String, Object> row = new Map<String, Object>{
+            'AUTOID' => '1',
+            'Flower_Code__c' => 'RO790040',
+            'Name' => 'Reflex 40',
+            'Is_Active__c' => '1',
+            'Farm__c' => 'AKL',
+            'Headsize__c' => 'NULL',
+            'Consumable_Stock__c' => 'NULL',
+            'Length__c' => '40',
+            'Push_to_SAP__c' => '1',
+            'Pull_from_SAP__c' => '1',
+            'WarmRoom' => 'N',
+            'SalesForceID' => 'NULL'
+        };
+        if (includeNewColumns)
+        {
+            row.put('CutStage', cutStage);
+            row.put('No_of_buds', buds);
+            row.put('VBN_Code', '000333');
+            row.put('VBN_Name', ' RS REFLEX ');
+        }
+        return JSON.serialize(new List<Object>{
+            new Map<String, Object>{ 'dataTypes' => 'productsChildren', 'productsChildren' => new List<Object>{ row } }
+        });
+    }
+
+    private static Farm_Variety__c syncedReflex()
+    {
+        return [SELECT Id, Cut_Stage__c, No_of_Buds__c, Consumable_Stock__c, Warm_Room__c, VBN_Code__c, VBN_Name__c
+                FROM Farm_Variety__c WHERE Unique_Identifier__c = 'RO790040AKL'];
+    }
+
+    @IsTest
+    static void testProductChildCutStageAndBuds()
+    {
+        Test.startTest();
+        postProductChild(productChildPayload('2.500000', '4', true));
+        Test.stopTest();
+
+        Farm_Variety__c fv = syncedReflex();
+        System.assertEquals('2.5', fv.Cut_Stage__c);
+        System.assertEquals('4', fv.No_of_Buds__c);
+        System.assertEquals(null, fv.Consumable_Stock__c, 'NULL consumable stock must not stop the sync');
+        System.assertEquals('No', fv.Warm_Room__c);
+        System.assertEquals('000333', fv.VBN_Code__c, 'Leading zeros must be kept');
+        System.assertEquals('RS REFLEX', fv.VBN_Name__c);
+    }
+
+    @IsTest
+    static void testProductChildUnknownValueStillSyncsRow()
+    {
+        Test.startTest();
+        postProductChild(productChildPayload('3', '99', true));
+        Test.stopTest();
+
+        Farm_Variety__c fv = syncedReflex();
+        System.assertEquals('3', fv.Cut_Stage__c);
+        System.assertEquals(null, fv.No_of_Buds__c, 'A value outside the picklist is left blank');
+    }
+
+    @IsTest
+    static void testProductChildWithoutNewColumnsKeepsValues()
+    {
+        insert new Farm_Variety__c(Name = 'Reflex 40', Unique_Identifier__c = 'RO790040AKL', Cut_Stage__c = '2', No_of_Buds__c = '5', VBN_Code__c = '000333');
+
+        Test.startTest();
+        postProductChild(productChildPayload(null, null, false));
+        Test.stopTest();
+
+        Farm_Variety__c fv = syncedReflex();
+        System.assertEquals('2', fv.Cut_Stage__c, 'Payloads without CutStage must not clear it');
+        System.assertEquals('5', fv.No_of_Buds__c);
+        System.assertEquals('000333', fv.VBN_Code__c, 'Payloads without VBN_Code must not clear it');
+    }
+
+    @IsTest
+    static void testPicklistValue()
+    {
+        System.assertEquals('2.5', MSSQLSalesforceSync.picklistValue('2.50', Farm_Variety__c.Cut_Stage__c));
+        System.assertEquals('3', MSSQLSalesforceSync.picklistValue(' 3.000000 ', Farm_Variety__c.Cut_Stage__c));
+        System.assertEquals(null, MSSQLSalesforceSync.picklistValue('NULL', Farm_Variety__c.Cut_Stage__c));
+        System.assertEquals(null, MSSQLSalesforceSync.picklistValue(null, Farm_Variety__c.No_of_Buds__c));
+        System.assertEquals(null, MSSQLSalesforceSync.picklistValue('abc', Farm_Variety__c.No_of_Buds__c));
+        System.assertEquals('000333', MSSQLSalesforceSync.trimmedText(' 000333 '));
+        System.assertEquals(null, MSSQLSalesforceSync.trimmedText('NULL'));
+        System.assertEquals(null, MSSQLSalesforceSync.trimmedText(null));
+    }
+
     public static void getAccount()
     {
         RestRequest reqAcc = new RestRequest();
