@@ -28,4 +28,12 @@
         <shortDescription>StockAvailabityEmail</shortDescription>
         <value>kkerich@sianflowers.co.ke</value>
     </labels>
+    <labels>
+        <fullName>WeeklySummaryEmail</fullName>
+        <categories>Email Alerts</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Weekly Summary email recipients</shortDescription>
+        <value>crmreports@sianflowers.co.ke,crmteam@sianflowers.co.ke</value>
+    </labels>
 </CustomLabels>
