@@ -1157,12 +1157,25 @@ public class ForecastSummary {
         String extraDaysBeforeMonday,
         Boolean isLastWeekharvest
     ) {
+        return getConfirmedOrders(System.today().year(), deliveryWeek, selectedFarm, variety, extraDaysBeforeMonday, isLastWeekharvest);
+    }
+
+    /*
+    * year = ISO week-numbering year (see getWeeklySummary).
+    * isLastWeekharvest = harvest is taken from the 7 days before the delivery week.
+    */
+    public static ForecastResponse getConfirmedOrders(
+        Integer year,
+        Integer deliveryWeek,
+        String selectedFarm,
+        String variety,
+        String extraDaysBeforeMonday,
+        Boolean isLastWeekharvest
+    ) {
 
         ForecastResponse response = new ForecastResponse();
-        Integer year = System.today().year();
         String farm = resolveFarm(selectedFarm);
         String varietyLike;
-        Integer priorWeek;
 
         /*
         * START + END OF DELIVERY WEEK
@@ -1242,15 +1255,11 @@ public class ForecastSummary {
             'Date_Created__c, ' +
             'Quantity__c ' +
             'FROM Harvest__c ' +
-            'WHERE Quantity__c > 0 ' +
-            'AND Current_Year__c = :year ';
+            'WHERE Quantity__c > 0 ';
+        // The date range alone bounds the harvest; a calendar-year filter would drop
+        // days of a week that crosses New Year.
         if (isLastWeekharvest == true) {
-            priorWeek = deliveryWeek - 1;
-            Date lastWeekStartDate = getStartDateFromWeek(
-                year,
-                priorWeek
-            );
-
+            Date lastWeekStartDate = weekStartDate.addDays(-7);
             Date lastWeekEndDate = lastWeekStartDate.addDays(6);
             harvestSoql +=
                 'AND Date_Created__c >= :lastWeekStartDate ' +
@@ -1454,9 +1463,18 @@ public class ForecastSummary {
         String variety,
         String extraDaysBeforeMonday
     ) {
+        return getAvailableForecastPerLength(System.today().year(), deliveryWeek, selectedFarm, variety);
+    }
+
+    // year = ISO week-numbering year (see getWeeklySummary)
+    public static ForecastResponse getAvailableForecastPerLength(
+        Integer year,
+        Integer deliveryWeek,
+        String selectedFarm,
+        String variety
+    ) {
 
         ForecastResponse response = new ForecastResponse();
-        Integer year = System.today().year();
         String farm = resolveFarm(selectedFarm);
         String varietyLike;
         Integer priorWeek;
@@ -1946,9 +1964,21 @@ public class ForecastSummary {
         String selectedFarm,
         String variety
     ) {
+        return getWeeklySummary(System.today().year(), deliveryWeek, selectedFarm, variety);
+    }
+
+    /*
+    * year = ISO week-numbering year, which differs from the calendar year
+    * for days around New Year (e.g. 1 Jan 2027 is in week 53 of 2026)
+    */
+    public static WeeklySummaryResponse getWeeklySummary(
+        Integer year,
+        Integer deliveryWeek,
+        String selectedFarm,
+        String variety
+    ) {
 
         WeeklySummaryResponse response = new WeeklySummaryResponse();
-        Integer year = System.today().year();
         String farm = resolveFarm(selectedFarm);
         Boolean isGroup = selectedFarm == 'Group';
         String varietyLike = String.isNotBlank(variety)
@@ -2033,7 +2063,6 @@ public class ForecastSummary {
             'Quantity__c ' +
             'FROM Harvest__c ' +
             'WHERE Quantity__c > 0 ' +
-            'AND Current_Year__c = :year ' +
             'AND Date_Created__c >= :weekStartDate ' +
             'AND Date_Created__c <= :weekEndDate ';
         if (!isGroup) {
