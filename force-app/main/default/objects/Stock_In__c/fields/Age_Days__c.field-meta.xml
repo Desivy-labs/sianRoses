@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Age_Days__c</fullName>
+    <description>Day number of this stock since it was stocked in: 1 = first 24 hours, 2 = 24-48 hours, and so on.</description>
+    <externalId>false</externalId>
+    <formula>FLOOR(NOW() - CreatedDate) + 1</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Age (Days)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

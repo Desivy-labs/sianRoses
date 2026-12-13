@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Admin</members>
+        <members>Buncher</members>
+        <members>Custom Platform User</members>
+        <members>Farm Management</members>
+        <members>Farm Marketing AKL</members>
+        <members>Farm Marketing</members>
+        <members>Farm Orders AKL</members>
+        <members>Farm Orders Receiving</members>
+        <members>Farm Orders</members>
+        <members>Harvesting AKL</members>
+        <members>Harvesting</members>
+        <members>Marketing HQ</members>
+        <members>Marketing Team</members>
+        <members>sales2</members>
+        <name>Profile</name>
+    </types>
+    <version>65.0</version>
+</Package>

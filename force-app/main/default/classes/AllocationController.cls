@@ -85,8 +85,9 @@ public class AllocationController {
         }
         
         map<id,Decimal> mapStockIns = new map<id,Decimal>();
-        for(AggregateResult stckIn:[SELECT Flower_Variety__c,SUM(Overall_Available_Quantity__c) qty FROM Stock_In__c 
-                                   			 WHERE Inventory__r.Type__c = 'Cold Store' AND Farm__c =:selectedFarm and Flower_Variety__c IN:flowervarieties AND Overall_Available_Quantity__c > 0 AND CreatedDate  = LAST_N_DAYS:7
+        // Cold store stock from the last 7 days, plus longer-lived varieties (Gypsophila: 10 days) still within their shelf life
+        for(AggregateResult stckIn:[SELECT Flower_Variety__c,SUM(Overall_Available_Quantity__c) qty FROM Stock_In__c
+                                   			 WHERE Inventory__r.Type__c = 'Cold Store' AND Farm__c =:selectedFarm and Flower_Variety__c IN:flowervarieties AND Overall_Available_Quantity__c > 0 AND (CreatedDate  = LAST_N_DAYS:7 OR Extended_Shelf_Life__c = true)
                                     		 GROUP BY Flower_Variety__c
                                    ])
         {

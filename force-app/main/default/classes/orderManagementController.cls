@@ -614,7 +614,7 @@ system.debug('FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF'+cr);*/
         }
         system.debug('=============================>'+flowerNames);
        	for(AggregateResult stckIn:[SELECT Product__c,Product__r.Name Name, Farm__c,Flower_Variety__c,SUM(Overall_Available_Quantity__c) qty FROM Stock_in__c 
-                                    WHERE Product__r.Name LIKE:flowerNames AND Flower_Length__c = 80 AND Inventory__r.Type__c = 'Cold Store'  AND createddate = Last_N_Days:7
+                                    WHERE Product__r.Name LIKE:flowerNames AND Flower_Length__c = 80 AND Inventory__r.Type__c = 'Cold Store'  AND (createddate = Last_N_Days:7 OR Extended_Shelf_Life__c = true)
                                    GROUP BY Product__c, Farm__c,Flower_Variety__c,Product__r.Name ])
         {
             String prodName = (String)stckIn.get('Name');
@@ -650,8 +650,9 @@ system.debug('FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF'+cr);*/
         {
             mapWarmStockQty.put((String)stckIn.get('Farm__c')+'_'+(Id)stckIn.get('Product__c'),(Decimal)stckIn.get('qty'));
         }
-        for(AggregateResult stckIn:[SELECT Product__c, Farm__c,Flower_Variety__c,SUM(Overall_Available_Quantity__c) qty FROM Stock_In__c 
-                                   			 WHERE Inventory__r.Type__c = 'Cold Store' AND Product__c in :prodId  AND Overall_Available_Quantity__c > 0 AND CreatedDate  = LAST_N_DAYS:7
+        // Cold store stock from the last 7 days, plus longer-lived varieties (Gypsophila: 10 days) still within their shelf life
+        for(AggregateResult stckIn:[SELECT Product__c, Farm__c,Flower_Variety__c,SUM(Overall_Available_Quantity__c) qty FROM Stock_In__c
+                                   			 WHERE Inventory__r.Type__c = 'Cold Store' AND Product__c in :prodId  AND Overall_Available_Quantity__c > 0 AND (CreatedDate  = LAST_N_DAYS:7 OR Extended_Shelf_Life__c = true)
                                     		 GROUP BY Flower_Variety__c,Product__c, Farm__c
                                    ])
         {

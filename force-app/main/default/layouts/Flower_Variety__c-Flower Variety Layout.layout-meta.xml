@@ -77,6 +77,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
+                <field>Shelf_Life_Days__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
                 <field>Default_Bucket_Size__c</field>
             </layoutItems>
             <layoutItems>

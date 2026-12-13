@@ -138,6 +138,26 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>Shelf_Life_Days__c</field>
+            <table>Stock_In__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Age_Days__c</field>
+            <table>Stock_In__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Ageing_Band__c</field>
+            <table>Stock_In__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Extended_Shelf_Life__c</field>
+            <table>Stock_In__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <field>Flower_Length__c</field>
             <table>Stock_In__c</table>
         </columns>
